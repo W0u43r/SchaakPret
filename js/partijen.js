@@ -161,6 +161,14 @@ async function oefenAfwijking(soort) {
   $("#acties").innerHTML = `<a class="knop hoofd" href="#/partijen/${soort}">Terug naar mijn partijen</a>${kan ? `<a class="knop" href="#/${o.id}/${l.id}/leer">Leer de hele variant</a>` : ""}`;
 }
 
+/* Wat de tegenstander na een foute zet doet. */
+function naFout(s, a) {
+  if (!a.zet) return "Dan is het pat: gelijkspel. Zoek een betere zet.";
+  const wie = DAME[s.beurt], san = Schaak.schrijf(s, a.zet);
+  if (san.endsWith("#")) return `${wie} zet je dan mat met ${nl(san)}. Zoek een betere zet.`;
+  return `${wie} speelt dan ${nl(san)}${a.mat > 0 ? " en gaat je mat zetten" : ", en dat is vervelend voor jou"}. Zoek een betere zet.`;
+}
+
 /* Eigen fouten oefenen: Stockfish keurt ook andere goede zetten goed. */
 async function oefenFouten(soort) {
   const rij = Partijen.lees().lijst.filter((p) => p.v === soort && p.f).flatMap((p) => p.f.filter((f) => !f[5]).map((f) => ({ p, f }))).slice(0, 10);
@@ -183,7 +191,7 @@ async function oefenFouten(soort) {
         try {
           const voor = await Motor.kansVan(s), na = Schaak.doe(s, z), a = await Motor.kansVan(na); if (r !== ronde) return;
           if (voor.kans + a.kans < .08) return af(z, `Ook goed. Stockfish koos ${nl(beste)}.`);
-          Geluid("fout"); $("#verhaal").innerHTML = blok("fout", san === zs[i] ? "Dat speelde je in de partij" : `${nl(san)} is niet goed genoeg`, a.zet ? `Het antwoord is ${nl(Schaak.schrijf(na, a.zet))}. Probeer iets anders.` : "Probeer iets anders.");
+          Geluid("fout"); $("#verhaal").innerHTML = blok("fout", san === zs[i] ? "Dat speelde je in de partij" : `${nl(san)} is niet de beste keuze`, naFout(na, a));
         } catch (e) { $("#verhaal").innerHTML = blok("fout", "Stockfish is niet beschikbaar", "Alleen de beste zet telt nu."); }
         bord.vrij(true);
       };

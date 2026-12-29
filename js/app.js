@@ -69,7 +69,7 @@ function waaromFout(o, s, z, goed) {
   if (bekend) return T(bekend);
   const k = Denk.kosten(s, z), g = Denk.kosten(s, Schaak.vind(s, goed.san));
   if (k.mat) return `Na ${nl(san)} dreigt mat met ${nl(k.antwoord)}!`;
-  if (k.verlies >= 200 && k.verlies - g.verlies >= 150) return `${nl(san)} kost materiaal. Kijk maar naar ${nl(k.antwoord)}.`;
+  if (k.verlies >= 200 && k.verlies - g.verlies >= 150) return `${nl(san)} kost materiaal. ${DAME[s.beurt === "w" ? "b" : "w"]} speelt dan ${nl(k.antwoord)}.`;
   return Opslag.kind ? `${nl(san)} mag wel, maar er is een betere zet voor deze opening.` : `${nl(san)} hoort niet bij deze variant. Dat maakt het niet per se een slechte zet.`;
 }
 
