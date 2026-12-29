@@ -106,9 +106,16 @@ const Schaak = (() => {
     const na = doe(s, z);
     return uit + (schaak(na) ? (zetten(na).length ? "+" : "#") : "");
   }
+  /* Zoekt de zet bij een notatie. Geeft niets terug als die niet kan of dubbelzinnig is. */
   function vind(s, san) {
-    const kaal = (t) => t.replace(/[+#!?]/g, "");
-    return zetten(s).find((z) => kaal(schrijf(s, z)) === kaal(san));
+    const t = san.replace(/[+#!?]/g, ""); let ms;
+    if (t[0] === "O") ms = zetten(s).filter((z) => z.rok && z.naar > z.van === (t === "O-O"));
+    else {
+      const m = t.match(/^([KQRBN]?)([a-h]?)([1-8]?)x?([a-h][1-8])(?:=([QRBN]))?$/); if (!m) return;
+      const p = m[1] || "P", stuk = s.beurt === "w" ? p : p.toLowerCase(), naar = nr(m[4]), prom = m[5]?.toLowerCase();
+      ms = ruw(s).filter((z) => z.p === stuk && z.naar === naar && !z.rok && z.prom === prom && (!m[2] || veld(z.van)[0] === m[2]) && (!m[3] || veld(z.van)[1] === m[3])).filter((z) => !schaak(doe(s, z), s.beurt));
+    }
+    return ms.length === 1 ? ms[0] : undefined;
   }
   /* Nederlandse notatie: K D T L P in plaats van K Q R B N. */
   const nl = (san) => san.replace(/[QRBN]/g, (c) => ({ Q: "D", R: "T", B: "L", N: "P" })[c]);

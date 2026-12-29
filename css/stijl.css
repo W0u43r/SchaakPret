@@ -84,6 +84,14 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px calc(48px + env(saf
 .blok.jij { background: var(--jij); } .blok.goed { background: var(--goed); } .blok.fout { background: var(--fout); }
 .blok.klaar { background: var(--goed); } .blok.klaar .sterren { display: block; font-size: 1.9em; line-height: 1.2; }
 #verhaal { min-height: 190px; } #zettenlijst { margin-top: 18px; }
+#account { align-items: center; } #account input, #niveau { font: inherit; color: inherit; padding: 9px 12px; border: 1px solid var(--lijn2); border-radius: var(--r); background: var(--bg); width: 13em; max-width: 100%; } #niveau { width: auto; }
+#acties { align-items: center; } .knop:disabled { opacity: .5; cursor: default; }
+.soort { width: fit-content; margin: 18px 0; } .soort a { padding: 8px 18px; border-radius: 999px; text-decoration: none; color: var(--zacht); } .soort [aria-current] { background: var(--inkt); color: var(--op); }
+.cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); margin: 0; border-block: 1px solid var(--lijn); } .cijfers div { padding: 14px 0; } .cijfers dt { color: var(--zacht); font-size: 14px; } .cijfers dd { margin: 0; font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fasen { max-width: 520px; margin-bottom: 1em; } .fasen > div { display: grid; grid-template-columns: 7em 1fr 2.5em; gap: 12px; align-items: center; } .fasen .balk { margin: 0; } .fasen b { text-align: right; }
+.metbord { display: grid; grid-template-columns: 120px 1fr; gap: 16px; } .metbord h3 { margin-right: 4px; }
+.tabellen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 40px; align-items: start; } table { width: 100%; border-collapse: collapse; } caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+th, td { text-align: right; padding: 7px 0 7px 12px; border-top: 1px solid var(--lijn); font-variant-numeric: tabular-nums; } th { color: var(--zacht); font-size: 14px; font-weight: 500; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
 @media (max-width: 760px) {
   header { gap: 8px; padding-left: 14px; padding-right: 10px; flex-wrap: wrap; } .modus button { padding: 7px 11px; font-size: 14px; } #herhaal { padding: 7px 12px; font-size: 14px; }
   .bezig #herhaal { display: none; }

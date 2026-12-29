@@ -1,6 +1,6 @@
 # SchaakPret
 
-Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwassenenmodus (rond 1500). Geen server of installatie nodig: open `index.html`, of start `schaakpret` (poort 8748).
+Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwassenenmodus (rond 1500). Start `schaakpret` (poort 8748) of open `SchaakPret.app` op de Mac.
 
 - **Leren**: volg de pijl en lees waarom. **Oefenen**: uit het hoofd, met hints. **Herhalen**: zetten komen terug na 1, 3, 7, 14, 30 en 60 dagen; een fout zet een zet terug naar vandaag.
 - Voortgang staat in `localStorage` (`schaakpret.v1`), apart per modus.
@@ -8,6 +8,8 @@ Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwass
 ## Bestanden
 - `js/openingen.js` alle varianten en teksten; het formaat staat bovenin
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
+- `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen
+- `mac-app/bouw.sh` bouwt `SchaakPret.app`; na elke wijziging opnieuw draaien
 - `js/bord.js` bord en stukken, `js/opslag.js` voortgang, `js/app.js` schermen
 
 ## Controleren na een wijziging in de openingen
@@ -17,7 +19,13 @@ Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwass
     $JSC -e 'DUMP=1' test/inhoud.js > dump.txt
     python3 test/stockfish.py <pad naar stockfish> dump.txt cache.json
 
-Stockfish wordt alleen gebruikt om de inhoud te controleren en zit niet in de app. Bij online zetten: `?v=` in `index.html` en `CACHE` in `sw.js` ophogen.
+Hiervoor is de gewone Stockfish voor de Mac nodig, niet de browserversie uit `motor/`. Bij online zetten: `?v=` in `index.html` en `CACHE` in `sw.js` ophogen.
 
 ## Stukken
 Ontwerp van Colin M.L. Burnett ("cburnett", ook de standaardset van Lichess), licentie CC BY-SA 3.0. Naamsvermelding staat onderaan het beginscherm en moet blijven staan.
+
+## Lichess
+Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Opslag: `schaakpret.partijen.<modus>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
+
+## Stockfish
+`motor/` bevat Stockfish.js 19 lite (single-threaded), GPLv3, bron: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2

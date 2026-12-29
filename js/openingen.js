@@ -167,6 +167,416 @@ Bxc5 Nc3: Valt b5 aan en ontwikkelt.
 = Een open stelling met kansen voor beide kanten. Let op b5 en het veld e4.
 `},
 {
+  id: "italiaans", naam: "Italiaans", kant: "w", zetten: "1.e4 e5 2.Pf3 Pc6 3.Lc4",
+  kort: ["Natuurlijke ontwikkeling met de loper gericht op f7. Een van de beste openingen om mee te beginnen.", "Je loper kijkt meteen naar f7, de zwakste plek van zwart!"],
+  plan: [["Druk op f7, het punt dat alleen de koning dekt.", "Rustig opbouwen met c3 en d3, later d3-d4.", "Het paard van b1 gaat via d2 en f1 naar g3."], ["Kijk altijd naar f7.", "Rokeer snel.", "Eerst al je stukken naar buiten, dan pas aanvallen."]],
+  lijnen: `
+# rustig | De rustige hoofdvariant | k
+> Je bouwt stevig op en houdt alle spanning in de stelling. | Je zet al je stukken rustig goed neer.
+e4: Pakt het centrum en opent de weg voor loper en dame. | Een pion in het midden. Je loper en dame kunnen eruit!
+e5: Zwart neemt evenveel ruimte. | Zwart doet hetzelfde.
+Nf3: Ontwikkelt en valt e5 aan. | Je paard valt de pion op e5 aan.
+Nc6: Dekt e5. | Zwart verdedigt zijn pion.
+Bc4: Het Italiaans: de loper mikt op f7. | Je loper kijkt naar f7. Daar let alleen de koning op!
+Bc5 c3: Bereidt d4 voor en geeft de loper een vluchtveld. | Je maakt je klaar om later d4 te spelen.
+Nf6 d3: Dekt e4. Je houdt d4 achter de hand. | Je beschermt je pion op e4.
+d6 O-O: Koning veilig. | Je koning is veilig.
+O-O Re1: Steunt e4 en maakt f1 vrij voor het paard. | Je toren helpt e4 te beschermen.
+--
+a6 a4: Pakt ruimte en remt ...b5.
+Ba7 h3: Voorkomt ...Lg4.
+h6 Nbd2: Op weg naar f1 en g3, dicht bij de zwarte koning.
+= Je plan: Pf1-g3 en op het juiste moment d3-d4. | Goed gedaan! Straks kun je met d4 het midden openbreken.
+
+# lever | De gebakken lever | k
+> Zwart slaat verkeerd terug op d5. Jij offert een paard en jaagt de koning het bord over. | Offer je paard en jaag op de koning! Dit is een beroemde aanval.
+e4 e5 Nf3 Nc6 Bc4 Nf6: Zwart valt e4 aan. | Zwart valt je pion op e4 aan.
+Ng5: Valt f7 een tweede keer aan. | Nu kijken je paard en je loper allebei naar f7!
+d5: De enige goede verdediging. | Zwart zet zijn pion ertussen.
+exd5: Sla de pion. | Pak de pion.
+Nxd5: De natuurlijke zet, maar een fout. | Dit lijkt logisch, maar het is fout!
+Nxf7: Het offer: de zwarte koning moet naar voren. | Boem! Je offert je paard op f7.
+Kxf7 Qf3+: Dubbele aanval op de koning en het paard op d5. | Schaak! En je valt ook het paard op d5 aan.
+Ke6: Alleen zo houdt zwart het paard. | De koning moet het paard beschermen. Hij staat midden op het bord!
+Nc3: Een derde aanvaller op d5. | Nog een aanvaller erbij!
+--
+Ne7 d4: Opent het centrum met de koning op e6.
+c6 dxe5: Sloopt het centrum. De zwarte koning staat steeds opener.
+= Zwart staat een stuk voor, maar zijn koning is in groot gevaar. Rokeer snel en breng je torens naar de e- en d-lijn. | Geweldig! Zwart heeft een paard meer, maar zijn koning staat in de storm.
+
+# pa5 | Zwart speelt beter: ...Pa5
+> De theoretische zet. Zwart geeft een pion voor snel spel.
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5: De beste zet: zwart valt je loper aan.
+Bb5+: Schaak, zodat je de pluspion houdt.
+c6 dxc6: Ruilen en een pion voor blijven.
+bxc6 Bd3: Een moderne zet: de loper bewaakt e4 en geeft het paard steun.
+Nd5 Nf3: Het paard gaat terug en valt e5 aan.
+Bd6 O-O: Eerst de koning veilig.
+= Je staat een pion voor, zwart heeft ruimte en tempo. Ontwikkel met Te1, Pc3 en Lf1.
+
+# opera | Zoals Morphy in de opera | k
+> Zwart pent je paard te vroeg. Zo won Paul Morphy in 1858 zijn beroemdste partij. | Paul Morphy speelde dit in 1858, in een theater in Parijs!
+e4 e5 Nf3 d6: De Philidor: stevig, maar passief. | Zwart verdedigt e5 met een pion.
+d4: Valt het centrum meteen aan. | Val het midden aan!
+Bg4: Te vroeg. | Zwart zet je paard vast. Maar dat is te vroeg.
+dxe5: Dwingt zwart tot een keuze. | Pak de pion.
+Bxf3 Qxf3: Je krijgt het loperpaar en een snelle dame. | Sla terug met je dame. Ze staat meteen goed.
+dxe5 Bc4: Dreigt mat op f7. | Pas op, zwart! Je dreigt mat op f7.
+Nf6 Qb3: Dubbele aanval op f7 en b7. | Twee doelen tegelijk: f7 en b7!
+Qe7 Nc3: Ontwikkeling boven een pion, net als Morphy. | Geen pion pakken, maar je paard naar buiten. Net als Morphy!
+c6 Bg5: Pent het paard. Al je stukken doen mee. | Je loper zet het paard vast. Nu doet alles mee!
+= Rokeer lang en zet de torens op de d-lijn. Zwart kan zich nauwelijks bewegen. | Rokeer nu lang. Morphy gaf hierna zelfs zijn dame weg en zette mat!
+
+# shilling | De val met ...Pd4 | k
+> Zwart hoopt dat je op e5 slaat. Doe dat niet! | Zwart geeft een pion cadeau. Niet pakken, het is een val!
+e4 e5 Nf3 Nc6 Bc4 Nd4: Een gokje: zwart laat e5 instaan. | Zwart laat zijn pion staan. Dat is verdacht!
+? Nxe5: Hier zit de val: 4...Dg5! 5.Pxf7 Dxg2 6.Tf1 Dxe4+ 7.Le2 Pf3 mat. | Dat is de val! De dame van zwart komt naar g5 en pakt daarna g2. Dan sta je bijna mat.
+Nxd4: Gewoon ruilen. | Ruil gewoon de paarden.
+exd4 O-O: Je staat beter ontwikkeld. | Rokeer. Jij bent veel sneller klaar.
+d6 c3: Valt de voorgeschoven pion aan. | Val de pion op d4 aan.
+= Geen gokjes nodig: je staat beter dankzij je voorsprong in ontwikkeling. | Slim! Je bent niet in de val getrapt en je staat beter.
+
+# russisch | Tegen het Russisch: 2...Pf6
+> Zwart valt e4 aan in plaats van e5 te dekken. Je speelt voor snelle ontwikkeling.
+e4 e5 Nf3 Nf6: Het Russisch.
+Nxe5: Sla de pion.
+d6 Nf3: Terug naar een goed veld.
+Nxe4 Nc3: Biedt ruil aan en ontwikkelt snel.
+Nxc3 dxc3: Slaan naar de damekant opent lijnen voor je lopers.
+Be7 Be3: Bereidt de lange rokade voor.
+O-O Qd2: De weg is vrij voor 0-0-0.
+= Rokeer lang en stuur je h-pion naar voren. Jouw aanval is sneller.
+
+# russischeval | Russisch: win de dame | k
+> Zwart slaat te snel op e4. Dat kost de dame! | Zwart pakt te snel terug. Jij wint zijn dame!
+e4 e5 Nf3 Nf6 Nxe5 Nxe4: Te snel. Zwart had eerst 3...d6 moeten spelen. | Fout! Zwart pakt te snel terug.
+Qe2: Valt het paard aan. De e-lijn ligt open. | Je dame valt het paard aan.
+Nf6: De blunder waar je op hoopt. | Het paard loopt weg. Zie jij het?
+Nc6+: Aftrekschaak! Het paard valt de dame op d8 aan. | Schaak van je dame, en je paard valt de dame van zwart aan. Gewonnen!
+= Zwart moet het schaak opheffen en verliest de dame. | Zwart moet zijn koning redden, en jij pakt de dame!
+`},
+{
+  id: "spaans", naam: "Spaans", kant: "w", zetten: "1.e4 e5 2.Pf3 Pc6 3.Lb5",
+  kort: ["De klassieker onder de openingen. Je zet het paard op c6 onder druk en houdt lang voordeel.", "Je loper valt het paard aan dat e5 beschermt. Slim!"],
+  plan: [["Druk op e5 via het paard op c6.", "Bouw met c3 en d4 een breed centrum.", "Bewaar de loper: hij gaat naar b3 of c2."], ["Val het paard aan dat e5 beschermt.", "Rokeer snel en zet je toren op e1.", "Speel c3 en dan d4."]],
+  lijnen: `
+# hoofd | De hoofdvariant | k
+> De beroemdste stelling van het Spaans. Je bouwt langzaam druk op. | De beroemdste variant. Al je stukken krijgen een mooie plek.
+e4: Pakt het centrum. | Begin in het midden.
+e5 Nf3: Valt e5 aan. | Je paard valt e5 aan.
+Nc6 Bb5: Het Spaans: druk op de verdediger van e5. | Je loper valt het paard aan dat e5 beschermt.
+a6: Vraagt de loper wat hij wil. | Zwart jaagt je loper weg.
+Ba4: Je houdt de druk vast. | Stap achteruit, maar blijf kijken.
+Nf6 O-O: Je laat e4 even los: die krijg je terug. | Rokeer. Pakt zwart e4? Dan krijg je die pion terug.
+Be7 Re1: Nu is e4 echt gedekt. | Je toren beschermt e4.
+b5 Bb3: De loper kijkt nu naar f7. | Je loper kijkt nu naar f7.
+d6 c3: Bereidt d4 voor en maakt c2 vrij voor de loper. | Je maakt je klaar voor d4.
+O-O h3: Voorkomt ...Lg4 voordat je d4 speelt. | Geen loper op g4!
+--
+Na5 Bc2: Bewaar je loper.
+c5 d4: Je brede centrum staat.
+= Vervolg met Pbd2-f1-g3. Je hebt meer ruimte en kansen op de koningsvleugel. | Prachtig! Nu ga je d4 spelen en het midden pakken.
+
+# open | Open Spaans: zwart pakt e4
+> Zwart slaat op e4 en krijgt actief spel. Je wint de pion meteen terug.
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4: Zwart kiest open spel.
+d4: Opent het centrum tegen de koning.
+b5 Bb3: Ontwijkt en kijkt naar d5 en f7.
+d5 dxe5: Pion terug.
+Be6 c3: Geeft de loper c2 en houdt een paard van d4 weg.
+Be7 Nbd2: Vraagt het paard op e4 meteen wat het wil.
+= Je pion op e5 geeft ruimte op de koningsvleugel. Speel Lc2 en druk op e4.
+
+# berlijn | Berlijnse verdediging | k
+> Heel stevig. Je kiest een rustige variant met een prettig spel. | Zwart speelt stevig. Jij krijgt je pion rustig terug.
+e4 e5 Nf3 Nc6 Bb5 Nf6: De Berlijnse muur. | Zwart valt e4 aan.
+O-O: Laat e4 rustig instaan. | Rokeer gewoon!
+Nxe4 Re1: Valt het paard aan en krijgt e5 terug. | Je toren valt het paard aan.
+Nd6: Valt je loper aan. | Het paard loopt weg en valt je loper aan.
+Nxe5: Pion terug. | Je pakt je pion terug.
+Be7 Bf1: De loper gaat naar huis en staat daar veilig. | Je loper gaat veilig terug naar huis.
+Nxe5 Rxe5: De toren staat actief. | Je toren slaat terug.
+O-O d4: Je pakt ruimte in het centrum. | Nu pak je het midden.
+= Gezond en iets prettiger voor wit. Ontwikkel met Lf4 en Pc3. | Goed zo! Jouw stukken hebben meer ruimte.
+
+# tarrasch | De val van Tarrasch | k
+> Zwart rokeert op het verkeerde moment en verliest een pion. | Zwart rokeert te vroeg. Jij wint een pion!
+e4 e5 Nf3 Nc6 Bb5 d6: Een stevige, wat passieve zet. | Zwart verdedigt e5 met een pion.
+d4: Zet het centrum onder druk. | Val het midden aan!
+Bd7: Heft de penning op. | Zwart maakt zijn paard los.
+Nc3: Ontwikkelt en dekt e4. | Je paard beschermt e4.
+Nf6 O-O: Veilig. | Rokeren!
+Be7 Re1: Dekt e4 nog een keer. Nu dreig je e5 te winnen. | Je toren beschermt e4. Nu wordt e5 zwak!
+O-O: De fout. Zwart moest eerst op d4 slaan. | Fout! Nu kun je een pion winnen.
+Bxc6: Haalt de verdediger van e5 weg. | Weg met het paard dat e5 beschermt.
+Bxc6 dxe5: Opent de d-lijn. | Pak de pion.
+dxe5 Qxd8: Dameruil lokt een toren naar d8. | Ruil de dames.
+Raxd8 Nxe5: Je wint een pion. | Hebbes! Een pion gewonnen.
+= Zwart krijgt e4 niet goed terug, want na ...Lxe4 en ...Pxe4 komen je stukken met dreigingen op de e-lijn. | Je staat een pion voor. Dat is genoeg om te winnen!
+
+# ark | De Ark van Noach | k
+> Een eeuwenoude val waarin je loper wordt opgesloten. Zo ontwijk je hem. | Zwart wil je loper vangen. Dat laat jij niet gebeuren!
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6: Zwart dekt e5. | Zwart beschermt e5.
+d4: Direct in het centrum. Let nu wel op je loper. | Val het midden aan. Maar let op je loper!
+b5 Bb3: Gedwongen, maar goed. | Je loper gaat naar b3.
+Nxd4 Nxd4: Ruilen. | Ruil de paarden.
+exd4: Zwart lokt je dame. | Zwart hoopt dat je dame op d4 slaat.
+? Qxd4: Dat is de val: 8...c5 jaagt de dame weg en daarna sluit ...c4 je loper op b3 op. | Dat is de val! Zwart speelt c5 en dan c4, en je loper zit gevangen.
+c3: Biedt een pion aan voor snelle ontwikkeling. | Slim! Je geeft een pion, maar je loper blijft vrij.
+dxc3 Nxc3: Je stukken staan veel actiever. | Al je stukken komen snel naar buiten.
+= Je hebt een pion geofferd voor een voorsprong in ontwikkeling en druk op f7 en d5. | Je bent niet in de val getrapt. En je loper kijkt nog steeds naar f7!
+
+# vogel | De Vogel-variant: 3...Pd4
+> Zwart ruilt een paard. Je krijgt een makkelijke voorsprong in ontwikkeling.
+e4 e5 Nf3 Nc6 Bb5 Nd4: Ongebruikelijk, maar speelbaar.
+Nxd4: Ruilen.
+exd4 O-O: Snel veilig.
+c6 Bc4: De loper gaat naar een actief veld.
+Nf6 Re1: Steunt e4 en dreigt e5.
+d6 c3: Valt d4 aan.
+= Je hebt ruimte en ontwikkeling. Neem op d4 en bouw een groot centrum.
+`},
+{
+  id: "londen", naam: "Londen-systeem", kant: "w", zetten: "1.d4 d5 2.Lf4",
+  kort: ["Eén vaste opstelling tegen bijna alles. Weinig theorie, veel duidelijke plannen.", "Je zet je stukken bijna altijd op dezelfde plek. Handig!"],
+  plan: [["Vaste opstelling: pionnen op d4, e3 en c3, loper buiten de keten.", "Paard naar e5, gesteund door f4.", "Loper op d3 en dame naar f3 of h5 voor een koningsaanval."], ["Bouw een driehoek van pionnen: c3, d4, e3.", "Je loper gaat eerst naar buiten.", "Zet een paard op e5. Daar is het de baas!"]],
+  lijnen: `
+# hoofd | De vaste opstelling | k
+> Dit is de opstelling die je bijna altijd kunt spelen. | Leer deze opstelling. Je kunt hem bijna altijd spelen!
+d4: Pakt het centrum. | Begin in het midden.
+d5 Bf4: De loper gaat naar buiten voordat e3 hem opsluit. | Eerst je loper naar buiten!
+Nf6 e3: Steunt d4 en opent de andere loper. | Nu mag e3, want je loper is al buiten.
+c5 c3: De driehoek staat: heel stevig. | Je driehoek is klaar: c3, d4 en e3.
+Nc6 Nd2: Eerst dit paard, zodat je op ...Db6 goed kunt antwoorden. | Je paard gaat naar d2.
+e6 Ngf3: Houdt e5 in de gaten. | Je andere paard kijkt naar e5.
+Bd6 Bg3: Laat zwart maar ruilen, dan gaat de h-lijn open. | Zwart mag ruilen. Dan krijgt je toren een open lijn!
+O-O Bd3: De loper mikt op h7. | Je loper kijkt naar h7, vlak bij de koning.
+--
+b6 e4: De beste zet nu zwart langzaam speelt: je opent het centrum.
+Nxe4 Nxe4: Ruilen.
+dxe4 Bxe4: Je loper staat prachtig en kijkt naar c6 en h7.
+= Twee plannen om te onthouden: e3-e4 als het kan, en anders Pe5 met f4 en een koningsaanval. | Super, je opstelling staat! Rokeer, en kijk of je paard naar e5 kan springen.
+
+# db6 | Zwart valt b2 aan | k
+> Zwart valt je zwakke plek aan. Je hebt een mooi antwoord klaar. | Zwart wil je pion op b2. Jij hebt een verrassing!
+d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 Qb6: Valt b2 aan. | De dame valt b2 aan.
+Qb3: Biedt dameruil aan en dekt b2. | Zet je dame ertegenover.
+c4 Qc2: Rustig terug. Je dame houdt b2 gedekt. | Je dame gaat terug en beschermt b2.
+Bf5: Een bekende truc, maar hier werkt hij niet. | Zwart geeft een loper weg. Is dat een truc?
+Qxf5: Pak de loper gewoon! | Pak hem maar! Dit keer mag het.
+Qxb2 Qb1: Terug naar huis. Je dame dekt de toren en biedt ruil aan. | Je dame gaat naar huis en beschermt je toren. Je staat een loper voor!
+= Belangrijk verschil: met het paard nog op b1 kon je dame niet terug en ging de toren op a1 verloren. Daarom speel je Pd2 vroeg. | Gewonnen! Dit werkt omdat je paard al op d2 stond.
+
+# koningsindisch | Tegen ...g6 | k
+> Zwart zet zijn loper op g7. Je houdt je vaste opstelling en speelt stevig. | Zwart speelt zijn loper naar g7. Jij doet gewoon je eigen ding.
+d4 Nf6 Bf4: Ook hier werkt je opstelling. | Zelfde plan: loper naar buiten.
+g6 e3: Stevig. | Maak je driehoek.
+Bg7 Nf3: Houdt e5 tegen. | Je paard bewaakt e5.
+O-O Be2: Hier staat de loper goed, want op d3 bijt hij op g6. | Je loper gaat naar e2.
+d6 h3: Maakt h2 vrij voor je loper. | Een schuilplek voor je loper op h2.
+c5 c3: De driehoek staat weer. | Je driehoek is klaar.
+= Rokeer en speel op de damevleugel met a4, of in het centrum met Pbd2 en e4. | Mooi! Nu nog rokeren en je stelling staat als een huis.
+
+# ruil | Zwart ruilt op d4
+> Zwart ruilt vroeg. Je krijgt de halfopen e-lijn en het veld e5.
+d4 d5 Bf4 Nf6 e3 c5 c3 cxd4: Zwart lost de spanning op.
+exd4: Sla met de e-pion: de e-lijn is nu van jou.
+Nc6 Nd2: Ontwikkelen.
+Bf5 Qb3: Valt b7 aan nu de loper weg is van c8.
+Qd7 Ngf3: Rustig verder.
+e6 Ne5: Het sterke paardveld.
+= Druk op b7 en een sterk veld e5. Speel Le2, 0-0 en daarna a4 of Te1.
+`},
+{
+  id: "koningsgambiet", naam: "Koningsgambiet", kant: "w", gambiet: true, zetten: "1.e4 e5 2.f4",
+  kort: ["Romantisch en gevaarlijk: een pion voor het centrum en de open f-lijn. Objectief gelijk, in de praktijk lastig voor zwart.", "Je geeft je f-pion en valt aan over de f-lijn. Heel spannend!"],
+  plan: [["Open de f-lijn richting f7.", "Bouw met d4 een breed centrum.", "Speel snel Pf3, zodat ...Dh4+ niet kan."], ["Je geeft een pion voor een snelle aanval.", "Speel altijd snel je paard naar f3.", "Rokeer. Dan staat je toren op de f-lijn!"]],
+  lijnen: `
+# g5 | Aangenomen: zwart speelt ...g5 | k
+> Zwart houdt de pion vast. Je breekt zijn pionnen meteen af. | Zwart wil de pion houden. Jij breekt zijn muur af!
+e4: Pakt het centrum. | Begin in het midden.
+e5 f4: Het Koningsgambiet: je valt e5 aan. | Hier is het gambiet! Je geeft je f-pion.
+exf4 Nf3: Voorkomt ...Dh4+ en ontwikkelt. | Belangrijk! Nu kan de dame geen schaak geven op h4.
+g5: Dekt de pion op f4. | Zwart beschermt zijn pion.
+h4: Meteen ondermijnen. | Val zijn muur aan!
+g4 Ne5: Het paard staat actief en kijkt naar f7 en g4. | Je paard springt naar het midden en kijkt naar f7.
+--
+Nf6 d4: Pakt het centrum en opent de loper van c1.
+d6 Nd3: Terug, met aanval op f4.
+Nxe4 Bxf4: Pion terug en ontwikkeling.
+= Een open stelling met kansen voor beide kanten. Zwarts koningsvleugel is verzwakt. | Goed! De koning van zwart staat open. Val f7 en f4 aan.
+
+# d5 | Aangenomen: zwart speelt ...d5 | k
+> Zwart geeft de pion terug voor snelle ontwikkeling. Jij krijgt vlot spel. | Zwart geeft de pion terug. Jij ontwikkelt snel!
+e4 e5 f4 exf4 Nf3 d5: De moderne verdediging. | Zwart valt het midden aan.
+exd5: Sla de pion. | Pak de pion.
+Nf6 Bc4: Dekt d5 en kijkt naar f7. | Je loper beschermt d5 en kijkt naar f7.
+Nxd5 O-O: De toren staat meteen op de f-lijn. | Rokeer! Je toren staat meteen op de f-lijn.
+Be7 d4: Een breed centrum, en je loper gaat f4 terughalen. | Pak het midden. En je loper valt f4 aan.
+O-O Bxd5: Ruilt het sterke paard dat f4 dekte. | Ruil het paard weg dat f4 beschermt.
+Qxd5 Bxf4: Pion terug met een vrije stelling. | Je pion is terug!
+= Gelijk materiaal en vlotte ontwikkeling. Met Pc3 win je straks tempo op de dame. | Mooi! Speel nu je paard naar c3, dan moet de dame weer weg.
+
+# fischer | Fischers verdediging: ...d6
+> Fischer beweerde dat dit het Koningsgambiet weerlegt. Zover is het niet, maar speel nauwkeurig.
+e4 e5 f4 exf4 Nf3 d6: Zwart wil ...g5 spelen zonder dat Pe5 kan.
+d4: Eerst een groot centrum.
+g5: Dekt f4.
+h4: Ondermijn de pionnen meteen.
+g4 Ng1: Ziet er vreemd uit, maar het paard komt via e2 terug en f4 blijft zwak.
+Bh6 Nc3: Ontwikkelen.
+c6 Nge2: Valt f4 nog een keer aan.
+= Je staat een pion achter en hebt een groot centrum. Haal f4 terug en rokeer lang. Dit is de zwaarste variant voor wit.
+
+# geweigerd | Geweigerd met ...Lc5 | k
+> Zwart laat de pion staan en kijkt naar g1. Pak nu niet op e5! | Zwart pakt je pion niet. Pas op, er zit een valletje in!
+e4 e5 f4 Bc5: De loper voorkomt je rokade. | De loper kijkt naar g1, zodat je niet kunt rokeren.
+? fxe5: Niet doen: 3...Dh4+ 4.g3 Dxe4+ en zwart wint je toren op h1. | Pas op! De dame geeft schaak op h4 en pakt daarna je toren.
+Nf3: Ontwikkelt en houdt de dame weg van h4. | Eerst je paard. Nu kan de dame niet naar h4.
+d6 Nc3: Rustig verder. | Nog een paard naar buiten.
+Nf6 Bc4: De loper op zijn beste diagonaal. | Je loper kijkt weer naar f7.
+Nc6 d3: Dekt e4 en opent de andere loper. | Maak je midden sterk.
+= Volgend idee: Pa4 om de loper op c5 te ruilen, zodat je kunt rokeren. | Goed zo! Ruil de loper op c5 en dan kun je rokeren.
+
+# falkbeer | Falkbeers tegengambiet
+> Zwart offert zelf een pion om jouw koning in het midden te vangen.
+e4 e5 f4 d5: Zwart draait de rollen om.
+exd5: Aannemen.
+e4 d3: Val de lastige pion direct aan.
+Nf6 dxe4: Ruim hem op.
+Nxe4 Nf3: Ontwikkelt en houdt de dame weg van h4.
+Bc5 Qe2: Pent het paard en dekt f2.
+= Je staat een pion voor. Ruil stukken en breng je koning in veiligheid, soms met de lange rokade.
+`},
+{
+  id: "weens", naam: "Weens gambiet", kant: "w", gambiet: true, zetten: "1.e4 e5 2.Pc3 Pf6 3.f4",
+  kort: ["Het Koningsgambiet, maar dan beter voorbereid: je paard op c3 helpt mee. Slaat zwart op f4, dan jaag je zijn paard weg.", "Een slim gambiet. Pakt zwart je pion? Dan jaag jij zijn paard terug naar huis!"],
+  plan: [["Na ...exf4 is e4-e5 heel sterk.", "Na ...d5 ruil je op e5 en ontwikkel je snel.", "Pf3, d4 en rokeren."], ["Pakt zwart f4? Speel e5!", "Haal je stukken snel naar buiten.", "Rokeer, dan doet je toren mee."]],
+  lijnen: `
+# pakt | Zwart pakt de pion | k
+> De fout die je heel vaak ziet. Het zwarte paard moet terug naar huis. | Zwart pakt je pion. Nu jaag jij zijn paard weg!
+e4: Pakt het centrum. | Begin in het midden.
+e5 Nc3: Dekt e4 vast, en houdt f4 achter de hand. | Je paard beschermt e4.
+Nf6 f4: Het Weense gambiet. | Hier is het gambiet!
+exf4: Natuurlijk, maar niet goed. | Zwart pakt je pion.
+e5: Het paard heeft geen goed veld. | Vooruit! Het paard moet weg.
+Ng8: Terug naar huis. | Het paard gaat helemaal terug naar huis.
+Nf3: Voorkomt ...Dh4+ en ontwikkelt. | Je paard naar buiten. Geen schaak op h4!
+Nc6 d4: Een prachtig centrum. | Pak het hele midden!
+d5 Bxf4: Pion terug met grote voorsprong. | Je pion is terug en jij bent veel verder!
+= Je hebt centrum, ontwikkeling en geen pion minder. Beter kan een gambiet niet lopen. | Wauw! Jouw stukken staan buiten en die van zwart nog thuis.
+
+# d5 | De beste verdediging: ...d5 | k
+> Zwart slaat terug in het centrum. Je krijgt een gezonde stelling. | De beste zet voor zwart. Maar jij staat ook goed.
+e4 e5 Nc3 Nf6 f4 d5: De juiste reactie. | Zwart valt het midden aan.
+fxe5: Pak e5. | Pak de pion op e5.
+Nxe4 Nf3: Ontwikkelen en ...Dh4+ voorkomen. | Paard naar f3. Zo kan de dame niet naar h4!
+Be7 d4: Steunt e5. | Maak je midden sterk.
+O-O Bd3: Valt het paard op e4 aan. | Je loper valt het paard aan.
+f5: Dekt het paard. | Zwart beschermt zijn paard.
+exf6: En passant: opent lijnen. | Sla en passant! Dat mag, want zwart liep net twee vakjes.
+Bxf6 O-O: Koning veilig, toren op de f-lijn. | Rokeer. Je toren staat op de f-lijn.
+= Gelijk en levendig. Je kunt op e4 ruilen of de druk opvoeren met De1. | Prima! Alles staat klaar om aan te vallen.
+
+# pc6 | Zwart speelt ...Pc6 | k
+> Zwart dekt e5 met een paard. Je jaagt beide paarden met tempo weg. | Jij jaagt allebei de paarden weg. Leuk!
+e4 e5 Nc3 Nf6 f4 Nc6: Ziet er goed uit, maar kost tijd. | Zwart beschermt e5.
+fxe5: Sla. | Pak de pion.
+Nxe5 d4: Tempo op het eerste paard. | Jaag het eerste paard weg!
+Ng6 e5: Tempo op het tweede paard. | En nu het tweede paard!
+Ng8 Nf3: Een droomcentrum en voorsprong. | Jij hebt het hele midden.
+= Je hebt een enorm centrum. Ontwikkel met Lc4 en rokeer. | Kijk eens! Jouw pionnen zijn de baas in het midden.
+
+# d6 | Zwart speelt ...d6
+> Voorzichtig. Je krijgt ruimte en rustig spel.
+e4 e5 Nc3 Nf6 f4 d6: Stevig, maar de loper op f8 zit nu opgesloten.
+Nf3: Ontwikkelen met druk op e5.
+Nc6 Bb5: Pent het paard en verhoogt de druk op e5.
+Bd7 d3: Dekt e4.
+Be7 O-O: Koning veilig.
+= Je hebt iets meer ruimte. Speel op de f-lijn met fxe5 of f5.
+
+# dg4 | 2...Pc6: dame naar g4 | k
+> Zwart speelt ...Pc6 en ...Lc5. De dame valt g7 aan. | Je dame valt g7 aan. Verdedigt zwart fout, dan wint jouw paard!
+e4 e5 Nc3 Nc6: Zwart wacht met ...Pf6. | Zwart brengt het andere paard.
+Bc4: Nu is de loper naar f7 het best. | Je loper kijkt naar f7.
+Bc5 Qg4: Valt g7 aan. | Je dame valt g7 aan!
+Qf6: Een veelgemaakte fout. | Zwart beschermt g7 en valt f2 aan. Maar het is fout!
+Nd5: Valt de dame en c7 aan. | Je paard valt de dame aan en ook c7!
+Qxf2+ Kd1: Je koning staat hier veilig genoeg. | Rustig opzij. Zwart kan je niet veel doen.
+Kf8 Nh3: Valt de dame aan. Zwart komt in grote problemen. | Nog een paard erbij, en de dame moet weer weg.
+= Je dreigt Pxc7 en Tf1. Je aanval is veel sterker dan de pion. | Zwart zit in de problemen. Let op c7 en f7!
+`},
+{
+  id: "schots", naam: "Schots gambiet", kant: "w", gambiet: true, zetten: "1.e4 e5 2.Pf3 Pc6 3.d4 exd4 4.Lc4",
+  kort: ["Snelle ontwikkeling in plaats van een pion terugslaan. Gezond, agressief en makkelijk te leren.", "Niet terugslaan, maar snel aanvallen! Je loper kijkt meteen naar f7."],
+  plan: [["Ontwikkelen gaat voor de pion op d4.", "Met e4-e5 jaag je het paard van f6.", "Let op trucs met Lxf7+ en Dd5+."], ["Laat de pion op d4 even staan.", "Je loper kijkt naar f7.", "Rokeer snel en val aan."]],
+  lijnen: `
+# hoofd | Hoofdvariant met ...Pf6 | k
+> De beste verdediging. Je wint de pion terug en krijgt vrij spel. | De beste zet voor zwart. Jij krijgt je pion rustig terug.
+e4: Pakt het centrum. | Begin in het midden.
+e5 Nf3: Valt e5 aan. | Je paard valt e5 aan.
+Nc6 d4: Opent het centrum. | Maak het midden open!
+exd4 Bc4: Het gambiet: ontwikkelen in plaats van terugslaan. | Het gambiet! Niet terugslaan, maar je loper naar buiten.
+Nf6 e5: Jaagt het paard. | Jaag het paard weg.
+d5: De belangrijke tegenstoot. | Zwart valt je loper aan. Goed gezien!
+Bb5: Pent het paard. | Je loper zet het andere paard vast.
+Ne4 Nxd4: Pion terug, met druk op c6. | Je pion is terug. En c6 wordt twee keer aangevallen!
+--
+Bd7 Bxc6: Verzwakt zwarts pionnen.
+bxc6 O-O: Koning veilig.
+Bc5 f3: Jaagt het paard uit het centrum.
+Ng5 Be3: Dekt d4 en houdt je stelling bij elkaar.
+= Gelijk spel met een duidelijk plan: f4-f5 op de koningsvleugel. | Netjes! Rokeer nu en val het paard op c6 aan.
+
+# truc | De truc met Lxf7+ | k
+> Zwart pakt te veel pionnen. Jij wint een loper terug met schaak. | Zwart is te hebberig. Jij hebt een prachtige truc!
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5: Zwart dekt d4. | Zwart beschermt zijn pion.
+c3: Biedt nog een pion aan. | Je geeft nog een pion.
+dxc3: Hebberig. | Zwart pakt hem. Hebberig!
+Bxf7+: Het schijnoffer. | Boem! Je loper offert zich op f7.
+Kxf7 Qd5+: Schaak, met aanval op de loper op c5. | Schaak! En je dame kijkt ook naar de loper op c5.
+Kf8 Qxc5+: Stuk terug, en de koning kan niet meer rokeren. | Je pakt de loper, weer met schaak!
+Qe7 Qe3: Houd de dames op het bord: de zwarte koning staat slecht. Op c3 slaat straks je paard. | Houd je dame! De pion op c3 pak je straks met je paard.
+= Na Pxc3 is het materiaal gelijk, maar zwart is zijn rokade kwijt. Rokeer en val aan. | Geweldig! Straks pak je c3 en is alles terug. En zwart mag niet meer rokeren!
+
+# lc5 | Zwart speelt ...Lc5 en ...Pf6
+> Zwart slaat niet op c3 en ontwikkelt. Je krijgt een breed centrum.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3 Nf6: De beste reactie.
+e5: Jaagt het paard.
+d5 Bb5: Pent het paard op c6.
+Ne4 cxd4: Een sterk pionnencentrum.
+Bb6 Nc3: Vraagt het paard op e4 wat het wil.
+O-O Be3: Dekt d4 stevig.
+= Rokeer en ruil op e4 als het uitkomt. Je pion op e5 geeft ruimte op de koningsvleugel.
+
+# lb4 | Zwart geeft schaak op b4 | k
+> Zwart pakt pion na pion. Jij krijgt twee lopers die het hele bord bestrijken. | Zwart pakt al je pionnen. Maar jouw lopers worden superlopers!
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bb4+: Een schaakje dat tijd kost. | Zwart geeft schaak.
+c3: Blokkeert met tempo. | Zet je pion ertussen. Je valt ook de loper aan.
+dxc3 O-O: Ontwikkeling boven alles. | Rokeer gewoon! Snel zijn is belangrijker.
+cxb2 Bxb2: Beide lopers kijken naar de zwarte koning. | Kijk naar je twee lopers! Ze kijken allebei naar de koning.
+= Twee pionnen voor een enorme voorsprong. Volg op met Dd5, Db3 of e5. | Twee pionnen minder, maar jij hebt een superaanval op f7 en g7!
+
+# d6 | Zwart speelt ...d6
+> Zwart verdedigt voorzichtig. Je pakt de pion terug en houdt meer ruimte.
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 d6: Stevig.
+Nxd4: Nu mag je de pion gewoon terugpakken.
+Nf6 Nc3: Dekt e4.
+Be7 O-O: Koning veilig.
+O-O h3: Voorkomt ...Lg4 en ...Pg4.
+= Je hebt meer ruimte en een vrije ontwikkeling. Speel Te1 en Lf4.
+
+# pion | Zwart dekt e5 met ...d6 | k
+> Zwart slaat niet op d4. Dan win je simpel een pion. | Zwart pakt niet op d4. Dan win jij een pion!
+e4 e5 Nf3 Nc6 d4 d6: Lijkt veilig. | Zwart beschermt e5.
+dxe5: Sla. | Pak de pion.
+dxe5 Qxd8+: Ruil de dames met schaak. | Ruil de dames, met schaak!
+Nxd8: Nu is het paard weg van c6. | Het paard slaat terug. Wie beschermt e5 nu nog?
+Nxe5: Een pion gewonnen. | Niemand! Je wint een pion.
+= Na 5...Kxd8 kan zwart niet meer rokeren; ook dan sta je prettig. | Een pion voor. Zo makkelijk kan het zijn!
+`},
+{
   id: "portugees", naam: "Portugees gambiet", kant: "b", zetten: "1.e4 d5 2.exd5 Pf6 3.d4 Lg4",
   kort: ["Scherp antwoord op 1.e4 vanuit het Scandinavisch. Objectief riskant, maar in de praktijk erg lastig voor wit.", "Een verrassing tegen e4! Je geeft een pion en valt snel aan."],
   plan: [["Tempo boven materiaal: ontwikkel met dreigingen.", "Druk op d4, vaak met de lange rokade.", "Speelt wit hebberig, open dan de e-lijn."], ["Haal je stukken supersnel naar buiten.", "Rokeer vaak naar de lange kant.", "Val de witte koning aan als hij in het midden staat."]],
