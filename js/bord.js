@@ -22,22 +22,30 @@ const Bord = (() => {
   };
   const stukSvg = (p) => `<svg viewBox="0 0 45 45" class="stuk ${Schaak.kleur(p)}" aria-hidden="true">${VORM[p]}</svg>`;
 
+  /* De velden als scherpe vlakken: een verloop in CSS geeft op iPad en in de Mac-app zachte randen. */
+  const ruiten = (n = 8) => { let d = ""; for (let y = 0; y < n; y++) for (let x = 1 - y % 2; x < n; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="laag ruiten" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`; };
+  /* Maakt het bord zo breed dat elk veld op hele beeldpunten valt. */
+  function pasIn(el) {
+    const pas = () => { const r = window.devicePixelRatio || 1, b = el.parentElement?.clientWidth; if (b) el.style.width = `${Math.floor(b * r / 8) * 8 / r}px`; };
+    pas(); if (window.ResizeObserver && el.parentElement) new ResizeObserver(pas).observe(el.parentElement);
+  }
+
   /* Klein stilstaand bord voor kaarten. */
   function mini(s, zwart) {
-    return `<div class="bord mini" aria-hidden="true">${s.bord.map((p, i) => p ? `<div class="s" style="${plek(i, zwart)}">${stukSvg(p)}</div>` : "").join("")}</div>`;
+    return `<div class="bord mini" aria-hidden="true">${ruiten()}${s.bord.map((p, i) => p ? `<div class="s" style="${plek(i, zwart)}">${stukSvg(p)}</div>` : "").join("")}</div>`;
   }
   const xy = (n, zwart) => zwart ? [7 - (n & 7), 7 - (n >> 3)] : [n & 7, n >> 3];
   const plek = (n, zwart) => { const [x, y] = xy(n, zwart); return `transform:translate(${x * 100}%,${y * 100}%)`; };
 
   function maak(el, opZet) {
-    let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1;
+    let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1, doel = [], held = "";
     el.className = "bord"; el.tabIndex = 0; el.setAttribute("role", "application"); el.setAttribute("aria-label", "Schaakbord. Pijltjestoetsen om te bewegen, Enter om te kiezen.");
-    el.innerHTML = '<div class="laag velden"></div><div class="laag coord"></div><div class="laag stukken"></div><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
-    const [velden, coord, laag, pijlen] = el.children;
+    pasIn(el); el.innerHTML = ruiten() + '<div class="laag velden"></div><div class="laag coord"></div><div class="laag stukken"></div><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
+    const [, velden, coord, laag, pijlen] = el.children;
 
     function markeer(hint) {
       const uit = [], zet = (n, k) => uit.push(`<div class="v ${k}" style="${plek(n, zwart)}"></div>`);
-      laatste.forEach((n) => zet(n, "laatst"));
+      laatste.forEach((n) => zet(n, "laatst")); doel.forEach((n) => zet(n, "doel"));
       if (Schaak.schaak(s)) zet(s.bord.indexOf(s.beurt === "w" ? "K" : "k"), "schaak");
       if (hint >= 0) zet(hint, "hint");
       if (gekozen >= 0) { zet(gekozen, "gekozen"); Schaak.zetten(s).filter((z) => z.van === gekozen).forEach((z) => zet(z.naar, z.slag ? "kan slag" : "kan")); }
@@ -45,7 +53,7 @@ const Bord = (() => {
       velden.innerHTML = uit.join("");
     }
     function zetStelling(nieuw, opties = {}) {
-      s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; gekozen = -1; sleep = null;
+      s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; doel = opties.doel || []; held = opties.held || ""; gekozen = -1; sleep = null;
       stukken = {}; laag.innerHTML = "";
       s.bord.forEach((p, n) => { if (p) { const d = document.createElement("div"); d.className = "s"; d.style.cssText = plek(n, zwart); d.innerHTML = stukSvg(p); laag.append(d); stukken[n] = d; } });
       coord.innerHTML = [...Array(8)].map((_, i) => `<span style="left:${i * 12.5}%" class="l ${i % 2 ? "" : "licht"}">${"abcdefgh"[zwart ? 7 - i : i]}</span><span style="top:${i * 12.5}%" class="c ${i % 2 ? "" : "licht"}">${zwart ? i + 1 : 8 - i}</span>`).join("");
@@ -69,7 +77,7 @@ const Bord = (() => {
       const z = Schaak.zetten(s).find((m) => m.van === van && m.naar === naar && (!m.prom || m.prom === "q"));
       gekozen = -1; if (z) opZet(z); return !!z;
     }
-    const eigen = (n) => mag && s.bord[n] && Schaak.kleur(s.bord[n]) === s.beurt;
+    const eigen = (n) => mag && s.bord[n] && Schaak.kleur(s.bord[n]) === s.beurt && (!held || held.includes(s.bord[n]));
     const veldBij = (e) => { const r = el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : zwart ? 63 - (y * 8 + x) : y * 8 + x; };
     el.addEventListener("pointerdown", (e) => {
       if (!mag || !e.isPrimary || e.button) return; const n = veldBij(e); cursor = -1;
@@ -96,9 +104,9 @@ const Bord = (() => {
       else if (e.key === "Escape") { gekozen = -1; markeer(); }
     });
     return {
-      zetStelling, speel, pijl, hint: (n) => markeer(n), vrij: (b) => { mag = b; el.classList.toggle("vrij", b); if (!b) { gekozen = -1; sleep = null; } },
+      zetStelling, speel, pijl, stand: (nieuw, over) => { s = nieuw; doel = over || []; markeer(); }, hint: (n) => markeer(n), vrij: (b) => { mag = b; el.classList.toggle("vrij", b); if (!b) { gekozen = -1; sleep = null; } },
       terug: () => { for (const n in stukken) { stukken[n].classList.remove("los"); stukken[n].style.cssText = plek(+n, zwart); } gekozen = -1; markeer(); }, get stelling() { return s; },
     };
   }
-  return { maak, mini };
+  return { maak, mini, ruiten, stuk: stukSvg };
 })();

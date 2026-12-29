@@ -1,0 +1,12 @@
+// jsc test/leerpad.js : elke opgave is oplosbaar, elke stelling klopt, de indeling plaatst goed.
+for (const f of ["schaak", "openingen", "uitleg", "regels", "opgaven", "stellingen", "stellingen-extra"]) load(`js/${f}.js`);
+var Opslag = { pad: { st: {}, baas: {}, vrij: 1 } }; load("js/leerpad.js"); let fout = 0, n = 0; const eis = (ok, t) => { n++; if (!ok) { fout++; print("FOUT", t); } };
+for (const k in OPGAVEN) for (const r of OPGAVEN[k]) { const s = Regels.start(r); if (Regels.PAD.includes(r.soort)) eis(Regels.oplossing(r).length === r.par, k + r.fen); else { const g = Regels.goede(r).length, a = Regels.mag(r, s).length; eis(g > 0 && g < a, `${k} ${r.fen} ${g}/${a}`); } }
+for (const S of [STELLINGEN, EXTRA]) for (const k in S) for (const [f, m, l] of S[k]) { let s = Schaak.lees(f); const zs = [m, ...l.split(" ")]; let ok = true; for (const u of zs) { const z = uci(s, u); if (!z) { ok = false; break; } s = Schaak.doe(s, z); } eis(ok && zs.length % 2 === 0, k + f); if (k.startsWith("mat")) eis(Schaak.schaak(s) && !Schaak.zetten(s).length && zs.length / 2 === +k[3], k + " geen mat " + f); }
+WERELDEN.forEach((w) => w.levels.forEach((l) => { if (l.opgaven) eis(l.opgaven.length >= 3, `${w.naam}/${l.naam}: ${l.opgaven.length}`); if (!l.opgaven && !l.les && !l.spel) eis(false, "leeg: " + l.naam); if (l.les) eis(OPENINGEN.find((o) => o.id === l.les[0])?.lijnen.filter((x) => x.kind)[l.les[1]], l.naam); if (l.spel) eis(Schaak.zetten(Schaak.lees(l.spel.fen)).length, l.naam); }));
+const alle = WERELDEN.flatMap((w) => w.levels.flatMap((l) => l.opgaven || [])).map((x) => JSON.stringify(x)); eis(new Set(alle).size === alle.length, "dubbele opgave in de levels");
+eis(new Set(WERELDEN.map((w) => w.id)).size === WERELDEN.length, "dubbel wereld-id"); WERELDEN.forEach((w) => eis(!Schaak.schaak(Schaak.lees(w.baas.fen)), w.naam));
+TOETS.forEach((t, i) => eis(t.length === 4, `toets ${i}: ${t.length}`));
+/* Iemand die alles t/m trede k kan, moet bij wereld k+1 uitkomen, wat hij ook over zichzelf zegt. */
+for (let k = -1; k < 8; k++) for (const b of [1, 3, 5, 6]) { let t = b; const u = [], op = Array(8).fill(0); while (u.length < 7 && op[t] < 4) { op[t]++; u.push([t, t <= k]); t = Math.max(0, Math.min(7, t + (t <= k ? 1 : -1))); } eis(plaats(u) === Math.min(k + 1, 7), `kan ${k}, begint ${b}: ${plaats(u)}`); }
+print(`${alle.length} opgaven in ${WERELDEN.reduce((a, w) => a + w.levels.length, 0)} levels, ${n} controles, fouten: ${fout}`);

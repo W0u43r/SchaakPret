@@ -109,5 +109,5 @@ const Uitleg = (() => {
     const r = redenen(s, z, opties); if (!r.length) return ""; const t = r.join(" en ");
     return `${zelf ? nl(schrijf(s, z)) : "Dat"} ${zelf ? t : t.replace("je koning", "de koning").replace("je toren", "de toren")}.`;
   }
-  return { zin, redenen };
+  return { zin, redenen, ruil, kanWinnen: terugTeHalen };
 })();

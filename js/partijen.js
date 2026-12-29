@@ -1,6 +1,6 @@
 /* Eigen Lichess-partijen: ophalen, vergelijken met de geleerde openingen, fouten zoeken met Stockfish. Rapid en blitz blijven altijd apart. */
 const Partijen = (() => {
-  const SLEUTEL = () => `schaakpret.partijen.${Opslag.kind ? "kind" : "volw"}`, MAX = 200;
+  const SLEUTEL = () => `schaakpret.partijen.${Opslag.id}`, MAX = 200;
   const leeg = (k) => ({ naam: NAMEN[k.split(".").pop()] || "", lijst: [] });
   const lees = (k = SLEUTEL()) => { try { return JSON.parse(localStorage.getItem(k)) || leeg(k); } catch { return leeg(k); } };
   const bewaar = (d, k = SLEUTEL()) => { try { localStorage.setItem(k, JSON.stringify(d)); return true; } catch { return false; } };
@@ -86,7 +86,6 @@ const Partijen = (() => {
 
 /* ---------- Schermen ---------- */
 const VOL = { rapid: "Rapid", blitz: "Blitz" }, FASEN = { opening: "Opening", midden: "Middenspel", eind: "Eindspel" };
-const veilig = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const perc = (ps) => (ps.length ? Math.round(ps.reduce((t, p) => t + p.r, 0) / ps.length * 100) : 0);
 const metKomma = (n) => n.toFixed(1).replace(".", ",");
 const partijLink = (p, i) => `https://lichess.org/${p.i}/${p.k === "w" ? "white" : "black"}#${i}`;
@@ -100,7 +99,7 @@ function samenvatting(ps) {
 function partijen(soort) {
   const d = Partijen.lees(); if (!VOL[soort]) soort = d.lijst.length && !d.lijst.some((p) => p.v === "rapid") ? "blitz" : "rapid";
   const ps = d.lijst.filter((p) => p.v === soort);
-  scherm.innerHTML = `<a class="terug" href="#/">‹ Alle openingen</a><h1>Mijn Lichess-partijen</h1>
+  scherm.innerHTML = `${tabs("partijen")}<h1>Mijn Lichess-partijen</h1>
     <form id="account" class="knoppen"><label for="naam">Gebruikersnaam op Lichess</label><input id="naam" value="${veilig(d.naam)}" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="knop ${ps.length ? "" : "hoofd"}">${d.lijst.length ? "Nieuwe partijen ophalen" : "Partijen ophalen"}</button></form><p id="melding" role="status" class="zetten"></p>
     ${d.lijst.length ? `<nav class="modus soort" aria-label="Speeltempo">${Object.keys(VOL).map((v) => `<a href="#/partijen/${v}" ${v === soort ? 'aria-current="page"' : ""}>${VOL[v]} <small>${d.lijst.filter((p) => p.v === v).length}</small></a>`).join("")}</nav><div id="inhoud"></div>` : `<p class="kort">De app haalt je laatste rapid- en blitzpartijen op en kijkt waar je afwijkt van je openingen. Daarna zoekt Stockfish je fouten. Inloggen is niet nodig: partijen op Lichess zijn openbaar.</p>`}`;
   $("#account").onsubmit = (e) => {

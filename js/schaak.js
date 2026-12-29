@@ -39,7 +39,8 @@ const Schaak = (() => {
     }
     return false;
   }
-  const schaak = (s, k = s.beurt) => aangevallen(s, s.bord.indexOf(k === "w" ? "K" : "k"), k === "w" ? "b" : "w");
+  /* Zonder koning op het bord (leerspelletjes) bestaat er geen schaak. */
+  const schaak = (s, k = s.beurt) => { const n = s.bord.indexOf(k === "w" ? "K" : "k"); return n >= 0 && aangevallen(s, n, k === "w" ? "b" : "w"); };
 
   function doe(s, z) {
     const bord = s.bord.slice(), p = bord[z.van];
@@ -120,5 +121,5 @@ const Schaak = (() => {
   /* Nederlandse notatie: K D T L P in plaats van K Q R B N. */
   const nl = (san) => san.replace(/[QRBN]/g, (c) => ({ Q: "D", R: "T", B: "L", N: "P" })[c]);
 
-  return { START, begin, lees, sleutel, zetten, doe, schaak, schrijf, vind, nl, veld, nr, kleur };
+  return { START, begin, lees, aangevallen, sleutel, zetten, doe, schaak, schrijf, vind, nl, veld, nr, kleur };
 })();

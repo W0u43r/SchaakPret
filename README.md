@@ -1,12 +1,16 @@
 # SchaakPret
 
-Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwassenenmodus (rond 1500). Start `schaakpret` (poort 8748) of open `SchaakPret.app` op de Mac.
+Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `schaakpret` (poort 8748) of open `SchaakPret.app` op de Mac.
 
 - **Leren**: volg de pijl en lees waarom. **Oefenen**: uit het hoofd, met hints. **Herhalen**: zetten komen terug na 1, 3, 7, 14, 30 en 60 dagen; een fout zet een zet terug naar vandaag.
-- Voortgang staat in `localStorage` (`schaakpret.v1`), apart per modus.
+- Voortgang staat in `localStorage` (`schaakpret.v1`), apart per speler. De spelers `volw` en `kind` komen uit de eerste versie.
+- **Leerpad** (`js/leerpad.js`): dertien werelden van beginner tot expert, elk met levels en een eindbaas. Een korte toets bepaalt waar je begint. Een wereld gaat open door de indeling, door alle levels van de vorige wereld of door de vorige baas te verslaan.
+- **Openingen**: per speler kies je tot welke zet je oefent.
 
 ## Bestanden
 - `js/openingen.js` alle varianten en teksten; het formaat staat bovenin
+- `js/landschap.js` tekeningen boven de werelden
+- `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
 - `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen
 - Pagina `#/partijen/<tempo>/tegen-<opening>`: antwoorden van tegenstanders, eigen score, advies uit de app (anders Stockfish) en de stand na tien zetten
@@ -19,7 +23,10 @@ Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwass
     $JSC test/perft.js                               # schaakregels
     $JSC test/inhoud.js                              # zetten geldig, uitleg aanwezig, geen tegenstrijdige zetten
     $JSC -e 'DUMP=1' test/inhoud.js > dump.txt
+    $JSC test/leerpad.js                             # elke opgave oplosbaar, indeling klopt
     python3 test/stockfish.py <pad naar stockfish> dump.txt cache.json
+
+`test/robot.js` in de browser laden speelt levels en potjes vanzelf (`Robot.level("#/pad/0/0")`, `Robot.partijtje("#/pad/0/baas")`).
 
 Hiervoor is de gewone Stockfish voor de Mac nodig, niet de browserversie uit `motor/`. Bij online zetten: `?v=` in `index.html` en `CACHE` in `sw.js` ophogen.
 
@@ -30,7 +37,7 @@ Ontwerp van Colin M.L. Burnett ("cburnett", ook de standaardset van Lichess), li
 Licht of donker volgt het apparaat, tot iemand de knop in de kop gebruikt. Kleuren staan bovenin `css/stijl.css`.
 
 ## Lichess
-Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<modus>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
+Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<speler>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
 
 ## Stockfish
 `motor/` bevat Stockfish.js 19 lite (single-threaded), GPLv3, bron: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2

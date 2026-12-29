@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SchaakPret</title>
-  <meta name="description" content="Schaakopeningen leren en oefenen, voor kinderen en volwassenen.">
+  <meta name="description" content="Leren schaken met een leerpad en openingen oefenen, voor kinderen en volwassenen.">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,30 +15,36 @@
   <script>/* Thema meteen zetten, zodat het scherm niet wit opflitst. */
     const Thema = { kleur: { volw: ["#ffffff", "#15171b"], kind: ["#fff8ef", "#1f1830"] }, systeem: matchMedia("(prefers-color-scheme: dark)"), zet() {
       let d = {}; try { d = JSON.parse(localStorage.getItem("schaakpret.v1")) || {}; } catch {}
-      const donker = d.thema ? d.thema === "donker" : this.systeem.matches, r = document.documentElement; r.dataset.thema = donker ? "donker" : "licht"; r.dataset.modus = d.modus === "kind" ? "kind" : "volw";
+      const donker = d.thema ? d.thema === "donker" : this.systeem.matches, r = document.documentElement; r.dataset.thema = donker ? "donker" : "licht"; r.dataset.modus = (((d.spelers || []).find((s) => s.id === d.modus) || {}).uitleg || d.modus) === "kind" ? "kind" : "volw";
       document.querySelector('meta[name="theme-color"]').content = this.kleur[r.dataset.modus][+donker]; return donker; } };
     Thema.zet();
   </script>
-  <link rel="stylesheet" href="css/stijl.css?v=13">
+  <link rel="stylesheet" href="css/stijl.css?v=15">
 </head>
 <body>
   <header>
     <a class="merk" href="#/">Schaak<span>Pret</span></a>
-    <div class="modus" role="group" aria-label="Modus"><button data-kies="kind">Kind</button><button data-kies="volw">Volwassene</button></div>
+    <a id="speler" href="#/spelers"></a>
     <a class="knop hoofd" id="herhaal" href="#/herhaal" hidden>Herhalen <b></b></a>
     <button id="thema"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="maan" d="M20 14.500A8.200 8.200 0 019.500 4 8.200 8.200 0 1020 14.500z"/><path class="zon" d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button>
     <button id="geluid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="golf" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="uit" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   </header>
   <main id="scherm"></main>
-  <script src="js/schaak.js?v=13"></script>
-  <script src="js/denk.js?v=13"></script>
-  <script src="js/openingen.js?v=13"></script>
-  <script src="js/bord.js?v=13"></script>
-  <script src="js/opslag.js?v=13"></script>
-  <script src="js/motor.js?v=13"></script>
-  <script src="js/uitleg.js?v=13"></script>
-  <script src="js/namen.js?v=13"></script>
-  <script src="js/partijen.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/schaak.js?v=15"></script>
+  <script src="js/denk.js?v=15"></script>
+  <script src="js/openingen.js?v=15"></script>
+  <script src="js/bord.js?v=15"></script>
+  <script src="js/namen.js?v=15"></script>
+  <script src="js/opslag.js?v=15"></script>
+  <script src="js/motor.js?v=15"></script>
+  <script src="js/uitleg.js?v=15"></script>
+  <script src="js/regels.js?v=15"></script>
+  <script src="js/opgaven.js?v=15"></script>
+  <script src="js/stellingen.js?v=15"></script>
+  <script src="js/stellingen-extra.js?v=15"></script>
+  <script src="js/landschap.js?v=15"></script>
+  <script src="js/leerpad.js?v=15"></script>
+  <script src="js/partijen.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>
