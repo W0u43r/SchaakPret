@@ -91,6 +91,51 @@ Be6 Nbd2: Dekt c4 en kan later naar b3.
 Qd7 Bg2: Mikt op de damevleugel, waar zwart zijn koning vaak neerzet.
 O-O-O O-O: Jouw aanval op de damevleugel is meestal sneller.
 = Val aan met a3, b4 en Da4. Je loper op g2 kijkt recht naar de zwarte koning.
+
+# marshall | Zwart speelt meteen Pf6 | k
+> Zwart dekt d5 met het paard in plaats van met een pion. Ruil meteen, dan krijg jij het hele centrum. | Zwart verdedigt met zijn paard. Ruil, en dan pak jij het hele midden!
+d4 d5 c4 Nf6: Een veelgemaakte onnauwkeurigheid: d5 is niet met een pion gedekt. | Zwart gebruikt zijn paard als verdediger. Dat is niet zo handig.
+cxd5: Ruilen is hier het sterkst. Zwart kan niet met een pion terugslaan. | Sla de pion! Zwart kan niet met een pion terugslaan.
+Nxd5 Nf3: Houdt eerst ...e5 tegen. Daarna komt e4 met winst van tijd. | Eerst je paard. Dan kan zwart niet naar e5.
+e6 e4: Verjaagt het paard en bezet het hele centrum. | Jaag het paard weg. Nu heb jij twee pionnen in het midden!
+Nf6 Nc3: Dekt e4. | Je paard beschermt je pion op e4.
+Bb4 Bd3: Dekt e4 nog eens en maakt de rokade mogelijk. | Je loper helpt mee en je kunt bijna rokeren.
+O-O e5: Verjaagt het paard, dat h7 verdedigde. De rokade van zwart was een fout. | Jaag het paard weg! Dat paard paste op de pion op h7.
+Nd5 Bxh7+: Het klassieke loperoffer. Zwart kan h7 niet goed meer verdedigen. | Boem! Je offert je loper. De koning moet naar buiten!
+Kxh7 Ng5+: Het paard geeft schaak en maakt de weg vrij voor de dame. | Schaak! En nu kan je dame er ook bij.
+Kg8 Qh5: Dreigt mat op h7. Zwart moet zijn dame geven op g5. | Je dreigt mat op h7! Zwart moet zijn dame weggeven.
+= Zwart moet ...Dxg5 spelen en verliest de dame. Onthoud het patroon: Lxh7+, Pg5+ en Dh5, als er geen zwart paard op f6 staat. | Wauw! Onthoud deze truc: loper op h7, paard naar g5, dame naar h5.
+
+# marshalldame | Pf6, en dan slaat de dame | k
+> Zwart slaat op d5 terug met de dame. Die jaag je meteen weg. | Zwart pakt terug met zijn dame. Die kun je lekker wegjagen!
+d4 d5 c4 Nf6 cxd5 Qxd5: De dame komt te vroeg naar buiten. | De dame is al vroeg buiten. Dat is gevaarlijk voor zwart.
+Nc3: Valt de dame aan en wint tijd. | Je paard valt de dame aan!
+Qd8 Nf3: Rustig ontwikkelen. Jij hebt al een voorsprong. | Nog een paard naar buiten. Jij bent sneller dan zwart.
+e6 e4: Het hele centrum is van jou. | Twee pionnen in het midden. Het midden is van jou!
+Bb4 Bd3: Dekt e4 en bereidt de rokade voor. | Je loper beschermt e4. Bijna rokeren!
+= Je staat veel actiever dan zwart. Rokeer en denk aan e4-e5. | Goed gedaan! Rokeer snel en val dan aan.
+
+# baltisch | Zwart speelt Lf5 | k
+> De Baltische verdediging: zwart brengt eerst de loper naar buiten. Door te ruilen verliest zwart het centrum of het loperpaar. | Zwart haalt eerst zijn loper naar buiten. Jij slaat gewoon de pion!
+d4 d5 c4 Bf5: De loper staat buiten, maar d5 is niet gedekt door een pion. | De loper komt naar buiten, maar wie past er op de pion?
+cxd5: Meteen ruilen is het best. | Sla de pion!
+Bxb1: Zwart ruilt eerst het paard, omdat na ...Dxd5 je paard op c3 de dame zou aanvallen. | Zwart pakt eerst je paard. Schrik niet, je pakt terug.
+Rxb1: Je hebt het loperpaar en zwart moet de pion nog terugwinnen. | Pak de loper terug met je toren.
+Qxd5 Nf3: Ontwikkelen. De pion op a2 is niet zo lekker als hij lijkt. | Je paard naar buiten.
+Nf6 a3: Nu is a2 veilig en kan b4 volgen. | Je pion op a2 stond in gevaar. Nu niet meer!
+e6 g3: De loper op g2 krijgt een prachtige diagonaal, want zwart mist zijn witveldige loper. | Je loper gaat naar g2. Zwart heeft daar geen loper meer tegen!
+c5 Bg2: Dreigt met een aftrekaanval van het paard de dame lastig te vallen. | Nu kijkt je loper naar de dame, dwars door je eigen paard heen!
+= Twee lopers tegen loper en paard, en de zwarte dame staat onrustig. Rokeer en open de stelling. | Knap! Jij hebt nog twee lopers en zwart maar één.
+
+# baltischdame | Lf5, en dan slaat de dame | k
+> Zwart slaat meteen met de dame terug. Jouw paard valt haar aan en jij krijgt alles. | Zwart slaat met zijn dame. Daar weet jij wel raad mee!
+d4 d5 c4 Bf5 cxd5 Qxd5: Een fout: de dame wordt meteen weggejaagd. | De dame komt naar buiten. Jaag haar weg!
+Nc3: Wint tijd en bereidt e4 voor, dat ook de loper aanvalt. | Je paard valt de dame aan.
+Qd8 e4: Nu moet ook de loper weg. Jij hebt het hele centrum. | Boem! Nu val je ook de loper aan.
+Bg6 Qb3: Valt b7 aan, want de loper die b7 dekte is weg van c8. | De loper past niet meer op b7. Je dame valt die pion aan!
+Qc8 Nf3: Zwart moet zijn dame passief neerzetten. Jij ontwikkelt gewoon verder. | De dame moet op haar plek blijven. Jij haalt je paard naar buiten.
+e6 Bf4: Nog een stuk naar een actief veld. Zwart heeft nog bijna niets buiten. | Nog een loper naar buiten. Jij bent veel sneller!
+= Je hebt een groot voordeel: centrum, ontwikkeling en tijd. | Geweldig! Jij hebt bijna alles buiten en zwart bijna niets.
 `},
 {
   id: "catalaans", naam: "Catalaans", kant: "w", zetten: "1.d4 Pf6 2.c4 e6 3.g3",

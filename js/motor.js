@@ -17,18 +17,24 @@ const Motor = (() => {
       w.postMessage("uci");
     })).catch((e) => { klaar = null; throw e; });
   }
+  /* Verwachte zettenreeks, van e2e4-notatie naar zetten. */
+  function lees(s, pv) {
+    const uit = [];
+    for (const u of pv.trim().split(" ").slice(0, 10)) { const z = Schaak.zetten(s).find((x) => Schaak.veld(x.van) + Schaak.veld(x.naar) + (x.prom || "") === u); if (!z) break; uit.push(z); s = Schaak.doe(s, z); }
+    return uit;
+  }
   /* sterkte: null = voluit, anders Skill Level 0 t/m 20. Geeft { cp, mat, zet } vanuit wie aan zet is. */
   function vraag(s, go, sterkte = null) {
     const taak = async () => {
       await start(); w.postMessage(`setoption name Skill Level value ${sterkte ?? 20}`);
       return new Promise((ok) => {
-        const uit = { cp: 0, mat: 0, zet: null };
+        const uit = { cp: 0, mat: 0, zet: null, lijn: [] }; let pv = "";
         luister = (t) => {
           const m = t.match(/ score (cp|mate) (-?\d+)(?! (?:upper|lower)bound)/);
-          if (m && !/ multipv [2-9]/.test(t)) { uit.mat = m[1] === "mate" ? +m[2] : 0; uit.cp = m[1] === "cp" ? +m[2] : Math.sign(+m[2]) * 10000; }
+          if (m && !/ multipv [2-9]/.test(t)) { uit.mat = m[1] === "mate" ? +m[2] : 0; uit.cp = m[1] === "cp" ? +m[2] : Math.sign(+m[2]) * 10000; pv = t.split(" pv ")[1] || ""; }
           if (t.startsWith("bestmove")) {
             luister = null; const u = t.split(" ")[1];
-            uit.zet = Schaak.zetten(s).find((z) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u) || null; ok(uit);
+            uit.zet = Schaak.zetten(s).find((z) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u) || null; if (pv.startsWith(u)) uit.lijn = lees(s, pv); ok(uit);
           }
         };
         w.postMessage(`position fen ${Schaak.sleutel(s)} 0 1`); w.postMessage(`go ${go}`);
@@ -40,8 +46,8 @@ const Motor = (() => {
   const kans = (r) => (r.mat ? Math.sign(r.mat) : 2 / (1 + Math.exp(-.00368208 * Math.max(-1000, Math.min(1000, r.cp)))) - 1);
   /* Kans vanuit wie aan zet is, ook als de partij uit is. */
   async function kansVan(s, go = "depth 12 movetime 400") {
-    if (!Schaak.zetten(s).length) return { kans: Schaak.schaak(s) ? -1 : 0, zet: null };
-    const r = await vraag(s, go); return { kans: kans(r), zet: r.zet, mat: r.mat };
+    if (!Schaak.zetten(s).length) { const m = Schaak.schaak(s); return { kans: m ? -1 : 0, cp: m ? -10000 : 0, mat: 0, zet: null, lijn: [] }; }
+    const r = await vraag(s, go); return { ...r, kans: kans(r) };
   }
   return { vraag, kansVan };
 })();

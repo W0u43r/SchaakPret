@@ -157,8 +157,8 @@ async function herhalen() {
 
 function toon() {
   ronde++; kop(); const [, a, b, c] = location.hash.split("/"), o = OPENINGEN.find((x) => x.id === a), l = o && lijnen(o).find((x) => x.id === b);
-  document.body.classList.toggle("bezig", a === "herhaal" || b === "mix" || !!l || (a === "partijen" && !!c)); window.scrollTo(0, 0);
-  if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (o) opening(o); else thuis();
+  document.body.classList.toggle("bezig", a === "herhaal" || b === "mix" || !!l || (a === "partijen" && !!c && !c.startsWith("tegen-"))); window.scrollTo(0, 0);
+  if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : c?.startsWith("tegen-") ? tegenstanders(b, c.slice(6)) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (o) opening(o); else thuis();
 }
 for (const b of document.querySelectorAll("[data-kies]")) b.onclick = () => { if (b.dataset.kies !== (Opslag.kind ? "kind" : "volw")) { Opslag.zetModus(b.dataset.kies); toon(); } };
 $("#geluid").onclick = () => { Opslag.wisselGeluid(); kop(); };

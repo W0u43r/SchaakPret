@@ -88,8 +88,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px calc(48px + env(saf
 #acties { align-items: center; } .knop:disabled { opacity: .5; cursor: default; }
 .soort { width: fit-content; margin: 18px 0; } .soort a { padding: 8px 18px; border-radius: 999px; text-decoration: none; color: var(--zacht); } .soort [aria-current] { background: var(--inkt); color: var(--op); }
 .cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); margin: 0; border-block: 1px solid var(--lijn); } .cijfers div { padding: 14px 0; } .cijfers dt { color: var(--zacht); font-size: 14px; } .cijfers dd { margin: 0; font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+#waarde { margin: 14px 0 4px; border-block: 1px solid var(--lijn); } #waarde div { display: grid; grid-template-columns: 1fr 5em auto; gap: 12px; padding: 7px 0; } #waarde div + div { border-top: 1px solid var(--lijn); } #waarde dt { color: var(--zacht); } #waarde dd { margin: 0; font-variant-numeric: tabular-nums; } #waarde dd:last-child { font-weight: 700; min-width: 3.5em; text-align: right; } #waardeuitleg { color: var(--zacht); font-size: 13px; margin: 0 0 14px; }
 .fasen { max-width: 520px; margin-bottom: 1em; } .fasen > div { display: grid; grid-template-columns: 7em 1fr 2.5em; gap: 12px; align-items: center; } .fasen .balk { margin: 0; } .fasen b { text-align: right; }
 .metbord { display: grid; grid-template-columns: 120px 1fr; gap: 16px; } .metbord h3 { margin-right: 4px; }
+.advies { background: var(--jij, #e9eefc); color: inherit; padding: 10px 14px; border-radius: var(--r); }
 .tabellen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 40px; align-items: start; } table { width: 100%; border-collapse: collapse; } caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 th, td { text-align: right; padding: 7px 0 7px 12px; border-top: 1px solid var(--lijn); font-variant-numeric: tabular-nums; } th { color: var(--zacht); font-size: 14px; font-weight: 500; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
 @media (max-width: 760px) {

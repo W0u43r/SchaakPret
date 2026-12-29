@@ -9,6 +9,8 @@ Schaakopeningen leren en oefenen, met een kindermodus (rond 1000) en een volwass
 - `js/openingen.js` alle varianten en teksten; het formaat staat bovenin
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
 - `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen
+- Pagina `#/partijen/<tempo>/tegen-<opening>`: antwoorden van tegenstanders, eigen score, advies uit de app (anders Stockfish) en de stand na tien zetten
+- `js/uitleg.js` zegt waarom een zet goed is (alleen narekenbare redenen); controle: `jsc test/uitleg.js`
 - `mac-app/bouw.sh` bouwt `SchaakPret.app`; na elke wijziging opnieuw draaien
 - `js/bord.js` bord en stukken, `js/opslag.js` voortgang, `js/app.js` schermen
 
