@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SchaakPret</title>
+  <meta name="description" content="Schaakopeningen leren en oefenen, voor kinderen en volwassenen.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SchaakPret">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/stijl.css?v=4">
+</head>
+<body>
+  <header>
+    <a class="merk" href="#/">Schaak<span>Pret</span></a>
+    <div class="modus" role="group" aria-label="Modus"><button data-kies="kind">Kind</button><button data-kies="volw">Volwassene</button></div>
+    <a class="knop hoofd" id="herhaal" href="#/herhaal" hidden>Herhalen <b></b></a>
+    <button id="geluid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="golf" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="uit" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </header>
+  <main id="scherm"></main>
+  <script src="js/schaak.js?v=4"></script>
+  <script src="js/denk.js?v=4"></script>
+  <script src="js/openingen.js?v=4"></script>
+  <script src="js/bord.js?v=4"></script>
+  <script src="js/opslag.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>

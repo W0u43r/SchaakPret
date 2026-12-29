@@ -1,0 +1,104 @@
+/* Het schaakbord: tekenen, slepen, tikken, toetsenbord, pijlen. Kent geen openingen. */
+const Bord = (() => {
+  /* Stukken: ontwerp van Colin M.L. Burnett ("cburnett"), CC BY-SA 3.0. L = lijn zonder vulling, H = lichte lijn op zwart. */
+  const L = (d) => `<path fill="none" d="${d}"/>`, H = (d, w = 1.5) => `<path fill="none" stroke="#ececec" stroke-width="${w}" d="${d}"/>`, V = (...d) => d.map((x) => `<path d="${x}"/>`).join("");
+  const PION = V("M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z");
+  const PAARD = V("M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21", "M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3");
+  const OOG = (k) => `<path fill="${k}" stroke="${k}" d="M9.500 25.500a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zm5.433-9.750a.5 1.500 30 1 1-.866-.5.5 1.500 30 1 1 .866.5z"/>`;
+  const LOPER = V("M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z", "M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z", "M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z");
+  const LOPERLIJN = "M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5";
+  const DAMEVOET = "M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z";
+  const KONING = L("M22.5 11.63V6M20 8h5") + V("M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5", "M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z");
+  const KONINGLIJN = "M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0";
+  const VORM = {
+    P: PION, p: PION,
+    N: PAARD + OOG("#000"), n: PAARD + OOG("#ececec") + '<path fill="#ececec" stroke="none" d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z"/>',
+    B: LOPER + L(LOPERLIJN), b: LOPER + H(LOPERLIJN),
+    R: V("M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5", "M34 14l-3 3H14l-3-3", "M31 17v12.5H14V17", "M31 29.5l1.5 2.5h-20l1.5-2.5") + L("M11 14h23"),
+    r: V("M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z", "M14 29.5v-13h17v13H14z", "M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z") + H("M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23", 1),
+    Q: V("M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z", "M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z", DAMEVOET) + L("M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"),
+    q: [[6, 12], [14, 9], [22.5, 8], [31, 9], [39, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.750" stroke="none"/>`).join("") + V("M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z", DAMEVOET) + H("M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"),
+    K: KONING + L(KONINGLIJN), k: KONING + H("M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"),
+  };
+  const stukSvg = (p) => `<svg viewBox="0 0 45 45" class="stuk ${Schaak.kleur(p)}" aria-hidden="true">${VORM[p]}</svg>`;
+
+  /* Klein stilstaand bord voor kaarten. */
+  function mini(s, zwart) {
+    return `<div class="bord mini" aria-hidden="true">${s.bord.map((p, i) => p ? `<div class="s" style="${plek(i, zwart)}">${stukSvg(p)}</div>` : "").join("")}</div>`;
+  }
+  const xy = (n, zwart) => zwart ? [7 - (n & 7), 7 - (n >> 3)] : [n & 7, n >> 3];
+  const plek = (n, zwart) => { const [x, y] = xy(n, zwart); return `transform:translate(${x * 100}%,${y * 100}%)`; };
+
+  function maak(el, opZet) {
+    let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1;
+    el.className = "bord"; el.tabIndex = 0; el.setAttribute("role", "application"); el.setAttribute("aria-label", "Schaakbord. Pijltjestoetsen om te bewegen, Enter om te kiezen.");
+    el.innerHTML = '<div class="laag velden"></div><div class="laag coord"></div><div class="laag stukken"></div><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
+    const [velden, coord, laag, pijlen] = el.children;
+
+    function markeer(hint) {
+      const uit = [], zet = (n, k) => uit.push(`<div class="v ${k}" style="${plek(n, zwart)}"></div>`);
+      laatste.forEach((n) => zet(n, "laatst"));
+      if (Schaak.schaak(s)) zet(s.bord.indexOf(s.beurt === "w" ? "K" : "k"), "schaak");
+      if (hint >= 0) zet(hint, "hint");
+      if (gekozen >= 0) { zet(gekozen, "gekozen"); Schaak.zetten(s).filter((z) => z.van === gekozen).forEach((z) => zet(z.naar, z.slag ? "kan slag" : "kan")); }
+      if (cursor >= 0) zet(cursor, "cursor");
+      velden.innerHTML = uit.join("");
+    }
+    function zetStelling(nieuw, opties = {}) {
+      s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; gekozen = -1; sleep = null;
+      stukken = {}; laag.innerHTML = "";
+      s.bord.forEach((p, n) => { if (p) { const d = document.createElement("div"); d.className = "s"; d.style.cssText = plek(n, zwart); d.innerHTML = stukSvg(p); laag.append(d); stukken[n] = d; } });
+      coord.innerHTML = [...Array(8)].map((_, i) => `<span style="left:${i * 12.5}%" class="l ${i % 2 ? "" : "licht"}">${"abcdefgh"[zwart ? 7 - i : i]}</span><span style="top:${i * 12.5}%" class="c ${i % 2 ? "" : "licht"}">${zwart ? i + 1 : 8 - i}</span>`).join("");
+      pijl(); markeer();
+    }
+    const verplaats = (van, naar) => { const d = stukken[van]; if (stukken[naar]) stukken[naar].remove(); delete stukken[van]; stukken[naar] = d; d.classList.remove("los"); d.style.cssText = plek(naar, zwart); };
+    function speel(z) {
+      if (z.ep) { const n = z.naar + (s.beurt === "w" ? 8 : -8); stukken[n].remove(); delete stukken[n]; }
+      verplaats(z.van, z.naar);
+      if (z.rok) z.naar > z.van ? verplaats(z.naar + 1, z.naar - 1) : verplaats(z.naar - 2, z.naar + 1);
+      if (z.prom) stukken[z.naar].innerHTML = stukSvg(s.beurt === "w" ? z.prom.toUpperCase() : z.prom);
+      s = Schaak.doe(s, z); laatste = [z.van, z.naar]; gekozen = -1; pijl(); markeer();
+    }
+    function pijl(van, naar) {
+      if (van === undefined) { pijlen.innerHTML = ""; return; }
+      const [a, b] = xy(van, zwart).map((t) => t + .5), [c, d] = xy(naar, zwart).map((t) => t + .5), len = Math.hypot(c - a, d - b), ux = (c - a) / len, uy = (d - b) / len;
+      const x = c - ux * .42, y = d - uy * .42;
+      pijlen.innerHTML = `<path class="steel" d="M${a + ux * .3} ${b + uy * .3}L${x} ${y}"/><path class="punt" d="M${c - ux * .08} ${d - uy * .08}L${x - uy * .24} ${y + ux * .24}L${x + uy * .24} ${y - ux * .24}z"/>`;
+    }
+    function probeer(van, naar) {
+      const z = Schaak.zetten(s).find((m) => m.van === van && m.naar === naar && (!m.prom || m.prom === "q"));
+      gekozen = -1; if (z) opZet(z); return !!z;
+    }
+    const eigen = (n) => mag && s.bord[n] && Schaak.kleur(s.bord[n]) === s.beurt;
+    const veldBij = (e) => { const r = el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : zwart ? 63 - (y * 8 + x) : y * 8 + x; };
+    el.addEventListener("pointerdown", (e) => {
+      if (!mag || !e.isPrimary || e.button) return; const n = veldBij(e); cursor = -1;
+      if (gekozen >= 0 && gekozen !== n && probeer(gekozen, n)) { if (gekozen < 0) markeer(); return; }
+      if (eigen(n)) { sleep = { n, was: gekozen === n, x: e.clientX, y: e.clientY, bezig: false }; gekozen = n; try { el.setPointerCapture(e.pointerId); } catch {} }
+      markeer();
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!sleep) return; const d = stukken[sleep.n], r = el.getBoundingClientRect(), v = r.width / 8;
+      if (!sleep.bezig && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 5) return;
+      sleep.bezig = true; d.classList.add("los"); d.style.transform = `translate(${e.clientX - r.left - v / 2}px,${e.clientY - r.top - v / 2}px) scale(1.15)`;
+    });
+    const los = (e) => {
+      if (!sleep) return; const { n, was, bezig } = sleep; sleep = null; const naar = e.type === "pointerup" ? veldBij(e) : -1;
+      if (bezig) { if (naar >= 0 && naar !== n && probeer(n, naar)) return; if (stukken[n]) { stukken[n].classList.remove("los"); stukken[n].style.cssText = plek(n, zwart); } if (naar !== n) gekozen = -1; }
+      else if (was) gekozen = -1;
+      markeer();
+    };
+    el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
+    el.addEventListener("keydown", (e) => {
+      const stap = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (stap) { e.preventDefault(); if (cursor < 0) cursor = zwart ? 3 : 60; else { const f = zwart ? -1 : 1, x = (cursor & 7) + f * stap[0], y = (cursor >> 3) + f * stap[1]; if (x >= 0 && x < 8 && y >= 0 && y < 8) cursor = y * 8 + x; } markeer(); }
+      else if ((e.key === "Enter" || e.key === " ") && mag && cursor >= 0) { e.preventDefault(); if (gekozen >= 0 && probeer(gekozen, cursor)) return; gekozen = eigen(cursor) && gekozen !== cursor ? cursor : -1; markeer(); }
+      else if (e.key === "Escape") { gekozen = -1; markeer(); }
+    });
+    return {
+      zetStelling, speel, pijl, hint: (n) => markeer(n), vrij: (b) => { mag = b; el.classList.toggle("vrij", b); if (!b) { gekozen = -1; sleep = null; } },
+      terug: () => { for (const n in stukken) { stukken[n].classList.remove("los"); stukken[n].style.cssText = plek(+n, zwart); } gekozen = -1; markeer(); }, get stelling() { return s; },
+    };
+  }
+  return { maak, mini };
+})();
