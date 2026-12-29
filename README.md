@@ -26,6 +26,9 @@ Hiervoor is de gewone Stockfish voor de Mac nodig, niet de browserversie uit `mo
 ## Stukken
 Ontwerp van Colin M.L. Burnett ("cburnett", ook de standaardset van Lichess), licentie CC BY-SA 3.0. Naamsvermelding staat onderaan het beginscherm en moet blijven staan.
 
+## Weergave
+Licht of donker volgt het apparaat, tot iemand de knop in de kop gebruikt. Kleuren staan bovenin `css/stijl.css`.
+
 ## Lichess
 Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<modus>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
 

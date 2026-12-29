@@ -24,7 +24,7 @@ function teHerhalen() {
   return uit;
 }
 function kop() {
-  document.documentElement.dataset.modus = Opslag.kind ? "kind" : "volw";
+  $("#thema").setAttribute("aria-label", Thema.zet() ? "Lichte weergave aanzetten" : "Donkere weergave aanzetten"); document.documentElement.dataset.modus = Opslag.kind ? "kind" : "volw";
   for (const b of document.querySelectorAll("[data-kies]")) b.setAttribute("aria-pressed", b.dataset.kies === (Opslag.kind ? "kind" : "volw"));
   $("#geluid").setAttribute("aria-pressed", Opslag.geluid); $("#geluid").setAttribute("aria-label", Opslag.geluid ? "Geluid staat aan" : "Geluid staat uit");
   const n = teHerhalen().length; $("#herhaal").hidden = !n; $("#herhaal b").textContent = n;
@@ -162,6 +162,8 @@ function toon() {
 }
 for (const b of document.querySelectorAll("[data-kies]")) b.onclick = () => { if (b.dataset.kies !== (Opslag.kind ? "kind" : "volw")) { Opslag.zetModus(b.dataset.kies); toon(); } };
 $("#geluid").onclick = () => { Opslag.wisselGeluid(); kop(); };
+$("#thema").onclick = () => { const wil = Thema.zet() ? "licht" : "donker"; Opslag.zetThema(wil === (Thema.systeem.matches ? "donker" : "licht") ? null : wil); kop(); };
+Thema.systeem.addEventListener("change", kop);
 $("#herhaal").onclick = () => { if (location.hash === "#/herhaal") toon(); };
 addEventListener("hashchange", toon); toon();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

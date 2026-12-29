@@ -10,6 +10,8 @@ const Opslag = (() => {
   return {
     get kind() { return d.modus === "kind"; }, zetModus(m) { d.modus = m; bewaar(); },
     get geluid() { return d.geluid; }, wisselGeluid() { d.geluid = !d.geluid; bewaar(); },
+    /* "licht", "donker" of leeg: dan volgt de app het apparaat. */
+    get thema() { return d.thema; }, zetThema(t) { if (t) d.thema = t; else delete d.thema; bewaar(); },
     kaart: (k) => deel().kaarten[k],
     /* goed = in een keer goed. Een kaart klimt alleen als hij aan de beurt was; een fout zet hem terug op vandaag. */
     antwoord(k, goed) {
