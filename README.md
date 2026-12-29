@@ -25,7 +25,7 @@ Hiervoor is de gewone Stockfish voor de Mac nodig, niet de browserversie uit `mo
 Ontwerp van Colin M.L. Burnett ("cburnett", ook de standaardset van Lichess), licentie CC BY-SA 3.0. Naamsvermelding staat onderaan het beginscherm en moet blijven staan.
 
 ## Lichess
-Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Opslag: `schaakpret.partijen.<modus>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
+Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<modus>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
 
 ## Stockfish
 `motor/` bevat Stockfish.js 19 lite (single-threaded), GPLv3, bron: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2

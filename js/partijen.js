@@ -1,7 +1,8 @@
 /* Eigen Lichess-partijen: ophalen, vergelijken met de geleerde openingen, fouten zoeken met Stockfish. Rapid en blitz blijven altijd apart. */
 const Partijen = (() => {
   const SLEUTEL = () => `schaakpret.partijen.${Opslag.kind ? "kind" : "volw"}`, MAX = 200;
-  const lees = (k = SLEUTEL()) => { try { return JSON.parse(localStorage.getItem(k)) || { naam: "", lijst: [] }; } catch { return { naam: "", lijst: [] }; } };
+  const leeg = (k) => ({ naam: NAMEN[k.split(".").pop()] || "", lijst: [] });
+  const lees = (k = SLEUTEL()) => { try { return JSON.parse(localStorage.getItem(k)) || leeg(k); } catch { return leeg(k); } };
   const bewaar = (d, k = SLEUTEL()) => { try { localStorage.setItem(k, JSON.stringify(d)); return true; } catch { return false; } };
 
   /* Een partij, klein opgeslagen. k = mijn kleur, r = resultaat, z = zetten, c = mijn klok per zet (s), b = begintijd, f = fouten (na analyse). */
@@ -107,7 +108,7 @@ async function haalOp(naam, vanzelf) {
   const sl = Partijen.SLEUTEL(), hier = () => $("#account") && Partijen.SLEUTEL() === sl, zeg = (m) => { if (hier()) $("#melding").textContent = m; };
   ophaler = true; gehaald[sl] = Date.now(); $("#account button").disabled = true; let tekst, n = 0; if (vanzelf) zeg("Kijken of er nieuwe partijen zijn…");
   try { n = await Partijen.ophalen(naam, (v, k) => { if (k || !vanzelf) zeg(`${VOL[v]}: ${k} ${k === 1 ? "partij" : "partijen"}…`); }); tekst = n ? `${n} ${n === 1 ? "nieuwe partij" : "nieuwe partijen"} opgehaald.` : "Geen nieuwe partijen."; }
-  catch (f) { tekst = f instanceof TypeError ? (vanzelf ? "Geen verbinding met Lichess. Je ziet de partijen van de vorige keer." : "Geen verbinding met Lichess. Controleer je internet en probeer het opnieuw.") : f.message; }
+  catch (f) { tekst = f instanceof TypeError ? (vanzelf ? `Geen verbinding met Lichess.${Partijen.lees(sl).lijst.length ? " Je ziet de partijen van de vorige keer." : ""}` : "Geen verbinding met Lichess. Controleer je internet en probeer het opnieuw.") : f.message; }
   ophaler = false; if (!$("#account")) return;
   if (!hier()) { toon(); return; }
   // Niet verversen als iemand net een andere naam intypt.
