@@ -49,5 +49,5 @@ const Motor = (() => {
     if (!Schaak.zetten(s).length) { const m = Schaak.schaak(s); return { kans: m ? -1 : 0, cp: m ? -10000 : 0, mat: 0, zet: null, lijn: [] }; }
     const r = await vraag(s, go); return { ...r, kans: kans(r) };
   }
-  return { vraag, kansVan, kans };
+  return { vraag, kansVan, kans, lees };
 })();

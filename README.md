@@ -10,6 +10,8 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 ## Bestanden
 - `js/openingen.js` alle varianten en teksten; het formaat staat bovenin
 - `js/evaluaties.js` evaluatie van elke stand in de varianten, voor de balk naast het bord (gemaakt door `test/evaluaties.js`)
+- `js/maia.js` kansen op zetten van de tegenstander per rating (600 tot 2600), vooraf berekend met Maia-3; opnieuw maken met `test/maia/maak.sh`
+- `js/straf.js` veelgemaakte fouten van tegenstanders met het beste antwoord (Maia kiest wat vaak gespeeld wordt, Stockfish wat fout is), ook uit `test/maia/maak.sh`
 - `js/landschap.js` tekeningen boven de werelden
 - `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
@@ -37,6 +39,9 @@ Ontwerp van Colin M.L. Burnett ("cburnett", ook de standaardset van Lichess), li
 
 ## Weergave
 Licht of donker volgt het apparaat, tot iemand de knop in de kop gebruikt. Kleuren staan bovenin `css/stijl.css`.
+
+## Maia
+Maia-3 van CSSLab (Universiteit van Toronto) voorspelt welke zet een mens van een bepaalde rating speelt; code en model onder (A)GPL-3.0, bron: https://github.com/CSSLab/maia3 en https://github.com/CSSLab/maia-platform-frontend. In de app zitten alleen de uitkomsten, niet het model.
 
 ## Lichess
 Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<speler>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).

@@ -154,6 +154,8 @@ const BADGES = [
   ["fouten", "Foutenvreter", "Maak tien oude fouten alsnog goed", "p", (p) => p.hersteld >= 10],
   ["race10", "Snelle denker", "Haal tien punten in de puzzelrace", "B", (p) => p.race >= 10],
   ["race20", "Bliksemschicht", "Haal twintig punten in de puzzelrace", "b", (p) => p.race >= 20],
+  ["straf10", "Afstraffer", "Straf tien fouten in één keer goed af", "r", (p) => Object.keys(p.straf || {}).length >= 10],
+  ["straf50", "Genadeloos", "Straf vijftig fouten in één keer goed af", "q", (p) => Object.keys(p.straf || {}).length >= 50],
   ...WERELDEN.map((w) => [`baas${w.id}`, w.baas.naam, `Win van de baas van ${w.naam}`, w.baas.figuur, (p) => p.baas[w.id]]),
 ];
 const KNIESTUK = { w: "K", b: "k" };

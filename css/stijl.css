@@ -97,6 +97,10 @@ main { overflow-x: clip; max-width: 1120px; margin: 0 auto; padding: 28px 20px c
 #eval b { position: absolute; inset: auto 0 5px; text-align: center; font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; color: #35322e; } #eval b.b { color: #fff; }
 #eval b.b, #eval.zwart b.w { inset: 5px 0 auto; } #eval.zwart b.b { inset: auto 0 5px; }
 #evaltekst { color: var(--zacht); font-size: .9em; margin: 18px 0 0; } #evaltekst + #zettenlijst { margin-top: 4px; }
+.tegen { margin-top: 1.8em; } .tegen label { font-weight: 600; display: flex; justify-content: space-between; } .tegen output { font-variant-numeric: tabular-nums; } .tegen p { margin: 0; color: var(--zacht); font-size: .94em; }
+#elo { width: 100%; height: 40px; margin: 0; accent-color: var(--accent); touch-action: pan-y; }
+.blok .kansregel, .varianten .kansregel { font-size: .88em; color: var(--zacht); font-variant-numeric: tabular-nums; }
+.mist { list-style: none; padding: 0; margin: 0; } .mist li { display: flex; gap: 20px; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--lijn); } .mist strong { font-weight: 600; } .mist p { margin: 2px 0 0; color: var(--zacht); font-size: .94em; } .mist b { color: var(--inkt); } .kans { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mixrij { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 14px 16px; margin: 16px 0; border-radius: var(--r); background: var(--vlak); } .mixrij h3 { display: inline; margin-right: 8px; } .mixrij p { margin: 4px 0 0; font-size: .94em; }
 .bezig main { padding-top: 18px; padding-bottom: 18px; }
 .paneel h1 { font-size: 1.4em; margin-bottom: .3em; }

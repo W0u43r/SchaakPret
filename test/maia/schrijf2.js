@@ -1,0 +1,3 @@
+load(P+"/js/schaak.js");const F=JSON.parse(read("fout2.json")),m={};
+for(const[k,san,na,goed,top]of F){const s=Schaak.lees(na),g=goed.map(pv=>{const z=Schaak.zetten(s).find(z=>Schaak.veld(z.van)+Schaak.veld(z.naar)+(z.prom||"")===pv[0]);return Schaak.schrijf(s,z)+":"+pv.slice(1).join(" ");});(m[k]=m[k]||[]).push([san,g,s.beurt==="w"?top:-top]);}
+print("/* Veelgemaakte fouten van tegenstanders. Per stelling: [foute zet, [goede antwoorden met verwacht vervolg], evaluatie voor wit]. Gemaakt door test/maia/maak.sh. */\nconst STRAF = {\n"+Object.entries(m).map(([k,v])=>`  "${k}": ${JSON.stringify(v)}`).join(",\n")+"\n};");
