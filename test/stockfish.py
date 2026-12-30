@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 eng, dump, cache = sys.argv[1:4]
 rows = [l.rstrip("\n").split("\t")[1:] for l in open(dump) if l.startswith("P\t")]
 E = json.load(open(cache)) if os.path.exists(cache) else {}
-ks = [k for k in sorted({r[0] for r in rows} | {r[2] for r in rows}) if k not in E]
+ks = [k for k in sorted({r[0] for r in rows} | {r[2] for r in rows}) if not E.get(k)]
 def werk(deel):
     if not deel: return {}
     p = subprocess.Popen([eng], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1); uit = {}
@@ -18,7 +18,7 @@ def werk(deel):
             if "score" in t and "pv" in t and "upperbound" not in t and "lowerbound" not in t:
                 i = t.index("score"); v = int(t[i + 2]); laatst = [v if t[i + 1] == "cp" else (10000 if v > 0 else -10000), t[t.index("pv") + 1:][:7], int(t[t.index("depth") + 1])]
             if l.startswith("bestmove"): break
-        uit[k] = laatst
+        uit[k] = laatst or [-10000, [], 99]  # geen zetten meer: mat
     p.stdin.write("quit\n"); p.stdin.flush(); p.wait(); return uit
 with ThreadPoolExecutor(6) as ex:
     for u in ex.map(werk, [ks[i::6] for i in range(6)]): E.update(u)

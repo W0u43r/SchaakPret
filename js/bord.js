@@ -12,27 +12,27 @@ const Bord = (() => {
   const KONINGLIJN = "M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0";
   const VORM = {
     P: PION, p: PION,
-    N: PAARD + OOG("#000"), n: PAARD + OOG("#ececec") + '<path fill="#ececec" stroke="none" d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z"/>',
+    N: PAARD + OOG("#000"), n: PAARD + OOG("#ececec") + '<path fill="#ececec" stroke="none" d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z"/>' + L("M15 39h23"),
     B: LOPER + L(LOPERLIJN), b: LOPER + H(LOPERLIJN),
     R: V("M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5", "M34 14l-3 3H14l-3-3", "M31 17v12.5H14V17", "M31 29.5l1.5 2.5h-20l1.5-2.5") + L("M11 14h23"),
     r: V("M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z", "M14 29.5v-13h17v13H14z", "M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z") + H("M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23", 1),
     Q: V("M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z", "M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z", DAMEVOET) + L("M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"),
-    q: [[6, 12], [14, 9], [22.5, 8], [31, 9], [39, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.750" stroke="none"/>`).join("") + V("M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z", DAMEVOET) + H("M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"),
+    q: [[6, 12], [14, 9], [22.5, 8], [31, 9], [39, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.750" stroke="none"/>`).join("") + V("M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z", DAMEVOET) + L("M11 38.5a35 35 1 0 0 23 0") + H("M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"),
     K: KONING + L(KONINGLIJN), k: KONING + H("M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"),
   };
   const stukSvg = (p) => `<svg viewBox="0 0 45 45" class="stuk ${Schaak.kleur(p)}" aria-hidden="true">${VORM[p]}</svg>`;
 
   /* De velden als scherpe vlakken: een verloop in CSS geeft op iPad en in de Mac-app zachte randen. */
-  const ruiten = (n = 8) => { let d = ""; for (let y = 0; y < n; y++) for (let x = 1 - y % 2; x < n; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="laag ruiten" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`; };
-  /* Maakt het bord zo breed dat elk veld op hele beeldpunten valt. */
+  const ruiten = (n = 8) => { let d = ""; for (let y = 0; y < n; y++) for (let x = 1 - y % 2; x < n; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="laag ruiten" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n}" height="${n}"/><path d="${d}"/></svg>`; };
+  /* Maakt het bord zo breed dat elk veld op hele beeldpunten valt, en schuift het naar een heel beeldpunt. */
   function pasIn(el) {
-    const pas = () => { const r = window.devicePixelRatio || 1, b = el.parentElement?.clientWidth; if (b) el.style.width = `${Math.floor(b * r / 8) * 8 / r}px`; };
+    const pas = () => { const r = window.devicePixelRatio || 1, b = el.parentElement?.clientWidth; if (!b) return; Object.assign(el.style, { width: `${Math.floor(b * r / 8) * 8 / r}px`, left: 0, top: 0 }); const k = el.getBoundingClientRect(), bij = (n) => `${Math.round(n * r) / r - n}px`; el.style.left = bij(k.left + scrollX); el.style.top = bij(k.top + scrollY); };
     pas(); if (window.ResizeObserver && el.parentElement) new ResizeObserver(pas).observe(el.parentElement);
   }
 
-  /* Klein stilstaand bord voor kaarten. */
+  /* Klein stilstaand bord voor kaarten: een enkele tekening, zodat velden en stukken altijd op elkaar passen. */
   function mini(s, zwart) {
-    return `<div class="bord mini" aria-hidden="true">${ruiten()}${s.bord.map((p, i) => p ? `<div class="s" style="${plek(i, zwart)}">${stukSvg(p)}</div>` : "").join("")}</div>`;
+    return `<div class="bord mini" aria-hidden="true">${ruiten()}<svg class="laag" viewBox="0 0 360 360">${s.bord.map((p, i) => { if (!p) return ""; const [x, y] = xy(i, zwart); return `<g class="stuk ${Schaak.kleur(p)}" transform="translate(${x * 45} ${y * 45})">${VORM[p]}</g>`; }).join("")}</svg></div>`;
   }
   const xy = (n, zwart) => zwart ? [7 - (n & 7), 7 - (n >> 3)] : [n & 7, n >> 3];
   const plek = (n, zwart) => { const [x, y] = xy(n, zwart); return `transform:translate(${x * 100}%,${y * 100}%)`; };
@@ -71,7 +71,9 @@ const Bord = (() => {
       if (van === undefined) { pijlen.innerHTML = ""; return; }
       const [a, b] = xy(van, zwart).map((t) => t + .5), [c, d] = xy(naar, zwart).map((t) => t + .5), len = Math.hypot(c - a, d - b), ux = (c - a) / len, uy = (d - b) / len;
       const x = c - ux * .42, y = d - uy * .42;
-      pijlen.innerHTML = `<path class="steel" d="M${a + ux * .3} ${b + uy * .3}L${x} ${y}"/><path class="punt" d="M${c - ux * .08} ${d - uy * .08}L${x - uy * .24} ${y + ux * .24}L${x + uy * .24} ${y - ux * .24}z"/>`;
+      /* Een vorm, want twee doorzichtige delen geven een streepje waar ze elkaar raken. */
+      const punt = (px, py, zij) => `${px - uy * zij} ${py + ux * zij}`, bx = a + ux * .3, by = b + uy * .3, S = .075, B = .24;
+      pijlen.innerHTML = `<path class="punt" d="M${punt(bx, by, S)}L${punt(x, y, S)}L${punt(x, y, B)}L${c - ux * .08} ${d - uy * .08}L${punt(x, y, -B)}L${punt(x, y, -S)}L${punt(bx, by, -S)}z"/>`;
     }
     function probeer(van, naar) {
       const z = Schaak.zetten(s).find((m) => m.van === van && m.naar === naar && (!m.prom || m.prom === "q"));

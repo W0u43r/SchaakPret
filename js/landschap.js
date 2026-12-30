@@ -8,7 +8,7 @@ const Landschap = (() => {
   const vlag = (x, y, k) => `<path d="M${x} ${y}v-34" stroke="#43302a" stroke-width="3"/>${P(`M${x} ${y - 34}l24 8-24 8z`, k)}`;
   const kasteel = (x, y, k, d) => muur(x, y, 110, 44, k, d) + muur(x - 16, y, 34, 78, k) + muur(x + 92, y, 34, 78, k) + vlag(x + 1, y - 84, "#c8372d") + vlag(x + 109, y - 84, "#c8372d");
   const berg = (x, y, h, k, sneeuw = "#fff") => P(`M${x - h * .8} ${y}L${x} ${y - h}L${x + h * .8} ${y}z`, k) + P(`M${x - h * .24} ${y - h * .7}L${x} ${y - h}L${x + h * .24} ${y - h * .7}l${-h * .1} ${h * .08}l${-h * .09} ${-h * .07}l${-h * .1} ${h * .09}l${-h * .1} ${-h * .09}z`, sneeuw);
-  const wolk = (x, y, s = 1, k = "#fff") => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}"><circle r="15"/><circle cx="20" cy="-8" r="19"/><circle cx="42" r="14"/><rect x="-2" y="-1" width="46" height="15" rx="7"/></g>`;
+  const wolk = (x, y, s = 1, k = "#fff") => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}"><circle r="15"/><circle cx="20" cy="-8" r="19"/><circle cx="42" cy="1" r="14"/><rect y="-1" width="42" height="16"/></g>`;
   const ster = (x, y, r = 2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff3c4"/>`, zon = (x, y, r, k) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${k}"/>`;
   const HEUVEL = "M0 120C120 70 220 80 340 112S560 60 680 92S760 104 800 102V180H0z", LAND = "M0 152C140 128 260 138 400 148S640 126 800 140V180H0z";
   const L = {

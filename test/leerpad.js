@@ -9,4 +9,7 @@ eis(new Set(WERELDEN.map((w) => w.id)).size === WERELDEN.length, "dubbel wereld-
 TOETS.forEach((t, i) => eis(t.length === 4, `toets ${i}: ${t.length}`));
 /* Iemand die alles t/m trede k kan, moet bij wereld k+1 uitkomen, wat hij ook over zichzelf zegt. */
 for (let k = -1; k < 8; k++) for (const b of [1, 3, 5, 6]) { let t = b; const u = [], op = Array(8).fill(0); while (u.length < 7 && op[t] < 4) { op[t]++; u.push([t, t <= k]); t = Math.max(0, Math.min(7, t + (t <= k ? 1 : -1))); } eis(plaats(u) === Math.min(k + 1, 7), `kan ${k}, begint ${b}: ${plaats(u)}`); }
+WERELDEN.forEach((w) => { eis(w.levels.map((l) => l.nr).sort((a, b) => a - b).every((nr, i) => nr === i), "orde klopt niet: " + w.naam); w.levels.forEach((l) => l.opgaven?.forEach((o, n) => eis(opgaveBij(`${w.id}/${l.nr}/${l.nrs[n]}`) === o, "fout-verwijzing " + l.naam))); });
+/* Volgende loopt het hele pad af in de volgorde van de kaart, ook als er al levels gehaald zijn. */
+{ WERELDEN.forEach((w) => { Opslag.pad.baas[w.id] = 1; }); let v = [0, 0], m = 1; while ((v = naLevel(...v))) m++; eis(m === WERELDEN.reduce((a, w) => a + w.levels.length + 1, 0), "volgende slaat iets over: " + m); }
 print(`${alle.length} opgaven in ${WERELDEN.reduce((a, w) => a + w.levels.length, 0)} levels, ${n} controles, fouten: ${fout}`);

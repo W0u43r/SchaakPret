@@ -1,9 +1,12 @@
 /* Leerpad: werelden met levels, eindbazen, indeling op niveau, dagpuzzel en badges. */
 const plak = (naam, van, tot) => STELLINGEN[naam].slice(van, tot);
 /* id is vast: daaronder staat de voortgang. Nieuwe levels daarom achteraan zetten, nieuwe werelden een nieuw id geven.
+   orde: in welke volgorde de levels op het pad staan; de voortgang blijft bij de plek in deze lijst (nr).
    [naam, uitleg, opgaven] · spel: een potje tegen Stockfish vanaf een stand · les: een openingsvariant. */
+/* Binnen een level eerst de opgaven met weinig zetten. nrs: de plek in de oude lijst, voor Fouten oefenen. */
+const opVolgorde = (rij) => { const zetten = (r) => (Array.isArray(r) ? r[2].split(" ").length : r.par || 0), nrs = rij.map((_, n) => n).sort((a, b) => zetten(rij[a]) - zetten(rij[b]) || a - b); return { nrs, opgaven: nrs.map((n) => rij[n]) }; };
 const WERELDEN = [
-  { id: 0, naam: "De stukken", niveau: "Beginner", kort: "Hoe loopt elk stuk?", levels: [
+  { id: 0, orde: [0, 1, 2, 3, 4, 9, 5, 6, 7, 8, 10], naam: "De stukken", niveau: "Beginner", kort: "Hoe loopt elk stuk?", levels: [
     ["Toren", "De toren loopt recht: vooruit, achteruit en opzij, zo ver als hij wil. Pak alle sterren.", OPGAVEN.toren],
     ["Torendoolhof", "De toren kan niet over andere stukken heen. Zoek een weg langs de pionnen.", OPGAVEN.toren2],
     ["Loper", "De loper loopt schuin, zo ver als hij wil. Hij blijft altijd op dezelfde kleur velden.", OPGAVEN.loper],
@@ -16,7 +19,7 @@ const WERELDEN = [
     ["Damedoolhof", "De dame kan veel, maar niet over stukken heen.", OPGAVEN.dame2],
     ["Sluipende koning", "De koning mag nooit op een veld komen dat wordt aangevallen. Sluip er veilig omheen.", OPGAVEN.koning2]],
     baas: { naam: "Pionnenprins", figuur: "p", zegt: "Wie het eerst een pion aan de overkant heeft, wint.", fen: "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - -", doel: "pion", dom: .75, sterk: 0, go: "depth 1" } },
-  { id: 1, naam: "Slaan en verdedigen", niveau: "Beginner", kort: "Wat is veilig en wat is een stuk waard?", levels: [
+  { id: 1, orde: [0, 1, 2, 9, 3, 4, 10, 5, 6, 7, 11, 8], naam: "Slaan en verdedigen", niveau: "Beginner", kort: "Wat is veilig en wat is een stuk waard?", levels: [
     ["Slaan", "Je slaat een stuk door op zijn veld te gaan staan. Pak alle zwarte stukken.", OPGAVEN.slaan1],
     ["Dame op jacht", "Pak alles, in zo weinig mogelijk zetten.", OPGAVEN.slaan2],
     ["Paard op jacht", "Pak alles met het paard. Let op de volgorde.", OPGAVEN.slaan3],
@@ -30,7 +33,7 @@ const WERELDEN = [
     ["Gratis stukken", "Zoek het ene stuk dat niemand verdedigt.", OPGAVEN.gratis2],
     ["Reddingsactie", "Weglopen, slaan of verdedigen: kies wat werkt.", OPGAVEN.red2]],
     baas: { naam: "Slordige Sjors", figuur: "n", zegt: "Wie het eerst 10 punten slaat, wint. Weet je nog? Pion 1, paard en loper 3, toren 5, dame 9.", doel: "buit", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .6, sterk: 0, go: "depth 1" } },
-  { id: 2, naam: "Schaak en mat", niveau: "Beginner", kort: "Val de koning aan en maak het af", levels: [
+  { id: 2, orde: [0, 7, 1, 8, 2, 3, 4, 5, 9, 6], naam: "Schaak en mat", niveau: "Beginner", kort: "Val de koning aan en maak het af", levels: [
     ["Schaak", "Schaak betekent: jij valt de koning aan. Geef schaak op een veld waar je niet geslagen wordt.", OPGAVEN.schaak],
     ["Eerste mat", "Mat is schaak waar de koning niet meer uit kan. Zet mat in één zet.", OPGAVEN.mat],
     ["Mat in één", "Deze standen komen uit echte partijen. Kijk naar elk schaak dat je kunt geven.", plak("mat1", 0, 6)],
@@ -52,10 +55,10 @@ const WERELDEN = [
     ["Zet pat", "Pat is gelijkspel. Dat is mooi als je aan het verliezen bent. Zorg dat zwart niet meer kan zetten, zonder schaak te geven.", OPGAVEN.pat]],
     baas: { naam: "Kasteelheer Karel", figuur: "r", zegt: "Wie het eerst drie keer schaak geeft, wint. Mat is ook goed.", doel: "schaak3", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .4, sterk: 0, go: "depth 1" } },
   { id: 3, naam: "Goed beginnen", niveau: "Gevorderde beginner", kort: "Je eerste openingen", levels: [
-    ["Italiaans", "italiaans", 0], ["Italiaans 2", "italiaans", 1], ["Italiaans 3", "italiaans", 2], ["Damegambiet", "damegambiet", 0], ["Damegambiet 2", "damegambiet", 1], ["Londen", "londen", 0],
-    ["Weens gambiet", "weens", 0], ["Schots gambiet", "schots", 0], ["Spaans", "spaans", 0], ["Siciliaans met zwart", "siciliaans", 0], ["Slavisch met zwart", "slavisch", 0], ["Koningsindisch met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
+    ["Italian Game", "italiaans", 0], ["Italian Game 2", "italiaans", 1], ["Italian Game 3", "italiaans", 2], ["Queen's Gambit", "damegambiet", 0], ["Queen's Gambit 2", "damegambiet", 1], ["London System", "londen", 0],
+    ["Vienna Gambit", "weens", 0], ["Scotch Gambit", "schots", 0], ["Ruy Lopez", "spaans", 0], ["Sicilian met zwart", "siciliaans", 0], ["Slav met zwart", "slavisch", 0], ["King's Indian met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
     baas: { naam: "Gravin Gambiet", figuur: "b", zegt: "Een gewone partij, met alle stukken. Ik maak nog weleens een foutje.", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .25, sterk: 0, go: "depth 1" } },
-  { id: 4, naam: "Trucjes", niveau: "Gevorderde beginner", kort: "Losse stukken en dubbele aanvallen", levels: [
+  { id: 4, orde: [0, 1, 2, 7, 6, 8, 3, 4, 5], naam: "Trucjes", niveau: "Gevorderde beginner", kort: "Losse stukken en dubbele aanvallen", levels: [
     ["Pak het", "De tegenstander zette net een stuk verkeerd. Win materiaal.", plak("pak", 0, 6)],
     ["Wat staat los?", "Kijk na elke zet: welk stuk is niet verdedigd?", plak("pak", 12, 18)],
     ["Goed tellen", "Tel wie er slaat en wie er terugslaat.", plak("pak", 30, 36)],
@@ -66,14 +69,14 @@ const WERELDEN = [
     ["Slim slaan", "Twee stukken kunnen slaan. Welk stuk slaat het beste?", EXTRA.pak1],
     ["Verstopt cadeau", "Er is iets te winnen, maar het valt niet op.", EXTRA.pak2]],
     baas: { naam: "Vorkenridder", figuur: "n", zegt: "Pas op voor mijn paarden!", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .1, sterk: 0, go: "depth 2" } },
-  { id: 9, naam: "Geheime wapens", niveau: "Clubspeler", kort: "Aftrekaanvallen, spiesen en vorken met een vervolg", levels: [
+  { id: 9, orde: [2, 3, 4, 0, 1], naam: "Geheime wapens", niveau: "Clubspeler", kort: "Aftrekaanvallen, spiesen en vorken met een vervolg", levels: [
     ["Aftrekaanval", "Haal een stuk weg, zodat het stuk erachter ineens aanvalt. Met het stuk dat je weghaalt doe je nóg iets.", EXTRA.aftrek1],
     ["Aftrekaanval 2", "Zoek stukken van jezelf die op één lijn staan met een zwaar stuk van de ander.", EXTRA.aftrek2],
     ["Vork met vervolg", "Val twee dingen aan en haal de winst binnen.", EXTRA.vork1],
     ["Vork met vervolg 2", "Soms moet je eerst iets offeren om de vork te krijgen.", EXTRA.vork2],
     ["Penning en spies", "Twee stukken op één lijn? Dan kan het voorste niet weg, of het achterste valt.", EXTRA.lijn]],
     baas: { naam: "Agent Aftrek", figuur: "b", zegt: "Achter elk stuk zit een ander stuk. Let op je lijnen!", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .05, sterk: 1, go: "depth 3" } },
-  { id: 5, naam: "Eindspel", niveau: "Clubspeler", kort: "Winnen als er weinig stukken over zijn", levels: [
+  { id: 5, orde: [0, 1, 2, 6, 3, 4, 5], naam: "Eindspel", niveau: "Clubspeler", kort: "Winnen als er weinig stukken over zijn", levels: [
     ["Pion naar de overkant", "De koning kan je pion niet meer inhalen. Loop door en promoveer.", { fen: "8/8/8/7k/P7/8/8/K7 w - -", doel: "pion", par: 5 }],
     ["Twee torens", "Sluit de koning rij voor rij op en zet mat.", { fen: "8/8/8/4k3/8/8/8/R3K2R w - -", par: 12 }],
     ["Dame en koning", "Maak het vak van de koning kleiner en haal je eigen koning erbij. Pas op voor pat.", { fen: "8/8/8/4k3/8/8/8/3QK3 w - -", par: 15 }],
@@ -82,7 +85,7 @@ const WERELDEN = [
     ["Twee pionnen", "Verbonden pionnen beschermen elkaar. Promoveer er een.", { fen: "8/8/4k3/8/3PP3/4K3/8/8 w - -", doel: "pion", par: 16 }],
     ["Toren en koning", "De toren sluit de koning op, je eigen koning duwt hem naar de rand.", { fen: "8/8/8/4k3/8/8/8/R3K3 w - -", par: 26 }]],
     baas: { naam: "Oude Toren", figuur: "r", zegt: "Ik maak bijna geen weggevers meer.", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 1, go: "depth 4" } },
-  { id: 6, naam: "Vooruitdenken", niveau: "Clubspeler", kort: "Combinaties van twee zetten en mat in twee", levels: [
+  { id: 6, orde: [0, 1, 2, 3, 7, 8, 9, 4, 5, 6, 10, 11, 12], naam: "Vooruitdenken", niveau: "Clubspeler", kort: "Combinaties van twee zetten en mat in twee", levels: [
     ...[0, 1, 2, 3].map((n) => [`Combinatie ${n + 1}`, "Reken door: jouw zet, het antwoord, en dan de klap. Begin met schaak en slaan.", plak("combi2", n * 7, n * 7 + 7)]),
     ...[0, 1, 2].map((n) => [`Mat in twee ${n + 1}`, "Zoek een zet waarna de ander geen goed antwoord heeft.", plak("mat2", n * 6, n * 6 + 6)]),
     ...[0, 1, 2].map((n) => [`Rekenen ${n + 1}`, "Twee zetten diep. Wat doet de ander, en wat dan?", EXTRA[`combi2${"abc"[n]}`]]),
@@ -91,7 +94,7 @@ const WERELDEN = [
   { id: 10, naam: "Goed verdedigen", niveau: "Clubspeler", kort: "Vind de enige zet die je redt", levels: [
     ...["Eén zet redt je. Kijk eerst wat de ander dreigt.", "Aanval is soms de beste verdediging.", "Welk stuk staat in gevaar? En wat kun je terugdoen?", "Alle andere zetten verliezen. Neem de tijd.", "Druk bord, één goede zet."].map((u, n) => [`Redding ${n + 1}`, u, EXTRA[`red${n + 1}`]])],
     baas: { naam: "Stormridder", figuur: "n", zegt: "Ik val aan met alles wat ik heb. Houd jij 25 zetten vol? Winnen mag ook.", houd: 25, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 8, go: "depth 7 movetime 300" } },
-  { id: 11, naam: "Eindspelmeester", niveau: "Expert", kort: "Eindspelen die elke sterke speler kent", levels: [
+  { id: 11, orde: [0, 1, 4, 5, 3, 2, 6, 7, 8], naam: "Eindspelmeester", niveau: "Expert", kort: "Eindspelen die elke sterke speler kent", levels: [
     ["Koning houdt pion", "Je staat een pion achter, maar het is gelijkspel. Blijf vóór de pion en ga recht tegenover de koning staan als hij oprukt. Houd 25 zetten vol.", { fen: "8/8/8/3k4/4p3/8/4K3/8 w - -", doel: "remise", houd: 25, par: 25 }],
     ["Doorbraak", "Drie tegen drie. Offer pionnen, zodat er één doorloopt.", { fen: "8/ppp5/8/PPP5/6k1/8/8/6K1 w - -", doel: "pion", par: 6 }],
     ["De brug", "Je koning staat voor je pion en moet eruit. Jaag de zwarte koning weg en bouw met je toren een brug tegen de schaakjes.", { fen: "1K1k4/1P6/8/8/8/8/r7/2R5 w - -", doel: "pion", par: 10 }],
@@ -115,12 +118,13 @@ const WERELDEN = [
     ["Mat in vier", "Reken het helemaal uit voordat je zet.", EXTRA.mat4a], ["Mat in vier 2", "Reken het helemaal uit voordat je zet.", EXTRA.mat4b],
     ["Eindexamen", "Vier zetten of dieper. Wie dit kan, kan alles.", EXTRA.eind]],
     baas: { naam: "De Machine", figuur: "q", zegt: "Ik ben Stockfish op volle kracht. Geen mens wint van mij. Houd jij 30 zetten vol?", houd: 30, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 20, go: "movetime 800" } },
-].map((w) => ({ ...w, levels: w.levels.map((l) => (Array.isArray(l) ? { naam: l[0], tekst: l[1], ...(Array.isArray(l[2]) ? { opgaven: l[2] } : { spel: l[2] }) } : l)) }));
+].map((w) => { const ls = w.levels.map((l, nr) => ({ nr, ...(Array.isArray(l) ? { naam: l[0], tekst: l[1], ...(Array.isArray(l[2]) ? opVolgorde(l[2]) : { spel: l[2] }) } : l) })); return { ...w, levels: w.orde ? w.orde.map((nr) => ls[nr]) : ls }; });
 
 /* ---------- Voortgang ---------- */
 /* De variant bij een openingslevel. Ingekort kunnen varianten gelijk worden; dan telt degene die nog getoond wordt. */
 function lesVan({ les: [id, n] }) { const o = OPENINGEN.find((x) => x.id === id), v = o.lijnen.filter((x) => x.kind)[n], k = (x) => zettenVan(x).map((z) => z.san).join(" "); return [o, lijnen(o).find((x) => k(x) === k(v)) || v]; }
-const levelSter = (w, i) => { const l = WERELDEN[w].levels[i]; if (l.les) return lijnSter(...lesVan(l)); return Opslag.pad.st[`${WERELDEN[w].id}/${i}`] || 0; };
+const sterPlek = (w, i) => `${WERELDEN[w].id}/${WERELDEN[w].levels[i].nr}`;
+const levelSter = (w, i) => { const l = WERELDEN[w].levels[i]; if (l.les) return lijnSter(...lesVan(l)); return Opslag.pad.st[sterPlek(w, i)] || 0; };
 const plek = (id) => WERELDEN.findIndex((w) => w.id === id), baasAf = (w) => Opslag.pad.baas[WERELDEN[w].id];
 const wereldAf = (w) => WERELDEN[w].levels.every((_, i) => levelSter(w, i) > 0);
 /* pad.start en pad.vrij komen uit de indeling en zijn wereld-ids. */
@@ -138,14 +142,14 @@ const BADGES = [
   ["stukken", "Stukkenkenner", "Maak alle levels van De stukken", "N", () => wereldAf(0)],
   ["mat", "Eerste mat", "Zet voor het eerst mat", "K", (p) => p.mat > 0],
   ["mat25", "Matmaker", "Zet 25 keer mat", "k", (p) => p.mat >= 25],
-  ["vork", "Vorkmeester", "Maak de drie levels met dubbele aanvallen", "n", () => [3, 4, 5].every((i) => levelSter(plek(4), i) > 0)],
+  ["vork", "Vorkmeester", "Maak de drie levels met dubbele aanvallen", "n", () => [3, 4, 5].every((nr) => Opslag.pad.st[`4/${nr}`])],
   ["eindspel", "Eindspelkenner", "Maak alle levels van Eindspel", "R", () => wereldAf(plek(5))],
   ["perfect", "Foutloos", "Haal vijf levels met drie sterren", "Q", () => Object.values(Opslag.pad.st).filter((n) => n === 3).length >= 5],
   ["dag1", "Dagpuzzel", "Los een dagpuzzel op", "B", (p) => p.dagen > 0],
   ["dag10", "Puzzelvriend", "Los tien dagpuzzels op. Een dag missen mag.", "b", (p) => p.dagen >= 10],
   ["goed100", "Honderd goed", "Los honderd opgaven op", "q", (p) => p.goed >= 100],
   ["goed500", "Doorzetter", "Los vijfhonderd opgaven op", "Q", (p) => p.goed >= 500],
-  ["kasteel", "Kasteelbouwer", "Maak de twee levels over rokeren", "R", () => [0, 1].every((i) => levelSter(plek(8), i) > 0)],
+  ["kasteel", "Kasteelbouwer", "Maak de twee levels over rokeren", "R", () => [0, 1].every((nr) => Opslag.pad.st[`8/${nr}`])],
   ["redder", "Redder", "Maak alle levels van Goed verdedigen", "N", () => wereldAf(plek(10))],
   ["fouten", "Foutenvreter", "Maak tien oude fouten alsnog goed", "p", (p) => p.hersteld >= 10],
   ["race10", "Snelle denker", "Haal tien punten in de puzzelrace", "B", (p) => p.race >= 10],
@@ -194,8 +198,8 @@ function padKaart() {
   scherm.innerHTML = `${tabs("pad")}<div class="padkop">${figuur(s)}<h1>${nu ? `Verder met ${l.naam}` : "Je hebt het hele leerpad uitgespeeld"}</h1><p class="totaal"><span class="ster">★</span> ${alleSterren()}</p><div class="knoppen">${nu ? `<a class="knop hoofd" href="#/pad/${hier}">Spelen</a>` : ""}<a class="knop" href="#/pad/dag">${dagKlaar ? "Dagpuzzel gedaan" : "Dagpuzzel"}</a><a class="knop" href="#/pad/race">Puzzelrace</a>${Opslag.pad.fout?.length ? `<a class="knop" href="#/pad/fouten">Fouten oefenen (${Opslag.pad.fout.length})</a>` : ""}<a class="knop" href="#/pad/indeling">Niveau kiezen</a></div></div>${nieuw}
   ${WERELDEN.map((w, n) => { const open = wereldOpen(n), vakken = [...w.levels.map((x, i) => [x.naam, i, levelSter(n, i)]), [w.baas.naam, "baas", baasAf(n) ? 3 : 0]];
     const gehaald = vakken.reduce((x, v) => x + v[2], 0);
-    return `<section class="wereld ${open ? "" : "op-slot"}" style="${Landschap.kleuren(w.id)}"><header>${Landschap.beeld(w.id)}<span class="wachter">${Bord.stuk(w.baas.figuur.toUpperCase())}</span><h2>${n + 1}. ${w.naam}</h2><p>${w.niveau} · ${w.kort}</p>${open ? `<p class="stand"><span class="ster">★</span> ${gehaald} van ${vakken.length * 3}</p>` : ""}</header>${open ? `<ol class="baan">${vakken.map(([naam, i, st], k) => { const plekje = `${n}/${i}`, r5 = Math.floor(k / 5), r3 = Math.floor(k / 3), c5 = r5 % 2 ? 5 - k % 5 : k % 5 + 1, c3 = r3 % 2 ? 3 - k % 3 : k % 3 + 1, nu = plekje === hier;
-      return `<li style="--r5:${r5 + 1};--c5:${c5};--r3:${r3 + 1};--c3:${c3}" class="${(k % 2) ? "d" : ""} ${i === "baas" ? "baas" : ""} ${st ? "af" : ""}"><a href="#/pad/${plekje}" ${nu ? 'aria-current="step"' : ""}>${i === "baas" ? "" : `<b>${k + 1}</b>`}${nu ? figuur(s) : `<span class="vakstuk">${Bord.stuk(i === "baas" ? w.baas.figuur.toUpperCase() : icoon(n, i))}</span>`}<span>${naam}</span>${st ? sterren(st) : ""}</a></li>`; }).join("")}</ol>` : `<p class="slot">Gaat open als je wereld ${n} af hebt of van ${WERELDEN[n - 1].baas.naam} wint.</p>`}</section>`; }).join("")}<p class="voet">${BRON}</p>`;
+    return `<section class="wereld ${open ? "" : "op-slot"}" style="${Landschap.kleuren(w.id)}"><header>${Landschap.beeld(w.id)}<span class="wachter">${Bord.stuk(w.baas.figuur.toUpperCase())}</span><h2>${n + 1}. ${w.naam}</h2><p>${w.niveau} · ${w.kort}</p>${open ? `<p class="stand"><span class="ster">★</span> ${gehaald} van ${vakken.length * 3}</p>` : ""}</header>${open ? `<ol class="baan">${vakken.map(([naam, i, st], k) => { const plekje = `${n}/${i}`, nu = plekje === hier;
+      return `<li class="${(k % 2) ? "d" : ""} ${i === "baas" ? "baas" : ""} ${st ? "af" : ""}"><a href="#/pad/${plekje}" ${nu ? 'aria-current="step"' : ""}>${i === "baas" ? "" : `<b>${k + 1}</b>`}${nu ? figuur(s) : `<span class="vakstuk">${Bord.stuk(i === "baas" ? w.baas.figuur.toUpperCase() : icoon(n, i))}</span>`}<span>${naam}</span>${st ? sterren(st) : ""}</a></li>`; }).join("")}</ol>` : `<p class="slot">Gaat open als je wereld ${n} af hebt of van ${WERELDEN[n - 1].baas.naam} wint.</p>`}</section>`; }).join("")}<p class="voet">${BRON}</p>`;
   const h = $('.baan [aria-current]'); if (h && padKaart.klaar !== Opslag.id) { padKaart.klaar = Opslag.id; h.scrollIntoView({ block: "center" }); if (scrollY < 260) scrollTo(0, 0); }
 }
 function badges() {
@@ -269,22 +273,24 @@ function klaarScherm(kopje, tekst, n, extra, knoppen) {
   Geluid("klaar"); kop(); $("#verhaal").innerHTML = `<div class="blok klaar">${n ? sterren(n) : ""}<strong>${kopje}</strong>${tekst ? `<p>${tekst}</p>` : ""}</div>${extra}`; $("#acties").innerHTML = knoppen;
   if ($("#weer")) $("#weer").onclick = toon;
 }
-const verderKnop = () => { const v = volgendLevel(); return v ? `<a class="knop hoofd" href="#/pad/${v.join("/")}">Volgende</a>` : ""; };
+/* Het vakje dat op de kaart na dit vakje komt: volgende level, dan de baas, dan de volgende wereld. */
+const naLevel = (w, i) => { const v = i === "baas" ? [w + 1, 0] : i + 1 < WERELDEN[w].levels.length ? [w, i + 1] : [w, "baas"]; return WERELDEN[v[0]] && wereldOpen(v[0]) ? v : null; };
+const verderKnop = (w, i) => { const v = naLevel(w, i); return v ? `<a class="knop hoofd" href="#/pad/${v.join("/")}">Volgende</a>` : ""; };
 async function speelLevel(w, i) {
-  const l = WERELDEN[w].levels[i], voor = alleSterren(); if (l.spel) return speelPartij({ ...l.spel, naam: l.naam, tekst: l.tekst, sterk: 20, go: "depth 10 movetime 300", dom: 0 }, (n) => { Opslag.pad.st[`${WERELDEN[w].id}/${i}`] = Math.max(n, levelSter(w, i)); }, voor);
+  const l = WERELDEN[w].levels[i], voor = alleSterren(); if (l.spel) return speelPartij({ ...l.spel, hier: [w, i], naam: l.naam, tekst: l.tekst, sterk: 20, go: "depth 10 movetime 300", dom: 0 }, (n) => { Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); }, voor);
   tafel(PAD, l.naam, "#/pad"); const bord = padBord(); let fouten = 0; const eerste = l.opgaven[0]; let s = Array.isArray(eerste) ? Schaak.lees(eerste[0]) : Regels.start(eerste);
   bord.zetStelling(s, { zwart: Array.isArray(eerste) && s.beurt === "w", doel: s.over }); vertel("", "Zo werkt het", l.tekst); await klik("Beginnen");
   for (let n = 0; n < l.opgaven.length; n++) {
-    $("#zettenlijst").textContent = `Opgave ${n + 1} van ${l.opgaven.length}`; $("#balk i").style.width = `${n / l.opgaven.length * 100}%`; const f = await speelOpgave(bord, l.opgaven[n]); fouten += Math.min(f, 2); if (f) onthoud(`${WERELDEN[w].id}/${i}/${n}`); $("#balk i").style.width = `${(n + 1) / l.opgaven.length * 100}%`;
+    $("#zettenlijst").textContent = `Opgave ${n + 1} van ${l.opgaven.length}`; $("#balk i").style.width = `${n / l.opgaven.length * 100}%`; const f = await speelOpgave(bord, l.opgaven[n]); fouten += Math.min(f, 2); if (f) onthoud(`${sterPlek(w, i)}/${l.nrs[n]}`); $("#balk i").style.width = `${(n + 1) / l.opgaven.length * 100}%`;
     vertel("goed", f ? "Gelukt" : "Goed zo", speelStelling.reden); if (n + 1 < l.opgaven.length) { if (speelStelling.reden) await klik("Volgende"); else { $("#acties").innerHTML = ""; await wacht(900); } }
   }
-  await wacht(500); const n = fouten === 0 ? 3 : fouten <= Math.ceil(l.opgaven.length / 3) ? 2 : 1; Opslag.pad.st[`${WERELDEN[w].id}/${i}`] = Math.max(n, levelSter(w, i)); const extra = beloon(voor);
-  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, `${verderKnop()}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`);
+  await wacht(500); const n = fouten === 0 ? 3 : fouten <= Math.ceil(l.opgaven.length / 3) ? 2 : 1; Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); const extra = beloon(voor);
+  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, `${verderKnop(w, i)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`);
 }
 
 /* Opgaven die niet in een keer goed gingen, komen terug bij Fouten oefenen. Een verwijzing is wereld-id/level/opgave. */
 const onthoud = (v) => { const p = Opslag.pad; p.fout = [v, ...(p.fout || []).filter((x) => x !== v)].slice(0, 60); };
-const opgaveBij = (v) => { const [w, i, n] = v.split("/").map(Number); return WERELDEN[plek(w)]?.levels[i]?.opgaven?.[n]; };
+const opgaveBij = (v) => { const [w, i, n] = v.split("/").map(Number); const l = WERELDEN[plek(w)]?.levels.find((x) => x.nr === i); return l?.opgaven?.[l.nrs.indexOf(n)]; };
 async function foutenOefenen() {
   const p = Opslag.pad, voor = alleSterren(); p.fout = (p.fout || []).filter(opgaveBij); if (!p.fout.length) { location.replace("#/pad"); return; }
   const rij = p.fout.slice(-8).reverse(); let goed = 0; tafel(PAD, "Fouten oefenen", "#/pad"); const bord = padBord();
@@ -319,7 +325,7 @@ async function race() {
 async function speelPartij(b, gewonnen, voor, baas) {
   tafel(PAD, b.naam, "#/pad"); $("#balk").hidden = true; const bord = padBord(), r = ronde, oud = []; let s = Schaak.lees(b.fen), beurten = 0, laatst = "";
   bord.zetStelling(s, { zwart: false }); vertel("", baas ? `${b.naam} daagt je uit` : "Jouw opdracht", b.zegt || b.tekst); await klik("Beginnen"); const gezien = {};
-  const klaar = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop()}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
+  const klaar = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop(...b.hier)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
   /* Punten die wit en zwart hebben geslagen. */
   const buit = () => { const som = (t, k) => t.bord.reduce((a, p) => a + (p && Schaak.kleur(p) === k ? Regels.W[p.toLowerCase()] : 0), 0), b0 = Schaak.lees(b.fen); return ["b", "w"].map((k) => Math.max(0, som(b0, k) - som(s, k))); };
   /* Telt per kleur hoe vaak er schaak is gegeven. */
@@ -347,7 +353,7 @@ async function speelPartij(b, gewonnen, voor, baas) {
     if (r !== ronde) return; laatst = `Zwart speelde ${nl(Schaak.schrijf(s, a))}.`; bord.speel(a); Geluid("zet"); s = doe(s, a); e = einde(a); if (e) { await wacht(500); return klaar(...e); }
   }
 }
-const speelBaas = (w) => speelPartij(WERELDEN[w].baas, () => { Opslag.pad.baas[WERELDEN[w].id] = 1; }, alleSterren(), true);
+const speelBaas = (w) => speelPartij({ ...WERELDEN[w].baas, hier: [w, "baas"] }, () => { Opslag.pad.baas[WERELDEN[w].id] = 1; }, alleSterren(), true);
 
 /* Elke dag een andere puzzel uit het deel dat niet in de levels zit, passend bij de hoogste open wereld. */
 async function dagpuzzel() {
@@ -384,9 +390,11 @@ async function toets() {
   const n = plaats(uit); zetPlek(n); $("#balk i").style.width = "100%"; $("#zettenlijst").textContent = "";
   klaarScherm(`Je begint bij wereld ${plek(n) + 1}: ${WERELDEN[plek(n)].naam}`, `${uit.filter((x) => x[1]).length} van ${uit.length} goed. ${n ? "Alles daarvoor staat ook open, als je iets wilt opfrissen." : ""}`, 0, "", `<a class="knop hoofd" href="#/pad">Naar het leerpad</a><a class="knop" href="#/pad/indeling">Ander niveau</a>`);
 }
+/* De openingsles die vanaf het pad is gestart, zodat je daarna op het pad verdergaat. */
+let padLes = null;
 function leerpad(a, b) {
   if (!a) padKaart(); else if (a === "dag") dagpuzzel(); else if (a === "race") race(); else if (a === "fouten") foutenOefenen(); else if (a === "indeling") indeling(); else if (a === "toets") toets();
   else if (!WERELDEN[a] || !wereldOpen(+a)) location.replace("#/pad"); else if (b === "baas") speelBaas(+a);
-  else if (WERELDEN[a].levels[b]?.les) { const [o, v] = lesVan(WERELDEN[a].levels[b]); location.replace(`#/${o.id}/${v.id}/leer`); }
+  else if (WERELDEN[a].levels[b]?.les) { const [o, v] = lesVan(WERELDEN[a].levels[b]); padLes = { hier: [+a, +b], id: `${o.id}/${v.id}` }; location.replace(`#/${o.id}/${v.id}/leer`); }
   else if (WERELDEN[a].levels[b]) speelLevel(+a, +b); else location.replace("#/pad");
 }
