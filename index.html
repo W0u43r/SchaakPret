@@ -16,12 +16,17 @@
     const Thema = { kleur: { volw: ["#ffffff", "#15171b"], kind: ["#fff8ef", "#1f1830"] }, systeem: matchMedia("(prefers-color-scheme: dark)"), zet() {
       let d = {}; try { d = JSON.parse(localStorage.getItem("schaakpret.v1")) || {}; } catch {}
       const donker = d.thema ? d.thema === "donker" : this.systeem.matches, r = document.documentElement; r.dataset.thema = donker ? "donker" : "licht"; r.dataset.modus = (((d.spelers || []).find((s) => s.id === d.modus) || {}).uitleg || d.modus) === "kind" ? "kind" : "volw";
-      document.querySelector('meta[name="theme-color"]').content = this.kleur[r.dataset.modus][+donker]; return donker; } };
+      document.querySelector('meta[name="theme-color"]').content = this.kleur[r.dataset.modus][+donker];
+      /* iPadOS leest de kleur van de vaste strook bovenaan alleen bij het laden. Na een wissel daarom vers laden, maar pas bij het volgende scherm: dan gaat er geen oefening verloren. */
+      const rand = document.querySelector(".bovenrand"), soort = r.dataset.thema + r.dataset.modus;
+      if (rand && this.soort !== soort && "standalone" in navigator) { rand.replaceWith(rand.cloneNode()); if (!this.wacht) { this.wacht = true; addEventListener("hashchange", () => location.reload(), { once: true }); } }
+      this.soort = soort; return donker; } };
     Thema.zet();
   </script>
-  <link rel="stylesheet" href="css/stijl.css?v=19">
+  <link rel="stylesheet" href="css/stijl.css?v=20">
 </head>
 <body>
+  <div class="bovenrand" aria-hidden="true"></div>
   <header>
     <a class="merk" href="#/">Schaak<span>Pret</span></a>
     <a id="speler" href="#/spelers"></a>
@@ -30,24 +35,24 @@
     <button id="geluid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="golf" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="uit" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   </header>
   <main id="scherm"></main>
-  <script src="js/schaak.js?v=19"></script>
-  <script src="js/denk.js?v=19"></script>
-  <script src="js/openingen.js?v=19"></script>
-  <script src="js/evaluaties.js?v=19"></script>
-  <script src="js/maia.js?v=19"></script>
-  <script src="js/straf.js?v=19"></script>
-  <script src="js/bord.js?v=19"></script>
-  <script src="js/namen.js?v=19"></script>
-  <script src="js/opslag.js?v=19"></script>
-  <script src="js/motor.js?v=19"></script>
-  <script src="js/uitleg.js?v=19"></script>
-  <script src="js/regels.js?v=19"></script>
-  <script src="js/opgaven.js?v=19"></script>
-  <script src="js/stellingen.js?v=19"></script>
-  <script src="js/stellingen-extra.js?v=19"></script>
-  <script src="js/landschap.js?v=19"></script>
-  <script src="js/leerpad.js?v=19"></script>
-  <script src="js/partijen.js?v=19"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/schaak.js?v=20"></script>
+  <script src="js/denk.js?v=20"></script>
+  <script src="js/openingen.js?v=20"></script>
+  <script src="js/evaluaties.js?v=20"></script>
+  <script src="js/maia.js?v=20"></script>
+  <script src="js/straf.js?v=20"></script>
+  <script src="js/bord.js?v=20"></script>
+  <script src="js/namen.js?v=20"></script>
+  <script src="js/opslag.js?v=20"></script>
+  <script src="js/motor.js?v=20"></script>
+  <script src="js/uitleg.js?v=20"></script>
+  <script src="js/regels.js?v=20"></script>
+  <script src="js/opgaven.js?v=20"></script>
+  <script src="js/stellingen.js?v=20"></script>
+  <script src="js/stellingen-extra.js?v=20"></script>
+  <script src="js/landschap.js?v=20"></script>
+  <script src="js/leerpad.js?v=20"></script>
+  <script src="js/partijen.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>

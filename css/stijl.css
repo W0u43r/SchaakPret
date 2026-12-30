@@ -32,6 +32,8 @@ h2 { font-size: 1.15em; margin: 1.8em 0 .7em; }
 h3 { font-size: 1.05em; margin: 0; }
 p { margin: 0 0 .6em; }
 
+/* Vaste effen strook: anders vervaagt iPadOS de inhoud die onder de statusbalk schuift. */
+.bovenrand { position: fixed; inset: 0 0 auto; height: max(6px, env(safe-area-inset-top)); background: var(--bg); z-index: 50; pointer-events: none; }
 header { display: flex; align-items: center; gap: 12px 18px; padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left)); border-bottom: 1px solid var(--lijn); }
 .merk { font-weight: 700; font-size: 19px; letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
 .merk span { color: var(--accent); }
