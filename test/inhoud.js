@@ -1,7 +1,8 @@
-load("js/schaak.js"); load("js/openingen.js");
+load("js/schaak.js"); load("js/openingen.js"); load("js/evaluaties.js");
 let fouten=0; const posities={};
 for(const o of OPENINGEN){const keus={};let ids={};
  for(const l of o.lijnen){ if(ids[l.id])print("dubbel id",l.id);ids[l.id]=1;
+  if((EVALUATIES[o.id+"/"+l.id]||[]).length!==l.zetten.length+1){print("evaluatie klopt niet, draai test/evaluaties.js",o.id,l.id);fouten++}
   if(!l.intro||!l.na){print("mist tekst",o.id,l.id);fouten++}
   l.zetten.forEach((z,i)=>{const eigen=(i%2===0)===(o.kant==="w");
    if(eigen){ if(keus[z.voor]&&keus[z.voor]!==z.san){print("CONFLICT",o.id,l.id,i,keus[z.voor],z.san);fouten++} keus[z.voor]=z.san; if(!z.tekst){print("geen uitleg",o.id,l.id,Math.floor(i/2)+1,z.san);fouten++}}

@@ -90,6 +90,14 @@ main { overflow-x: clip; max-width: 1120px; margin: 0 auto; padding: 28px 20px c
 .pijlen { z-index: 2; opacity: .85; } .punt { fill: #15781b; }
 
 .training { display: grid; grid-template-columns: min(calc(100dvh - 130px), 58vw, 680px) minmax(0, 1fr); gap: 32px; justify-content: center; }
+.bordvak.met-eval { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+/* Evaluatiebalk: het witte deel groeit als wit beter staat; jouw kleur staat onderaan, net als op het bord. */
+#eval { position: relative; background: #35322e; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px var(--lijn2); }
+#eval i { position: absolute; inset: auto 0 0; background: #fff; transition: height .5s ease-out; } #eval.zwart i { inset: 0 0 auto; }
+#eval b { position: absolute; inset: auto 0 5px; text-align: center; font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; color: #35322e; } #eval b.b { color: #fff; }
+#eval b.b, #eval.zwart b.w { inset: 5px 0 auto; } #eval.zwart b.b { inset: auto 0 5px; }
+#evaltekst { color: var(--zacht); font-size: .9em; margin: 18px 0 0; } #evaltekst + #zettenlijst { margin-top: 4px; }
+.mixrij { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 14px 16px; margin: 16px 0; border-radius: var(--r); background: var(--vlak); } .mixrij h3 { display: inline; margin-right: 8px; } .mixrij p { margin: 4px 0 0; font-size: .94em; }
 .bezig main { padding-top: 18px; padding-bottom: 18px; }
 .paneel h1 { font-size: 1.4em; margin-bottom: .3em; }
 .blok { padding: 12px 15px; border-radius: var(--r); background: var(--vlak); margin: 10px 0; } .blok p { margin: 3px 0 0; }

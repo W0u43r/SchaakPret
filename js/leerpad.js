@@ -156,6 +156,7 @@ const BADGES = [
   ["race20", "Bliksemschicht", "Haal twintig punten in de puzzelrace", "b", (p) => p.race >= 20],
   ...WERELDEN.map((w) => [`baas${w.id}`, w.baas.naam, `Win van de baas van ${w.naam}`, w.baas.figuur, (p) => p.baas[w.id]]),
 ];
+const KNIESTUK = { w: "K", b: "k" };
 /* Kent nieuwe badges en borden toe en vertelt erover. voor = aantal sterren voor deze beloning. */
 function beloon(voor) {
   const p = Opslag.pad, nieuw = BADGES.filter(([id, , , , af]) => !p.badges[id] && af(p)), na = alleSterren(), bord = BORDEN.filter((b) => b[2] > voor && b[2] <= na);
@@ -205,6 +206,7 @@ function padKaart() {
 function badges() {
   const p = Opslag.pad, n = alleSterren(), nu = p.bord || "hout"; beloon(n);
   scherm.innerHTML = `${tabs("badges")}<h1>Badges</h1><ul class="badges">${BADGES.map(([id, naam, hoe, stuk]) => `<li class="${p.badges[id] ? "" : "dicht"}">${medaille(stuk, !!p.badges[id])}<strong>${naam}</strong><small>${p.badges[id] ? "Verdiend" : hoe}</small></li>`).join("")}</ul>
+    <h2>Openingen onder de knie</h2><p>Speel alle varianten van een opening twee keer foutloos door elkaar.</p><ul class="badges">${OPENINGEN.map((o) => { const af = onderDeKnie(o); return `<li class="${af ? "" : "dicht"}">${medaille(KNIESTUK[o.kant], af)}<strong>${o.naam}</strong><small>${af ? "Onder de knie" : o.kant === "w" ? "Met wit" : "Met zwart"}</small></li>`; }).join("")}</ul>
     <h2>Borden</h2><p>Je hebt ${n} ${n === 1 ? "ster" : "sterren"}.</p><div class="borden">${BORDEN.map(([id, naam, kost]) => `<button data-bordkeus="${id}" aria-pressed="${id === nu}" ${n < kost ? "disabled" : ""}><span class="proef" data-bord="${id}">${Bord.ruiten(2)}</span><strong>${naam}</strong><small>${n < kost ? `Vanaf ${kost} sterren` : id === nu ? "In gebruik" : "Kiezen"}</small></button>`).join("")}</div>`;
   for (const b of document.querySelectorAll("[data-bordkeus]")) b.onclick = () => { p.bord = b.dataset.bordkeus; Opslag.bewaar(); const y = scrollY; kop(); badges(); scrollTo(0, y); $(`[data-bordkeus="${p.bord}"]`).focus({ preventScroll: true }); };
 }

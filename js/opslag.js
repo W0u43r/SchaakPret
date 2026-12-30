@@ -34,6 +34,8 @@ const Opslag = (() => {
     aanDeBeurt: () => Object.keys(deel().kaarten).filter((k) => deel().kaarten[k].d <= vandaag()),
     sterren: (l) => deel().lijnen[l] || 0,
     geefSterren(l, n) { if (n > (deel().lijnen[l] || 0)) { deel().lijnen[l] = n; bewaar(); } },
+    /* Alle varianten door elkaar: hoe vaak elke variant in deze ronde al foutloos ging. */
+    mixTel: (id) => ({ ...deel().mix?.[id] }), zetMixTel(id, tel) { const m = (deel().mix = deel().mix || {}); if (tel) m[id] = tel; else delete m[id]; bewaar(); },
     wis() { d[d.modus] = leeg(); bewaar(); },
   };
 })();

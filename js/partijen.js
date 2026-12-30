@@ -283,11 +283,13 @@ let niveau = null;
 async function doorspelen(o, l) {
   tafel(o, "Speel verder", `#/${o.id}`); if (niveau === null) niveau = Opslag.kind ? 0 : 1;
   const zwart = o.kant === "b", bord = Bord.maak($("#bord"), (z) => { bord.vrij(false); bord.speel(z); Geluid("zet"); beurt(); }), gezien = {}, zs = zettenVan(l); $("#balk").hidden = true;
-  bord.zetStelling(naarStand(zs, zs.length), { zwart }); const r = ronde; let klaar = false;
+  bord.zetStelling(naarStand(zs, zs.length), { zwart }); const r = ronde, balk = evalBalk(); let klaar = false; balk(evalVan(o, l, zs.length), zwart);
+  /* De balk loopt mee: een korte berekening na elke zet, voordat Stockfish zijn eigen zet zoekt. */
+  const meet = (s) => Motor.kansVan(s, "depth 12 movetime 300").then((a) => { if (r === ronde && s === bord.stelling) { const k = s.beurt === "w" ? 1 : -1; balk({ cp: a.cp * k, mat: a.mat * k }, zwart); } }).catch(() => {});
   $("#acties").innerHTML = `<label>Niveau <select id="niveau">${NIVEAUS.map((n, i) => `<option value="${i}" ${i === niveau ? "selected" : ""}>${n[0]}</option>`).join("")}</select></label><button class="knop" id="weer">Opnieuw</button>`;
   $("#niveau").onchange = (e) => { niveau = +e.target.value; }; $("#weer").onclick = toon;
   async function beurt() {
-    const s = bord.stelling, k = Schaak.sleutel(s), stukken = s.bord.filter((x) => x && !"kK".includes(x)); gezien[k] = (gezien[k] || 0) + 1;
+    const s = bord.stelling, k = Schaak.sleutel(s), stukken = s.bord.filter((x) => x && !"kK".includes(x)); gezien[k] = (gezien[k] || 0) + 1; meet(s);
     let uit = ""; if (!Schaak.zetten(s).length) uit = Schaak.schaak(s) ? (s.beurt === o.kant ? "Stockfish zet je mat" : "Schaakmat, jij wint!") : "Pat, gelijkspel"; else if (gezien[k] >= 3) uit = "Drie keer dezelfde stelling, gelijkspel"; else if (!stukken.length || (stukken.length === 1 && /[nb]/i.test(stukken[0]))) uit = "Te weinig stukken om mat te zetten, gelijkspel";
     if (uit) { if (!klaar) Geluid("klaar"); klaar = true; $("#verhaal").innerHTML = blok("klaar", uit, ""); return; }
     if (s.beurt === o.kant) { $("#verhaal").innerHTML = blok("jij", "Jij bent aan zet", "Kies je eigen plan."); bord.vrij(true); return; }

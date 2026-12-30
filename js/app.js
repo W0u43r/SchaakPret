@@ -19,6 +19,16 @@ const kaartId = (o, z) => `${o.id}|${z.voor}`;
 /* Sterren gelden voor de diepte waarop je oefende; een diepere versie telt ook voor een kortere. */
 const lijnId = (o, l) => `${o.id}/${l.id}${zettenVan(l).length < (Opslag.kind ? l.kindEinde : l.zetten.length) ? `@${Opslag.speler.diep}` : ""}`;
 const lijnSter = (o, l) => Math.max(Opslag.sterren(lijnId(o, l)), Opslag.sterren(`${o.id}/${l.id}`), ...DIEPTES.filter((d) => d > Opslag.speler.diep && Opslag.speler.diep).map((d) => Opslag.sterren(`${o.id}/${l.id}@${d}`)));
+/* Alle varianten door elkaar: elke variant twee keer foutloos geeft drie sterren en de badge van de opening. */
+const MIXKEER = 2;
+const mixId = (o) => `${o.id}/mix${lijnen(o).some((l) => lijnId(o, l).includes("@")) ? `@${Opslag.speler.diep}` : ""}`;
+const mixSter = (o) => Math.max(Opslag.sterren(mixId(o)), Opslag.sterren(`${o.id}/mix`), ...DIEPTES.filter((d) => Opslag.speler.diep && d > Opslag.speler.diep).map((d) => Opslag.sterren(`${o.id}/mix@${d}`)));
+const onderDeKnie = (o) => ["", ...DIEPTES.filter(Boolean).map((d) => `@${d}`)].some((d) => Opslag.sterren(`${o.id}/mix${d}`) >= 3);
+function mixStand(o) {
+  const tel = Opslag.mixTel(mixId(o)), ls = lijnen(o), keer = (l) => Math.min(MIXKEER, tel[lijnId(o, l)] || 0);
+  return { tel, keer, goed: ls.reduce((n, l) => n + keer(l), 0), totaal: ls.length * MIXKEER, nieuw: ls.filter((l) => lijnSter(o, l) < 1) };
+}
+const aantal = (n) => `${n} ${n === 1 ? "variant" : "varianten"}`;
 const sterren = (n) => `<span class="sterren" role="img" aria-label="${n} van 3 sterren">${[1, 2, 3].map((i) => `<i class="${i <= n ? "aan" : ""}">★</i>`).join("")}</span>`;
 const nummer = (i) => `${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."}`;
 const naarStand = (zs, n) => { let s = Schaak.begin(); for (let i = 0; i < n; i++) s = Schaak.doe(s, Schaak.vind(s, zs[i].san)); return s; };
@@ -47,7 +57,7 @@ function thuis() {
   const groep = (kant, titel) => `<h2>${titel}</h2><div class="rooster">${OPENINGEN.filter((o) => o.kant === kant).map((o) => {
     const ls = lijnen(o), klaar = ls.filter((l) => lijnSter(o, l) >= 2).length;
     return `<a class="kaart" href="#/${o.id}">${Bord.mini(naarStand(ls[0].zetten, beginStand(o)), kant === "b")}<div><h3>${o.naam}</h3><p class="zetten">${o.zetten}</p><p>${T(o.kort)}</p>
-      <div class="balk" role="img" aria-label="${klaar} van ${ls.length} varianten gekend"><i style="width:${klaar / ls.length * 100}%"></i></div><small>${klaar} van ${ls.length} varianten gekend</small></div></a>`;
+      <div class="balk" role="img" aria-label="${klaar} van ${ls.length} varianten gekend"><i style="width:${klaar / ls.length * 100}%"></i></div><small>${klaar} van ${ls.length} varianten gekend${mixSter(o) >= 3 ? ` · onder de knie ${sterren(3)}` : ""}</small></div></a>`;
   }).join("")}</div>`;
   scherm.innerHTML = `${tabs("openingen")}<h1>${Opslag.kind ? "Welke opening gaan we leren?" : "Kies een opening"}</h1>    <div class="diep"><span id="dieplabel">Openingen oefenen tot en met zet</span><div class="modus" role="group" aria-labelledby="dieplabel">${DIEPTES.map((d) => `<button data-diep="${d}" aria-pressed="${d === (Opslag.speler.diep || 0)}">${d || "Alles"}</button>`).join("")}</div>${Opslag.speler.diep ? "<small>Een opening die pas later begint, gaat iets verder.</small>" : ""}</div>${groep("w", "Jij speelt wit")}${groep("b", "Jij speelt zwart")}
     <p class="voet">Je voortgang staat op dit apparaat. <button class="link" id="wis">Voortgang van ${veilig(Opslag.speler.naam)} wissen</button><br>${BRON}</p>`;
@@ -58,11 +68,11 @@ function thuis() {
 const beginStand = (o) => o.zetten.split(/\s+/).length;
 
 function opening(o) {
-  const ls = lijnen(o), geleerd = ls.filter((l) => lijnSter(o, l) >= 1);
+  const ls = lijnen(o), m = mixStand(o), geleerd = ls.length - m.nieuw.length;
   scherm.innerHTML = `<a class="terug" href="#/openingen">‹ Alle openingen</a><div class="opening"><div>${Bord.mini(naarStand(ls[0].zetten, beginStand(o)), o.kant === "b")}
     <h2>${Opslag.kind ? "Zo speel je het" : "De ideeën"}</h2><ul class="plan">${T(o.plan).map((p) => `<li>${p}</li>`).join("")}</ul></div>
     <div><h1>${o.naam}</h1><p class="zetten">${o.zetten}</p><p class="kort">${T(o.kort)}</p>
-    ${geleerd.length > 1 ? `<a class="knop" href="#/${o.id}/mix">Door elkaar oefenen</a>` : ""}
+    ${ls.length > 1 ? `<div class="mixrij"><div><h3>Alle varianten door elkaar</h3>${sterren(mixSter(o))}<p>${m.goed ? `${m.goed} van ${m.totaal} goed. ` : mixSter(o) >= 3 ? "Je hebt deze opening onder de knie. " : "Doe elke variant twee keer foutloos, dan heb je deze opening onder de knie. "}${m.nieuw.length ? `Je moet nog ${aantal(m.nieuw.length)} leren.` : ""}</p></div>${geleerd > 1 ? `<a class="knop ${m.nieuw.length || mixSter(o) >= 3 ? "" : "hoofd"}" href="#/${o.id}/mix">${m.goed ? "Verder" : "Oefenen"}</a>` : ""}</div>` : ""}
     <h2>Varianten</h2><ol class="varianten">${ls.map((l) => { const n = lijnSter(o, l); return `<li><div><h3>${l.naam}</h3>${sterren(n)}<p>${T(l.intro)}</p></div>
       <div class="knoppen"><a class="knop ${n ? "" : "hoofd"}" href="#/${o.id}/${l.id}/leer" aria-label="Leren: ${l.naam}">Leren</a><a class="knop ${n ? "hoofd" : ""}" href="#/${o.id}/${l.id}/oefen" aria-label="Oefenen: ${l.naam}">Oefenen</a></div></li>`; }).join("")}</ol></div></div>`;
 }
@@ -72,10 +82,24 @@ let ronde = 0; // verhoogt bij elk nieuw scherm, zodat oude timers niets meer do
 const wacht = (ms) => { const r = ronde; return new Promise((ok) => setTimeout(() => r === ronde && ok(), ms)); };
 
 function tafel(o, titel, terug) {
-  scherm.innerHTML = `<div class="training"><div class="bordvak"><div id="bord"></div></div><section class="paneel"><a class="terug" href="${terug}">‹ ${terug === "#/" ? "Stoppen" : o.naam}</a><h1 id="titel">${titel}</h1>
+  scherm.innerHTML = `<div class="training"><div class="bordvak"><div class="bordplek"><div id="bord"></div></div></div><section class="paneel"><a class="terug" href="${terug}">‹ ${terug === "#/" ? "Stoppen" : o.naam}</a><h1 id="titel">${titel}</h1>
     <div class="balk" id="balk"><i></i></div><div id="verhaal" aria-live="polite"></div><div class="knoppen" id="acties"></div><p id="zettenlijst" class="zetten"></p></section></div>`;
 }
 const blok = (soort, kopje, tekst) => `<div class="blok ${soort}"><strong>${kopje}</strong>${tekst ? `<p>${tekst}</p>` : ""}</div>`;
+/* Evaluatiebalk naast het bord. toon({ cp, mat }, zwart) rekent vanuit wit; zwart = zwart staat onderaan. */
+function evalBalk() {
+  $(".bordvak").classList.add("met-eval"); $(".bordvak").insertAdjacentHTML("afterbegin", '<div id="eval" role="img"><i></i><b></b></div>'); $("#zettenlijst").insertAdjacentHTML("beforebegin", '<p id="evaltekst"></p>');
+  const el = $("#eval"), tekst = $("#evaltekst");
+  return (w, zwart) => {
+    const mat = !!w.mat || Math.abs(w.cp) >= 10000, plus = mat ? (w.mat || w.cp) > 0 : w.cp >= 0, pion = Math.abs(Math.round(w.cp / 10) / 10), cijfer = mat ? "mat" : pion >= 10 ? String(Math.round(pion)) : metKomma(pion);
+    const deel = mat ? (plus ? 100 : 0) : Math.max(5, Math.min(95, 50 + 50 * Motor.kans({ cp: w.cp, mat: 0 })));
+    el.classList.toggle("zwart", zwart); $("i", el).style.height = `${deel}%`; $("b", el).textContent = cijfer; $("b", el).className = plus ? "w" : "b";
+    const jij = plus !== zwart, wie = jij ? "Jij staat" : "De tegenstander staat";
+    tekst.textContent = mat ? (jij ? "Jij zet mat" : "De tegenstander zet mat") : pion < .35 ? `Ongeveer gelijk (${cijfer})` : `${wie} ${pion < 1 ? "iets" : pion < 2.5 ? "duidelijk" : "veel"} beter (${cijfer} ${pion === 1 ? "pion" : "pionnen"})`;
+    el.setAttribute("aria-label", `Evaluatie: ${tekst.textContent}`);
+  };
+}
+const evalVan = (o, l, n) => ({ cp: EVALUATIES[`${o.id}/${l.id}`][n] });
 const lijst = (zs, n) => { $("#zettenlijst").textContent = zs.slice(0, n).map((z, i) => (i % 2 ? "" : `${i / 2 + 1}.`) + nl(z.san)).join(" "); $("#balk i").style.width = `${n / zs.length * 100}%`; };
 
 function waaromFout(o, s, z, goed) {
@@ -109,6 +133,7 @@ async function speelVariant(o, l, modus) {
   const leer = modus === "leer", zs = zettenVan(l), opPad = padLes?.id === `${o.id}/${l.id}` && padLes.hier;
   tafel(opPad ? PAD : o, l.naam, opPad ? "#/pad" : `#/${o.id}`);
   const bord = Bord.maak($("#bord"), (z) => vraag.zet(z)); bord.zetStelling(Schaak.begin(), { zwart: o.kant === "b" });
+  const balk = evalBalk(), stand = (n) => { lijst(zs, n); balk(evalVan(o, l, n), o.kant === "b"); }; stand(0);
   let schoon = true, vooraf = leer ? blok("", Opslag.kind ? "Daar gaan we" : "Waar het om gaat", T(l.intro)) : "";
   $("#verhaal").innerHTML = vooraf;
   /* Beginzetten die je bij een andere variant al kent, spelen bij het leren vanzelf. */
@@ -119,12 +144,12 @@ async function speelVariant(o, l, modus) {
     const z = zs[i], wie = DAME[i % 2 ? "b" : "w"];
     if (i < vanaf || !eigenZet(o, i)) {
       if (i >= vanaf) await wacht(i ? 650 : 200);
-      bord.speel(Schaak.vind(bord.stelling, z.san)); if (i >= vanaf) Geluid("zet"); lijst(zs, i + 1);
+      bord.speel(Schaak.vind(bord.stelling, z.san)); if (i >= vanaf) Geluid("zet"); stand(i + 1);
       const tekst = blok("", `${wie} speelt ${nl(z.san)}`, T(z.tekst));
       if (i < vanaf) { vooraf = blok("", "Dit begin ken je al", "") + tekst; await wacht(260); } else vooraf = (leer ? "" : vooraf) + tekst;
       $("#verhaal").innerHTML = vooraf; if (i >= vanaf) await wacht(250);
     } else {
-      const goed = await vraag(bord, o, z, vooraf, leer); lijst(zs, i + 1);
+      const goed = await vraag(bord, o, z, vooraf, leer); stand(i + 1);
       if (!leer) { Opslag.antwoord(kaartId(o, z), goed); schoon = schoon && goed; }
       vooraf = leer ? "" : blok("goed", `${goed ? "Goed" : "Dat is hem"}: ${nl(z.san)}`, T(z.tekst)); if (!leer) $("#verhaal").innerHTML = vooraf;
     }
@@ -132,17 +157,40 @@ async function speelVariant(o, l, modus) {
   await wacht(450);
   Geluid("klaar"); const n = leer ? 1 : schoon ? 3 : 2; Opslag.geefSterren(lijnId(o, l), n); kop();
   $("#verhaal").innerHTML = `<div class="blok klaar">${sterren(n)}<strong>${leer ? "Variant geleerd" : schoon ? (Opslag.kind ? "Alles goed, knap hoor!" : "Foutloos") : "Variant af"}</strong><p>${zs.length < (Opslag.kind ? l.kindEinde : l.zetten.length) ? `Je kent de eerste ${Math.ceil(zs.length / 2)} zetten. Wil je verder? Kies bij de openingen een hoger getal.` : T(l.na)}</p></div>`;
-  const mix = modus === "mix", rest = lijnen(o), volgende = rest[(rest.indexOf(l) + 1) % rest.length];
+  if (modus === "mix") return mixKlaar(o, l, schoon);
+  /* Na de laatste variant houdt het op; hij begint niet weer vooraan. */
+  const rest = lijnen(o), volgende = rest[rest.indexOf(l) + 1], open = rest.filter((x) => lijnSter(o, x) < 2).length, einde = !leer && !opPad && !volgende, naarMix = einde && !open && rest.length > 1 && mixSter(o) < 3;
+  if (einde) $("#verhaal").insertAdjacentHTML("beforeend", blok("", open ? "Dit was de laatste variant" : "Je hebt alle varianten gehad", open ? `Je hebt er nog ${open} over. Die vind je in de lijst.` : naarMix ? "Doe ze nu door elkaar, dan krijg je deze opening onder de knie." : ""));
   $("#acties").innerHTML = leer ? `<a class="knop hoofd" href="#/${o.id}/${l.id}/oefen">Nu uit het hoofd</a>${opPad ? verderKnop(...opPad).replace(" hoofd", "") : ""}`
-    : mix ? `<button class="knop hoofd" id="weer">Volgende</button>` : `${opPad ? verderKnop(...opPad) : schoon ? `<a class="knop hoofd" href="#/${o.id}/${volgende.id}/leer">Volgende variant</a>` : ""}<button class="knop ${schoon || opPad ? "" : "hoofd"}" id="weer">Nog een keer</button><a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder tegen Stockfish</a>`;
-  if (Opslag.speler.start === "pad" && !mix) $("#acties").innerHTML += '<a class="knop" href="#/pad">Leerpad</a>';
+    : `${opPad ? verderKnop(...opPad) : !schoon ? "" : volgende ? `<a class="knop hoofd" href="#/${o.id}/${volgende.id}/leer">Volgende variant</a>` : `<a class="knop hoofd" href="#/${o.id}${naarMix ? "/mix" : ""}">${naarMix ? "Door elkaar oefenen" : "Klaar"}</a>`}<button class="knop ${schoon || opPad ? "" : "hoofd"}" id="weer">Nog een keer</button><a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder tegen Stockfish</a>`;
+  if (Opslag.speler.start === "pad") $("#acties").innerHTML += '<a class="knop" href="#/pad">Leerpad</a>';
   if ($("#weer")) $("#weer").onclick = toon;
 }
 
+/* Door elkaar: steeds een variant die nog niet twee keer foutloos ging, liefst niet twee keer dezelfde na elkaar. */
 function mix(o) {
-  const ls = lijnen(o).filter((l) => lijnSter(o, l) >= 1); if (!ls.length) return opening(o);
-  const keus = ls.length > 1 ? ls.filter((l) => l !== mix.vorige) : ls; mix.vorige = keus[Math.floor(Math.random() * keus.length)];
-  speelVariant(o, mix.vorige, "mix"); $("#titel").textContent = "Welke variant wordt het?";
+  const bekend = lijnen(o).filter((l) => lijnSter(o, l) >= 1), m = mixStand(o); if (!bekend.length) return opening(o);
+  let keus = bekend.filter((l) => m.keer(l) < MIXKEER); if (!keus.length) keus = bekend;
+  if (keus.length > 1) keus = keus.filter((l) => l !== mix.vorige); const laag = Math.min(...keus.map(m.keer)); keus = keus.filter((l) => m.keer(l) === laag);
+  mix.vorige = keus[Math.floor(Math.random() * keus.length)];
+  speelVariant(o, mix.vorige, "mix"); $("#titel").textContent = "Welke variant wordt het?"; $("#titel").insertAdjacentHTML("afterend", `<p class="zetten" id="mixtel">${m.goed} van ${m.totaal} goed</p>`);
+}
+function mixKlaar(o, l, schoon) {
+  const id = mixId(o), k = lijnId(o, l), voor = mixStand(o), had = onderDeKnie(o); $("#titel").textContent = l.naam;
+  if (schoon) Opslag.zetMixTel(id, { ...voor.tel, [k]: voor.keer(l) + 1 });
+  const m = mixStand(o); $("#mixtel").textContent = `${m.goed} van ${m.totaal} goed`;
+  if (m.goed === m.totaal) {
+    Opslag.geefSterren(id, 3); Opslag.zetMixTel(id, null); $("#titel").textContent = o.naam;
+    $("#verhaal").innerHTML = `<div class="blok klaar">${sterren(3)}<strong>${o.naam} onder de knie</strong><p>Je hebt alle varianten twee keer foutloos door elkaar gespeeld.</p></div>${had ? "" : `<div class="blok prijs">${medaille(KNIESTUK[o.kant])}<div><strong>Nieuwe badge: ${o.naam} onder de knie</strong><p>Je vindt hem bij je <a href="#/badges">badges</a>.</p></div></div>`}`;
+    $("#acties").innerHTML = `<a class="knop hoofd" href="#/${o.id}">Klaar</a><button class="knop" id="weer">Nog een ronde</button>`;
+  } else if (m.nieuw.length && m.goed === m.totaal - m.nieuw.length * MIXKEER) {
+    $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Alles wat je geleerd hebt, zit erin", `Leer nog ${aantal(m.nieuw.length)} om deze opening onder de knie te krijgen.`));
+    $("#acties").innerHTML = `<a class="knop hoofd" href="#/${o.id}/${m.nieuw[0].id}/leer">Nieuwe variant leren</a><a class="knop" href="#/${o.id}">Klaar</a>`;
+  } else {
+    if (!schoon) $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Deze variant komt nog terug", "Alleen een foutloze beurt telt mee."));
+    $("#acties").innerHTML = '<button class="knop hoofd" id="weer">Volgende</button>';
+  }
+  if ($("#weer")) $("#weer").onclick = toon;
 }
 
 async function herhalen() {
@@ -150,14 +198,15 @@ async function herhalen() {
   if (!totaal) { scherm.innerHTML = `<h1>Niets te herhalen</h1><p>${Opslag.kind ? "Goed bezig! Kom morgen terug of leer een nieuwe variant." : "Alles is bij. Kom morgen terug of leer een nieuwe variant."}</p><a class="knop hoofd" href="#/openingen">Naar de openingen</a>`; return; }
   let klaar = 0, inEens = 0; const eerst = new Set(rij);
   tafel(rij[0].o, "Herhalen", "#/"); const bord = Bord.maak($("#bord"), (z) => vraag.zet(z));
+  const balk = evalBalk();
   while (rij.length) {
     const c = rij.shift(), { o, l, i } = c, zs = zettenVan(l), z = zs[i];
     $("#titel").textContent = o.naam; $("#acties").innerHTML = "";
-    bord.zetStelling(naarStand(zs, Math.max(0, i - 1)), { zwart: o.kant === "b" }); let vooraf = "";
+    bord.zetStelling(naarStand(zs, Math.max(0, i - 1)), { zwart: o.kant === "b" }); balk(evalVan(o, l, Math.max(0, i - 1)), o.kant === "b"); let vooraf = "";
     $("#verhaal").innerHTML = "";
-    if (i) { await wacht(450); bord.speel(Schaak.vind(bord.stelling, zs[i - 1].san)); Geluid("zet"); vooraf = blok("", `${DAME[i % 2 ? "w" : "b"]} speelt ${nl(zs[i - 1].san)}`, ""); }
+    if (i) { await wacht(450); bord.speel(Schaak.vind(bord.stelling, zs[i - 1].san)); Geluid("zet"); balk(evalVan(o, l, i), o.kant === "b"); vooraf = blok("", `${DAME[i % 2 ? "w" : "b"]} speelt ${nl(zs[i - 1].san)}`, ""); }
     $("#zettenlijst").textContent = zs.slice(0, i).map((m, n) => (n % 2 ? "" : `${n / 2 + 1}.`) + nl(m.san)).join(" "); $("#balk i").style.width = `${klaar / totaal * 100}%`;
-    const goed = await vraag(bord, o, z, vooraf, false);
+    const goed = await vraag(bord, o, z, vooraf, false); balk(evalVan(o, l, i + 1), o.kant === "b");
     /* Een fout komt later in deze ronde terug; pas daarna gaat de kaart naar morgen. */
     Opslag.antwoord(kaartId(o, z), goed); if (goed) { klaar++; if (eerst.has(c)) inEens++; } else rij.push(c); eerst.delete(c);
     $("#balk i").style.width = `${klaar / totaal * 100}%`; kop();
