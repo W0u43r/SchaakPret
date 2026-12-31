@@ -53,6 +53,12 @@ function kop() {
 }
 
 const BRON = `Schaakstukken: Colin M.L. Burnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.nl">CC BY-SA 3.0</a>. Schaakcomputer: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a>, <a href="motor/LICENTIE-GPLv3.txt">GPLv3</a>. Kansen van tegenstanders berekend met <a href="https://maiachess.com">Maia-3</a> van CSSLab, Universiteit van Toronto.`;
+const ELOSCHUIF = `<label for="elo">Rating van je tegenstander <output id="elogetal" for="elo"></output></label><input type="range" id="elo" min="600" max="2600" step="100">`;
+/* Zet de schuif op de rating van deze speler. na = wat er bij een andere rating opnieuw getoond moet worden. */
+function eloSchuif(na) {
+  const zet = () => { const elo = tegenElo(); $("#elo").value = elo; $("#elogetal").textContent = elo; $("#elo").setAttribute("aria-valuetext", `Rating ${elo}`); na(elo); }; zet();
+  $("#elo").oninput = (e) => { Opslag.bewaarSpeler({ ...Opslag.speler, tegen: +e.target.value }); zet(); };
+}
 function thuis() {
   const groep = (kant, titel) => `<h2>${titel}</h2><div class="rooster">${OPENINGEN.filter((o) => o.kant === kant).map((o) => {
     const ls = lijnen(o), klaar = ls.filter((l) => lijnSter(o, l) >= 2).length;
@@ -60,9 +66,11 @@ function thuis() {
       <div class="balk" role="img" aria-label="${klaar} van ${ls.length} varianten gekend"><i style="width:${klaar / ls.length * 100}%"></i></div><small>${klaar} van ${ls.length} varianten gekend${mixSter(o) >= 3 ? ` · onder de knie ${sterren(3)}` : ""}</small></div></a>`;
   }).join("")}</div>`;
   scherm.innerHTML = `${tabs("openingen")}<h1>${Opslag.kind ? "Welke opening gaan we leren?" : "Kies een opening"}</h1>    <div class="diep"><span id="dieplabel">Openingen oefenen tot en met zet</span><div class="modus" role="group" aria-labelledby="dieplabel">${DIEPTES.map((d) => `<button data-diep="${d}" aria-pressed="${d === (Opslag.speler.diep || 0)}">${d || "Alles"}</button>`).join("")}</div>${Opslag.speler.diep ? "<small>Een opening die pas later begint, gaat iets verder.</small>" : ""}</div>
-    <div class="mixrij"><div><h3>Straf de fout</h3><p>Tien fouten die spelers van ${tegenElo()} vaak maken in jouw openingen. Zoek steeds het beste antwoord.</p></div><a class="knop" href="#/straf">Oefenen</a></div>${groep("w", "Jij speelt wit")}${groep("b", "Jij speelt zwart")}
-    <p class="voet">Je voortgang staat op dit apparaat. <button class="link" id="wis">Voortgang van ${veilig(Opslag.speler.naam)} wissen</button><br>${BRON}</p>`;
-  $("#wis").onclick = () => { if (confirm(`Alle sterren, badges en herhalingen van ${Opslag.speler.naam} wissen? Dit kan niet terug.`)) { Opslag.wis(); toon(); } };
+    <section class="tegen">${ELOSCHUIF}</section>
+    <div class="mixrij"><div><h3>Straf de fout</h3><p>Tien fouten die spelers van <span id="strafelo"></span> vaak maken in jouw openingen. Zoek steeds het beste antwoord.</p></div><a class="knop" href="#/straf">Oefenen</a></div>${groep("w", "Jij speelt wit")}${groep("b", "Jij speelt zwart")}
+    <p class="voet">${Sync.aan ? "Je voortgang staat op je apparaten en in je eigen GitHub-account." : "Je voortgang staat op dit apparaat."} <button class="link" id="wis">Voortgang van ${veilig(Opslag.speler.naam)} wissen</button><br>${BRON}</p>`;
+  eloSchuif((elo) => { $("#strafelo").textContent = elo; });
+  $("#wis").onclick = () => { if (confirm(`Alle sterren, badges en herhalingen van ${Opslag.speler.naam} wissen${Sync.aan ? ", ook op je andere apparaten" : ""}? Dit kan niet terug.`)) { Opslag.wis(); toon(); } };
   for (const b of document.querySelectorAll("[data-diep]")) b.onclick = () => { Opslag.bewaarSpeler({ ...Opslag.speler, diep: +b.dataset.diep }); const y = scrollY; kop(); thuis(); scrollTo(0, y); $(`[data-diep="${b.dataset.diep}"]`).focus({ preventScroll: true }); };
 }
 /* De stelling die bij de naam van de opening hoort: het aantal halve zetten in o.zetten. */
@@ -106,7 +114,6 @@ const reeks = (sans) => sans.map((s, i) => (i % 2 ? "" : `${i / 2 + 1}.`) + nl(s
 const elders = (o, m) => { const s = Schaak.lees(m.k), na = Schaak.sleutel(Schaak.doe(s, Schaak.vind(s, m.san))); return OPENINGEN.find((x) => x !== o && x.kant === o.kant && x.lijnen.some((l) => l.zetten.some((z) => z.voor === na))); };
 function toonKansen(o) {
   const elo = tegenElo(), v = variantKans(o), mist = ontbreekt(o), begin = splitsing(o), pad = reeks(o.lijnen[0].zetten.slice(0, begin).map((z) => z.san));
-  $("#elo").value = elo; $("#elogetal").textContent = elo; $("#elo").setAttribute("aria-valuetext", `Rating ${elo}`);
   for (const [l, { p }] of v.per) $(`[data-kans="${l.id}"]`).textContent = alsPerc(p);
   $("#dekking").textContent = `Na ${pad} komt ${alsPerc(v.samen)} van de partijen uit bij een van deze varianten.`;
   const fs = straffen([o]); $("#strafrij").hidden = !fs.length; $("#straftekst").textContent = `Zoek het beste antwoord op ${fs.length === 1 ? "een fout" : `${fs.length} fouten`} die spelers van ${elo} hier vaak maken. ${strafStand(fs)}.`;
@@ -209,11 +216,11 @@ function opening(o) {
     <h2>${Opslag.kind ? "Zo speel je het" : "De ideeën"}</h2><ul class="plan">${T(o.plan).map((p) => `<li>${p}</li>`).join("")}</ul></div>
     <div><h1>${o.naam}</h1><p class="zetten">${o.zetten}</p><p class="kort">${T(o.kort)}</p>
     ${ls.length > 1 ? `<div class="mixrij"><div><h3>Alle varianten door elkaar</h3>${sterren(mixSter(o))}<p>${m.goed ? `${m.goed} van ${m.totaal} goed. ` : mixSter(o) >= 3 ? "Je hebt deze opening onder de knie. " : "Doe elke variant twee keer foutloos, dan heb je deze opening onder de knie. "}${m.nieuw.length ? `Je moet nog ${aantal(m.nieuw.length)} leren.` : ""}</p></div>${geleerd > 1 ? `<a class="knop ${m.nieuw.length || mixSter(o) >= 3 ? "" : "hoofd"}" href="#/${o.id}/mix">${m.goed ? "Verder" : "Oefenen"}</a>` : ""}</div>` : ""}
-    <section class="tegen"><label for="elo">Rating van je tegenstander <output id="elogetal" for="elo"></output></label><input type="range" id="elo" min="600" max="2600" step="100"><p id="dekking"></p></section>
+    <section class="tegen">${ELOSCHUIF}<p id="dekking"></p></section>
     <div class="mixrij" id="strafrij"><div><h3>Straf de fout</h3><p id="straftekst"></p></div><a class="knop" href="#/${o.id}/straf">Oefenen</a></div>
     <h2>Varianten</h2><ol class="varianten">${ls.map((l) => { const n = lijnSter(o, l); return `<li><div><h3>${l.naam}</h3>${sterren(n)}<p>${T(l.intro)}</p><p class="kansregel">Kans: <span data-kans="${l.id}"></span></p></div>
       <div class="knoppen"><a class="knop ${n ? "" : "hoofd"}" href="#/${o.id}/${l.id}/leer" aria-label="Leren: ${l.naam}">Leren</a><a class="knop ${n ? "hoofd" : ""}" href="#/${o.id}/${l.id}/oefen" aria-label="Oefenen: ${l.naam}">Oefenen</a></div></li>`; }).join("")}</ol><div id="mist"></div><p class="voet">Kansen geschat door Maia, een schaakprogramma dat leerde van miljoenen partijen van gewone spelers. De rating is die van Lichess.</p></div></div>`;
-  toonKansen(o); $("#elo").oninput = (e) => { Opslag.bewaarSpeler({ ...Opslag.speler, tegen: +e.target.value }); toonKansen(o); };
+  eloSchuif(() => toonKansen(o));
 }
 
 /* ---------- Training ---------- */
