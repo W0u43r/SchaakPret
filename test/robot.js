@@ -11,12 +11,14 @@ window.Robot = (() => {
     while (Date.now() - t < 20000) {
       await slaap(3); if (document.querySelector("#verhaal .klaar")) return { ok: true, n: document.querySelectorAll("#verhaal .klaar .aan").length, tekst: document.querySelector("#verhaal").innerText };
       const k = document.querySelector("#verder"); if (k) { k.click(); continue; } if (!zetKlaar || !los) continue; let z; const s = bord.stelling;
-      if (los.r) { const r = los.r, st = { ...s, over: [...document.querySelectorAll(".v.doel")].map((e) => { const [x, y] = e.style.transform.match(/-?\d+/g).map(Number); return y / 100 * 8 + x / 100; }) }; z = Regels.PAD.includes(r.soort) ? Regels.oplossing(r, st)[0] : Regels.goede(r)[0]; if (Math.random() < dom) { const m = Regels.mag(r, st); z = m[Math.floor(Math.random() * m.length)]; } }
+      if (los.r) { const r = los.r, st = r.zwart ? { ...s, over: [] } : { ...s, over: [...document.querySelectorAll(".v.doel")].map((e) => { const [x, y] = e.style.transform.match(/-?\d+/g).map(Number); return y / 100 * 8 + x / 100; }) }; z = Regels.PAD.includes(r.soort) ? Regels.oplossing(r, st)[0] : Regels.goede(r)[0]; if (Math.random() < dom) { const m = Regels.mag(r, st); z = m[Math.floor(Math.random() * m.length)]; } }
       else { const [f, m, l] = los.p, zs = [m, ...l.split(" ")]; let q = Schaak.lees(f); z = null; for (const u of zs) { if (Schaak.sleutel(q) === Schaak.sleutel(s)) { z = uci(q, u); break; } q = Schaak.doe(q, uci(q, u)); } if (Math.random() < dom) { const m2 = Schaak.zetten(s); z = m2[Math.floor(Math.random() * m2.length)]; } }
       if (z) { const f = zetKlaar; zetKlaar = null; f(z); }
     }
     return { ok: false, tekst: document.querySelector("#verhaal")?.innerText, hash: location.hash };
   }
+  /* Loopt het voorbeeld van een level af. */
+  async function voorbeeld(hash) { if (location.hash !== hash) location.hash = hash; await slaap(60); const b = document.querySelector("#voorbeeld"); if (!b) return "geen"; b.click(); const t = Date.now(); let n = 0; while (Date.now() - t < 15000) { await slaap(8); if (document.querySelector("#voorbeeld")) return n; const k = document.querySelector("#verder"); if (k) { n++; k.click(); } } return "blijft hangen"; }
   async function partijtje(hash, go = "depth 8", max = 100000) { if (location.hash !== hash) location.hash = hash; await slaap(50); los = null; const t = Date.now(); let n = 0; while (Date.now() - t < max) { await slaap(10); const e = document.querySelector("#verhaal .klaar"); if (e) return n + " zetten: " + document.querySelector("#verhaal").innerText; const k = document.querySelector("#verder"); if (k) { k.click(); continue; } if (!zetKlaar) continue; const f = zetKlaar, a = await Motor.vraag(bord.stelling, go); if (zetKlaar === f) { zetKlaar = null; n++; f(a.zet); } } return "te lang na " + n; }
-  return { level, partijtje, snel, slaap };
+  return { level, voorbeeld, partijtje, snel, slaap };
 })();

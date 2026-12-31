@@ -8,18 +8,20 @@ const Sync = (() => {
   const tekst = (v) => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
   const samen = (a, b, kies) => { a = obj(a); b = obj(b); const uit = {}; for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) uit[k] = k in a && k in b ? kies(a[k], b[k]) : k in a ? a[k] : b[k]; return uit; };
   const hoogste = (a, b) => Math.max(a || 0, b || 0), grootste = (a, b) => (tekst(a) >= tekst(b) ? a : b);
+  /* Welke wereld ligt verder op het pad? Wereld-ids staan niet op volgorde (leerpad.js). */
+  const verst = (a, b) => (typeof verste === "function" ? verste(a, b) : Math.max(a, b));
   const kaart = (a, b) => ((a.t || 0) !== (b.t || 0) ? ((a.t || 0) > (b.t || 0) ? a : b) : a.d !== b.d ? (a.d > b.d ? a : b) : a.b >= b.b ? a : b);
   const teller = (b, h, o) => Math.max(h || 0, (o || 0) + (h || 0) - (b || 0));
 
   function pad(b, h, o) {
     if (!h || !o) return h || o; b = obj(b); const uit = { ...o, ...h }, eigen = (k) => (tekst(h[k]) === tekst(b[k]) ? o[k] : h[k]);
     for (const k of ["st", "baas"]) uit[k] = samen(h[k], o[k], hoogste);
-    uit.badges = samen(h.badges, o.badges, Math.min); uit.vrij = Math.max(1, hoogste(h.vrij, o.vrij)); uit.dag = hoogste(h.dag, o.dag);
+    uit.badges = samen(h.badges, o.badges, Math.min); uit.vrij = verst((h.vrij || 1) - 1, (o.vrij || 1) - 1) + 1; uit.dag = hoogste(h.dag, o.dag);
     if (h.straf || o.straf) uit.straf = samen(h.straf, o.straf, hoogste);
     if (h.race || o.race) uit.race = hoogste(h.race, o.race);
     for (const k of ["goed", "mat", "hersteld", "dagen"]) if (h[k] || o[k] || k === "goed") uit[k] = teller(b[k], h[k], o[k]);
     if (h.dag && h.dag === o.dag && b.dag !== h.dag && uit.dagen > 1) uit.dagen = Math.max(h.dagen || 0, o.dagen || 0, uit.dagen - 1); // dezelfde dagpuzzel op twee apparaten
-    if (h.ingedeeld && o.ingedeeld) uit.start = "start" in b ? eigen("start") : hoogste(h.start, o.start); else if (o.ingedeeld) { uit.ingedeeld = true; uit.start = o.start; }
+    if (h.ingedeeld && o.ingedeeld) uit.start = "start" in b ? eigen("start") : verst(h.start || 0, o.start || 0); else if (o.ingedeeld) { uit.ingedeeld = true; uit.start = o.start; }
     if (h.bord || o.bord) uit.bord = eigen("bord") || h.bord || o.bord;
     if (h.fout || o.fout) { const H = h.fout || [], O = o.fout || [], B = new Set(b.fout || []); uit.fout = [...H.filter((x) => O.includes(x) || !B.has(x)), ...O.filter((x) => !H.includes(x) && !B.has(x))].slice(0, 60); }
     return uit;
@@ -32,6 +34,7 @@ const Sync = (() => {
       uit.mix = {}; uit.mixt = samen(h.mixt, o.mixt, hoogste);
       for (const k of new Set([...Object.keys(obj(h.mix)), ...Object.keys(obj(o.mix))])) { const th = obj(h.mixt)[k] || 0, to = obj(o.mixt)[k] || 0, m = th === to ? samen(obj(h.mix)[k], obj(o.mix)[k], hoogste) : obj(th > to ? h.mix : o.mix)[k]; if (m) uit.mix[k] = m; }
     }
+    if (h.her && o.her) uit.her = h.her.d !== o.her.d ? (h.her.d > o.her.d ? h.her : o.her) : { d: h.her.d, n: Math.max(h.her.n, o.her.n) };
     const p = pad(obj(b).pad, h.pad, o.pad); if (p) uit.pad = p; return uit;
   }
   /* Een stand is { spelers, weg: { id: tijd }, data: { id: voortgang } }. standaard(s) = een speler die nog nooit is aangepast. */

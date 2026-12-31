@@ -1,12 +1,12 @@
-/* Spelregels van de leerspelletjes. Alleen wit zet, zwart blijft staan. Een opgave: { soort, fen, held, doel }.
+/* Spelregels van de leerspelletjes. Alleen wit zet, zwart blijft staan. Een opgave: { soort, fen, held, doel }. Bij begin kan zwart: true, dan speelt de speler zwart.
    ster: land op alle sterren. slaan: pak alles. veilig: naar de ster zonder op een aangevallen veld te komen. pion: naar de overkant.
    begin: een van de zetten in goed, volgens de basisprincipes. opbouw: zet je stukken goed neer (js/beginnen.js).
    duurste / gratis / red / schaak / mat / rok / ep / uit / pat: een keuze van een zet. rok, ep: rechten in de stand; vorig: de zet die zwart net deed. */
 const Regels = (() => {
   const W = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, { doe, zetten, kleur, nr, aangevallen } = Schaak;
-  const PAD = ["ster", "slaan", "veilig", "pion"], start = (r) => ({ ...Schaak.lees(`${r.fen} w ${r.rok || "-"} ${r.ep || "-"}`), over: (r.doel || []).map(nr) });
+  const PAD = ["ster", "slaan", "veilig", "pion"], start = (r) => ({ ...Schaak.lees(`${r.fen} ${r.zwart ? "b" : "w"} ${r.rok || "-"} ${r.ep || "-"}`), over: (r.doel || []).map(nr) });
   const stap = (s, z) => ({ ...doe(s, z), beurt: "w", ep: -1, over: s.over.filter((n) => n !== z.naar), gerokeerd: z.rok ? (z.naar > z.van ? "kort" : "lang") : s.gerokeerd });
-  const mag = (r, s) => zetten(s).filter((z) => (r.held.includes(z.p)) && (!z.prom || z.prom === "q"));
+  const mag = (r, s) => zetten(s).filter((z) => (r.held.includes(r.zwart ? z.p.toUpperCase() : z.p)) && (!z.prom || z.prom === "q"));
   const geraakt = (s, n) => aangevallen(s, n, "b");
   /* Opbouwen: wat is er al gelukt? De lopers en paarden moeten van hun beginveld af zijn, een paard aan de rand telt niet. */
   const lijstje = (r, s) => { const op = (p) => s.bord.flatMap((x, n) => (x === p ? [n] : [])), N = op("N"), B = op("B"); return [["Twee pionnen in het midden", s.bord[nr("e4")] === "P" && s.bord[nr("d4")] === "P"], ["Paarden naar het midden toe", N.length === 2 && N.every((n) => n < 56 && (n & 7) % 7 !== 0)], ["Lopers buiten", B.length === 2 && B.every((n) => n < 56)], [r.lang ? "Gerokeerd naar de lange kant" : "Gerokeerd", !!s.gerokeerd && (!r.lang || s.gerokeerd === "lang")]]; };

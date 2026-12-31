@@ -38,6 +38,8 @@ const Opslag = (() => {
       else if (c.d <= nu) { const b = Math.min(c.b + 1, WACHT.length - 1); deel().kaarten[k] = { b, d: nu + WACHT[b], t: tijd() }; }
       bewaar();
     },
+    /* Hoeveel herhalingen er vandaag goed gingen, voor het dagdoel. */
+    get herhaald() { const h = deel().her; return h?.d === vandaag() ? h.n : 0; }, telHerhaling() { deel().her = { d: vandaag(), n: this.herhaald + 1 }; bewaar(); },
     aanDeBeurt: () => Object.keys(deel().kaarten).filter((k) => deel().kaarten[k].d <= vandaag()),
     sterren: (l) => deel().lijnen[l] || 0,
     geefSterren(l, n) { if (n > (deel().lijnen[l] || 0)) { deel().lijnen[l] = n; bewaar(); } },

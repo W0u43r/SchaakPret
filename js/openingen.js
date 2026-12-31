@@ -1006,15 +1006,83 @@ Nge2 Nb6: Valt c4 en d5 aan.
 Bb3 Nbxd5: De pion is terug.
 = Gelijk spel met een vrije ontwikkeling. Speel ...e6 en rokeer.
 
-# e5 | Wit slaat niet: 2.e5 | k
-> Wit schuift door. Jij krijgt een prettige stelling met je loper buiten de pionnen. | Wit slaat niet, maar loopt door. Prima voor jou!
+# pc3 | Wit speelt 3.Pc3 | k
+> De meest gespeelde zet op dit niveau. Wit ruilt de paarden, en jouw dame komt sterk in het midden. | Dit komt heel vaak voor! Wit ruilt de paarden en jouw dame komt in het midden.
+e4 d5 exd5 Nf6 Nc3: Wit dekt d5 met zijn paard. | Wit verdedigt zijn pion met een paard.
+Nxd5: Meteen terugslaan: je hebt je pion terug. | Sla terug. Je hebt je pion weer!
+Nxd5 Qxd5: Je dame staat goed, want geen wit paard kan haar nog vanaf c3 aanvallen. | Je dame staat in het midden, en wit heeft geen paard meer op c3 om haar weg te jagen.
+Nf3 Nc6: Ontwikkelt en kijkt naar d4. | Je paard komt naar buiten en kijkt naar d4.
+d4 Bg4: Dezelfde opstelling als in het Portuguese Gambit: druk op d4 via het paard op f3. | Je loper zet het paard vast. Dat paard beschermt d4!
+Be2 O-O-O: Lang rokeren. Dame, paard en toren kijken nu naar d4. | Rokeer lang! Je toren kijkt meteen naar d4.
+c3: Wit dekt d4 nog een keer. | Wit verdedigt d4.
+e5: Openbreken, nu de witte koning nog in het midden staat. | Vooruit! Maak het midden open.
+--
+O-O exd4: Je opent de d-lijn, waar jouw toren al staat.
+cxd4 Bd6: Alle stukken doen mee, en d4 is een blijvend doelwit.
+= Je staat minstens gelijk. De geïsoleerde pion op d4 is je doelwit, en je stukken kijken naar de witte koning. | Super! Al je stukken doen mee en wit moet op d4 blijven passen.
+
+# pc3rok | 3.Pc3: wit rokeert te vroeg | k
+> Wit rokeert en vergeet d4. Dat kost een pion, met een mooie serie ruilen. | Wit rokeert, maar vergeet zijn pion op d4. Pak hem!
+e4 d5 exd5 Nf6 Nc3 Nxd5 Nxd5 Qxd5 Nf3 Nc6 d4 Bg4 Be2 O-O-O O-O: Ziet er veilig uit, maar d4 is nu te weinig gedekt. | Wit rokeert. Maar wie past er op d4?
+Nxd4: Dit kan, want op 9.Pxd4 sla je eerst de loper op e2. | Pak de pion! Slaat wit terug, dan heb jij ook iets te slaan.
+Nxd4 Bxe2: Eerst deze tussenruil. Wit moet terugslaan. | Eerst de loper slaan. Dat is slim!
+Qxe2 Qxd4: Nu pas het paard. Je staat een pion voor. | En nu het paard. Je hebt een pion meer!
+= Je hebt een gezonde pion meer. Wit is iets sneller met ontwikkelen, dus breng snel je laatste stukken in het spel. | Een pion meer! Haal nu rustig je laatste stukken naar buiten.
+
+# pc3lc4 | 3.Pc3 met Lc4
+> Wit ruilt niet, maar valt je paard aan met zijn loper. Jij jaagt die loper straks weg.
+e4 d5 exd5 Nf6 Nc3 Nxd5 Bc4: Wit valt je paard nog een keer aan.
+Nb6: Het paard gaat weg en valt meteen de loper aan.
+Bb3 Nc6: Ontwikkelt. Met ...Pa5 kun je de loper straks ruilen.
+Nf3 Bf5: De loper naar buiten voordat ...e6 hem opsluit.
+O-O e6: Stevig, en de koningsloper kan eruit.
+d4 Be7: Bijna klaar om te rokeren.
+= Ongeveer gelijk. Ruil de sterke loper op b3 met ...Pa5 en rokeer daarna.
+
+# pf3d4 | 3.Pf3 en daarna d4 | k
+> Wit laat de pion gaan en bouwt aan het midden. Jij zet je loper weer op g4. | Wit laat zijn pion gaan. Jij zet je loper weer op g4!
+e4 d5 exd5 Nf6 Nf3: Wit ontwikkelt en geeft de pion terug. | Wit haalt eerst een paard naar buiten.
+Nxd5: Pion terug. | Pak je pion terug.
+d4 Bg4: Je bekende plek: de loper zet het paard vast. | Daar is je loper weer! Hij zet het paard vast.
+Be2 e6: Stevig, en de loper op g4 staat al buiten. | Nu pas e6. Je loper is al buiten.
+O-O Be7: Klaar om te rokeren. | Maak plaats om te rokeren.
+c4: Jaagt je paard weg. | Wit jaagt je paard weg.
+Nb6: Vanaf hier kijkt het paard naar c4 en d5. | Je paard gaat naar b6 en kijkt naar c4.
+Nc3 O-O: Je koning staat veilig. | Rokeer. Je koning is veilig!
+= Wit heeft meer ruimte, maar geen zwakke koning om aan te vallen. Zet druk op c4 en d4 met ...Pc6 en ...Lf6. | Goed gedaan! Straks komt je andere paard naar c6 en val je d4 aan.
+
+# pf3lc4 | 3.Pf3 en daarna Lc4 | k
+> Wit richt zijn loper op je paard. Je speelt hetzelfde als na 3.Pc3: eerst het paard naar b6. | Wit valt je paard aan met zijn loper. Spring naar b6, dan val jij de loper aan!
+e4 d5 exd5 Nf6 Nf3 Nxd5 Bc4: Wit valt je paard aan. | De loper valt je paard aan.
+Nb6: Weg, en meteen de loper aanvallen. | Spring weg en val de loper aan!
+Bb3 Nc6: Ontwikkelt, met ...Pa5 in gedachten. | Je tweede paard komt erbij.
+O-O Bf5: De loper naar buiten voordat je ...e6 speelt. | Eerst je loper naar buiten!
+d4 e6: Stevig en flexibel. | Nu pas e6.
+c3 Be7: Klaar om te rokeren. | Maak plaats om te rokeren.
+= Een stevige stelling. Wit staat iets prettiger, maar jij hebt geen zwaktes. Rokeer en ruil de loper op b3 met ...Pa5. | Prima! Rokeer nu snel.
+
+# e5c5 | Wit slaat niet: 2.e5 c5 | k
+> Wit schuift door. Je valt meteen d4 aan en haalt je loper naar buiten voordat je ...e6 speelt. | Wit slaat niet, maar loopt door. Val meteen het midden aan!
 e4 d5 e5: Wit schuift door in plaats van te slaan. | Wit loopt langs je pion.
-Bf5: Eerst de loper naar buiten, dan pas ...e6. | Eerst je loper naar buiten! Anders zit hij straks opgesloten.
-d4 e6: Stevig, en de loper staat al buiten. | Nu pas e6. Je loper is al vrij.
-Nf3 c5: Val de basis van de keten aan: d4. | Val de pion op d4 aan. Die houdt alles bij elkaar.
-c3 Nc6: Nog meer druk op d4. | Nog een aanvaller op d4.
-Be2 Qb6: Drukt op d4 en b2. | Je dame valt d4 en b2 aan.
-= Een goede versie van het Frans: jouw loper op f5 staat vrij. | Heel sterk! Drie aanvallers kijken naar d4.
+c5: Pakt ruimte en houdt d4 in de gaten. | Neem ruimte en kijk naar d4.
+d4 Nc6: Meteen druk op d4. | Je paard valt d4 aan.
+c3 Bf5: Eerst de loper naar buiten, dan pas ...e6. | Eerst je loper naar buiten! Anders zit hij straks opgesloten.
+Nf3 e6: Stevig, en de loper staat al buiten. | Nu pas e6. Je loper is al vrij.
+Bb5: Zet je paard vast. | Wit zet je paard vast.
+Qb6: Valt de loper aan en drukt op d4 en b2. | Je dame valt de loper aan, en kijkt ook naar d4 en b2.
+Bxc6+ Qxc6: Je hebt twee lopers tegen loper en paard. | Sla terug met je dame.
+= Een goede versie van het Frans: jouw loper op f5 staat vrij en je hebt het loperpaar. | Heel sterk! Jouw lopers staan allebei klaar voor actie.
+
+# e5pf3 | 2.e5 c5 en daarna Pf3 | k
+> Wit ontwikkelt rustig. Jij valt de verdediger van e5 aan. | De pion op e5 heeft een vriend nodig: het paard op f3. Dat ga jij aanvallen!
+e4 d5 e5 c5 Nf3: Dekt e5. | Het paard beschermt e5.
+Bg4: Zet het paard vast. Zonder dat paard valt e5. | Je loper zet het paard vast.
+Be2: Haalt de penning weg. | Wit zet zijn loper ertussen.
+Nc6: Tweede aanvaller op e5. | Nog een aanvaller op e5!
+O-O: Vergeet e5. | Wit rokeert, maar let niet op e5.
+Bxf3: Haal de verdediger weg. | Sla het paard weg dat e5 beschermt.
+Bxf3 Nxe5: En de pion is gewonnen. | Pak de pion!
+= Je hebt een pion meer en een sterk midden. Speel ...e6 en ontwikkel rustig verder. | Een pion gewonnen! Haal nu de rest van je stukken naar buiten.
 `},
 {
   id: "koningsindisch", naam: "King's Indian Defense", kant: "b", zetten: "1.d4 Pf6 2.c4 g6 3.Pc3 Lg7",

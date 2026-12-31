@@ -105,4 +105,34 @@ pionred: [
 ["8/8/2K2p2/8/3k1P2/8/8/8 b - -","d4d3","c6d5","red"],
 ["5k2/5p2/8/2p2P1P/8/8/K7/8 b - -","f7f6","a2b3","red"],
 ["8/2k5/8/p1P5/1p1K4/3P4/8/8 b - -","b4b3","d4c3","red"],
-["8/4k3/8/p3P3/3p1K2/4P1P1/8/8 b - -","e7e8","f4e4","red"]]};
+["8/4k3/8/p3P3/3p1K2/4P1P1/8/8 b - -","e7e8","f4e4","red"]],
+/* Eenvoudige penningen, spiesen en mat op de onderste rij voor Trucjes; t7 t/m t9 zijn vragen voor de niveautoets. */
+penning2: [
+["5b2/5k1p/N3R1p1/PP2n3/4p3/7P/5PPK/2r5 w - -","e6e5","f8d6 g2g3 d6e5"],
+["r1bqk2r/ppppnppp/5n2/2bPp3/1PP5/4P3/P2BKPPP/RN1Q1BNR b kq -","c5d6","c4c5 d6c5 b4c5"]],
+spies: [
+["8/8/5p2/1P2k3/4B3/4K3/8/3r4 w - -","b5b6","d1e1 e3d2 e1e4"],
+["3r2qk/5r2/5n2/7R/8/6P1/1Q3P1P/3R2K1 b - -","h8g7","h5g5 g7h6 g5g8"]],
+rij1: [
+["1nbqk3/rp1p1p2/p7/P1p1Q3/2P1p3/R2PP3/1P3PPR/1NB1KBN1 b - -","d8e7","h2h8"],
+["4k3/2p2pp1/1P6/1BP1P3/4N3/5PnP/rP5P/2BQK2R b K -","e8f8","d1d8"],
+["r4bk1/ppp2ppp/2n5/8/2pP2b1/PP4P1/1r1NN2R/R2K2q1 w - -","d2f1","g1f1"],
+["8/3k4/4N2R/pr3PP1/2p5/P7/3R2K1/8 b - -","d7e7","h6h7 e7e8 d2d8"],
+["3r4/5Qpk/b3p2p/p2PN1P1/P6P/6K1/8/8 b - -","d8f8","g5g6 h7h8 f7f8"],
+["4r3/2pk1p2/6p1/6P1/1P5p/2P2q2/1P6/4K1B1 w - -","e1d2","e8e2 d2c1 f3f1"],
+["4k3/5p2/2p2B2/8/2q1P1pP/p4P2/1P6/1K1Q4 b - -","c4c2","b1c2 a3a2 d1d8"]],
+t7: [
+["5bk1/1q1b1pp1/1Pp2n1p/3p4/1P1Q4/rNBBP3/5PPP/1R4K1 w - -","b3c5","b7b6","red"],
+["r2q1rk1/pp3Nb1/4n2p/P2b2p1/4Rp2/2N4P/1P3PP1/3QR1K1 b - -","d5e4","f7d8","red"],
+["3k4/2n3p1/2B1p2p/4Pp2/RR3P2/6P1/2r2r2/6K1 b - -","f2d2","b4d4","red"],
+["2k3rr/pBpb1p2/4pP2/7p/1bP5/2N5/PP3PPP/2KR1R2 b - -","c8b7","d1d7","red"]],
+t8: [
+["r1b3rk/ppp2p1p/2n2P2/8/4q3/2PNB3/P4PPP/R2Q1RK1 w - -","d3f4","c8h3 g2g3 h3f1"],
+["3r1r2/2q3pk/1p3p1p/1B1npP2/p3Q3/PbP4P/1P1R1PP1/2R1B1K1 b - -","c7c5","b5a4 b3a4 e4a4"],
+["2r2k2/1p3p2/1r6/p2q3p/3PNp2/P4P2/4Q3/K2R2R1 b - -","b6b3","g1g8 f8g8 e4f6 g8f8 f6d5"],
+["3rk2r/1p3pb1/p1n1bn1p/2p5/2P1N1pP/PP2P1N1/1B3PP1/R3KB1R b KQk -","f6e4","b2g7 e4g3 f2g3"]],
+t9: [
+["8/5k2/3KP3/8/8/8/8/8 b - -","f7f8","d6d7","winst"],
+["8/8/3k4/8/PK6/4p3/8/8 b - -","d6e7","b4c3","red"],
+["r4k2/8/6P1/4K3/pP6/8/8/7R b - -","a8b8","h1h8 f8g7 h8b8","winst"],
+["8/6pk/8/r2P4/6K1/4P3/7R/8 b - -","h7g6","e3e4","winst"]]};

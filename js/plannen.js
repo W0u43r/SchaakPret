@@ -1,7 +1,7 @@
 /* Opgaven over plannen maken, voor de wereld Plannen maken. Nagerekend met Stockfish: het plan is een van de sterkste zetten.
    [stand, goede antwoorden, vraag, uitleg na een goede zet, tip na een andere zet, rokaderechten]. Nieuwe opgaven achteraan zetten. */
 const PLAN = (() => {
-  const rij = (tip, lijst) => lijst.map(([fen, goed, vraag, reden, rok = "-"]) => ({ soort: "begin", fen, rok, held: "PNBRQK", goed: goed.split(" "), vraag, reden, tip }));
+  const rij = (tip, lijst, zwart) => lijst.map(([fen, goed, vraag, reden, rok = "-"]) => ({ soort: "begin", fen, rok, held: "PNBRQK", goed: goed.split(" "), vraag, reden, tip, ...(zwart ? { zwart } : {}) }));
   return {
     lijn: rij("Deze zet mag, maar zoek een zet met een toren. Waar kan die ver kijken?", [
       ["r4rk1/pp3ppp/2n1bn2/8/8/2N1BN2/PP3PPP/R4RK1", "Rad1 Rfd1", "Welke lijn is open? Zet er een toren op", "Op de open d-lijn kijkt je toren tot in de stelling van zwart."],
@@ -31,5 +31,37 @@ const PLAN = (() => {
       ["2rq1rk1/pp1bppbp/3p1np1/4n3/3NP2P/1BN1BP2/PPPQ2P1/2KR3R", "h5", "Hoe open je de h-lijn voor je toren?", "Een pion is een lage prijs voor een open lijn naar de koning."],
       ["r1bq1rk1/1p1nbppp/p2p1n2/4p3/4P3/1NN1BP2/PPPQ2PP/2KR1B1R", "g4", "Begin je aanval op de koning", "De pion op f3 steunt g4. Straks jaagt g5 het paard weg dat de koning verdedigt."],
       ["rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R", "Bxh7+", "Er staat geen paard op f6. Durf je?", "Het klassieke loperoffer. Slaat de koning, dan komen Pg5+ en Dh5 en staat zwart er slecht voor.", "KQ"]]),
+    slechtste: rij("Deze zet mag, maar kijk welk stuk van jou nog weinig doet. Waar wordt dat beter?", [
+      ["8/1p3kpp/p4p2/8/8/P6P/1P3PP1/6K1", "Kf1", "Alleen koningen en pionnen. Welk stuk moet nu meedoen?", "In het eindspel is je koning een sterk stuk. Loop met hem naar het midden."],
+      ["r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BPP1N2/PP1N1PPP/R1BQR1K1", "Nf1", "Je paard op d2 staat je loper in de weg. Waar gaat het heen?", "Via f1 gaat het paard naar g3 of e3, dichter bij de koning. En de loper op c1 is vrij."],
+      ["r1bq1rk1/pp1n1ppp/2pbpn2/3p4/2PP4/1PN1PN2/PB3PPP/R2QKB1R", "Bd3 Be2", "Welk stuk doet nog niet mee?", "Je laatste lichte stuk komt eruit, en daarna kun je rokeren.", "KQ"],
+      ["r1bq1rk1/ppp1bppp/2n2n2/3p4/3P4/2N2N2/PPP1BPPP/R1BQ1RK1", "Bf4", "Welk licht stuk staat nog thuis?", "Vanaf f4 kijkt je loper naar c7, en je torens krijgen ruimte."],
+      ["r1b2rk1/pp1nqppp/2p1p3/3pP3/3P1P2/2NBP3/PP4PP/R2Q1RK1", "Rf3", "De toren op f1 staat achter zijn eigen pion. Hoe doet hij mee met de aanval?", "Via f3 kan de toren naar h3 of g3. Dat heet een torenlift."],
+      ["3r2k1/pp3ppp/5n2/3p4/8/2N1P3/PP3PPP/2R3K1", "Nb5", "Je toren heeft de open lijn. Hoe helpt je paard?", "Het paard valt a7 aan en steunt de toren op c7."]]),
+    zwart: rij("Deze zet mag, maar zoek een beter plan voor zwart.", [
+      ["r2q1rk1/1b1nbppp/p2ppn2/1p6/3NPP2/P1NBB3/1PP3PP/R2Q1RK1", "Rc8", "Jij speelt zwart. Op welke lijn staat geen zwarte pion meer?", "Op de halfopen c-lijn drukt je toren op c3 en c2. Dat is het plan in bijna elke Sicilian."],
+      ["r1bq1rk1/ppp2ppp/2nb1n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1", "Re8", "Er is maar één open lijn. Pak hem", "Wie het eerst op de open e-lijn staat, kan daar druk zetten."],
+      ["2kr1b1r/ppp2ppp/2n5/3q4/3P2b1/5N2/PP2BPPP/R1BQ1RK1", "Bd6 Bb4", "Welk stuk doet nog niet mee?", "Nu doet alles mee en kan ook je andere toren naar het midden."],
+      ["r5k1/pp3ppp/2n1q3/8/4Q3/4P3/PP3PPP/R5K1", "Qxe4", "Je staat een paard voor. Wat ruil je?", "Zonder dames is een extra paard genoeg om rustig te winnen."],
+      ["r2q1rk1/ppp1bppp/2n1b3/3p4/3Pn3/2PB1N2/PP3PPP/RNBQR1K1", "f5", "Wit valt je sterke paard op e4 aan. Hoe houd je het daar?", "Een pion is de beste verdediger. Je paard blijft staan en je toren krijgt straks ruimte."],
+      ["2r5/pp3pkp/6p1/8/8/1P2P2P/P4PP1/3R2K1", "Rc2", "Je toren heeft een open lijn. Waar staat hij het best?", "Op de tweede rij valt je toren de pionnen van opzij aan. Dat is de zevende rij, maar dan voor zwart."]], true),
+    zwartbreuk: rij("Deze zet mag, maar zoek de pionzet of het stuk dat het midden van wit aanvalt.", [
+      ["rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR", "c5", "Wit heeft ruimte. Waar val je zijn pionnenketen aan?", "Val een keten aan bij de basis. Hier is dat de pion op d4.", "KQkq"],
+      ["r1bq1rk1/pp1n1ppp/2pbpn2/8/2BP4/2N1PN2/PP3PPP/R1BQ1RK1", "b5", "Win tijd met een pionzet", "De loper moet weg, en jouw loper op c8 kan straks naar b7."],
+      ["r1b2rk1/pp1nqppp/2p1p3/8/2BP4/2R1PN2/PP3PPP/3Q1RK1", "e5", "Je loper op c8 zit klem. Welke pionzet bevrijdt hem?", "Je valt d4 aan en opent de lijn voor je loper. Capablanca speelde dit graag."],
+      ["r1bq1rk1/ppp1npbp/3p2p1/3Pp2n/1PP1P3/2N2N2/P3BPPP/R1BQ1RK1", "f5 Nf4", "Wit komt op de damevleugel. Waar val jij aan?", "Je pionnen wijzen naar de koningsvleugel. In de King's Indian is dat jouw kant."],
+      ["r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R", "Qb6 Nge7 Nh6", "Hoe zet je meer druk op d4?", "De dame drukt meteen op d4 en b2. Het paard kan via f5 hetzelfde doen.", "KQkq"]], true),
   };
 })();
+/* Eerste opgaven over de penning, voor Trucjes. Zelfde vorm. */
+const PENNING = [
+  ["4k3/pp3ppp/8/4q3/8/8/PP3PPP/3R1RK1", "Rde1 Rfe1", "Zet de dame vast voor haar koning", "De dame mag niet van de lijn af, want dan staat de koning schaak."],
+  ["3rk3/ppp2ppp/8/3p4/4n3/8/PPPP1PPP/R3R1K1", "d3 f3", "Het paard zit vast. Hoe win je het?", "Val een vastgezet stuk aan met een pion. Het kan niet weglopen."],
+  ["r3k2r/ppp2ppp/2n5/1B6/3P4/8/PPP2PPP/R4RK1", "d5", "Je loper zet het paard vast. Wat nu?", "Het paard kan niet weg en wordt nu door een pion aangevallen.", "kq"],
+  ["2k4r/pp3ppp/2n5/8/3P4/8/PP3PPP/2R3K1", "d5", "Het paard zit vast voor de koning. Val het nog een keer aan", "Het paard mag niet weg. Zo win je het."],
+  ["3r2k1/pp3pp1/2p3n1/8/6Q1/1B6/PP3PPP/4R1K1", "Qxg6", "Pion f7 zit vast door je loper. Wat kun je dus slaan?", "De pion op f7 mag niet terugslaan, want dan staat zijn koning schaak."],
+].map(([fen, goed, vraag, reden, rok = "-"]) => ({ soort: "begin", fen, rok, held: "PNBRQK", goed: goed.split(" "), vraag, reden, tip: "Deze zet mag, maar gebruik dat een stuk van zwart niet weg kan." }));
+const SPIES = [
+  ["q7/5ppp/8/3k4/8/8/4BPPP/6K1", "Bf3+", "Koning en dame staan op één lijn. Maak er gebruik van", "De koning moet opzij en dan pak je de dame."],
+  ["3r4/8/8/3k4/8/8/5PPP/4Q1K1", "Qd1+ Qd2+ Qa5+", "Win de toren met schaak", "Schaak eerst, dan de toren erachter."],
+].map(([fen, goed, vraag, reden]) => ({ soort: "begin", fen, rok: "-", held: "PNBRQK", goed: goed.split(" "), vraag, reden, tip: "Zoek een schaak waarbij er iets achter de koning staat." }));

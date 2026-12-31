@@ -12,6 +12,9 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 - `js/evaluaties.js` evaluatie van elke stand in de varianten, voor de balk naast het bord (gemaakt door `test/evaluaties.js`)
 - `js/maia.js` kansen op zetten van de tegenstander per rating (600 tot 2600), vooraf berekend met Maia-3; opnieuw maken met `test/maia/maak.sh`
 - `js/straf.js` veelgemaakte fouten van tegenstanders met het beste antwoord (Maia kiest wat vaak gespeeld wordt, Stockfish wat fout is), ook uit `test/maia/maak.sh`
+- `js/voorbeelden.js` kort voorbeeld op het bord voor een nieuw thema, per level
+- `js/oefenpartij.js` hele partij vanuit een opening tegen een tegenstander met menselijke fouten (Maia in bekende stellingen, daarna Stockfish met een kans op vergissingen per rating), en de zwakke punten uit eigen partijen met de levels die daarbij horen
+- `js/ookgoed.js` zetten die in een opgave even goed zijn als de oplossing (nagerekend met Stockfish)
 - `js/landschap.js` tekeningen boven de werelden
 - `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen, de meeste uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf, `js/stellingen-club.js` stellingen voor clubspelers, `js/plannen.js` opgaven over plannen maken
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost

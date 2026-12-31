@@ -45,11 +45,19 @@ function teHerhalen() {
   for (const o of OPENINGEN) for (const l of lijnen(o)) zettenVan(l).forEach((z, i) => { const k = kaartId(o, z); if (eigenZet(o, i) && aan.delete(k)) uit.push({ o, l, i }); });
   return uit;
 }
+/* Dagdoel: twintig kaarten per dag, ook als er veel meer klaarstaan. */
+const DAGDOEL = 20;
+const vandaagNog = () => Math.min(teHerhalen().length, Math.max(0, DAGDOEL - Opslag.herhaald));
+/* Eerst wat laatst fout ging, daarna wat je het vaakst tegenkomt. Er zit wat toeval in, zodat niet steeds dezelfde kaarten komen. */
+function kiesHerhalingen(n) {
+  const kans = new Map(), gewicht = ({ o, l }) => { if (!kans.has(o)) kans.set(o, variantKans(o).per); return Math.max(.02, kans.get(o).get(l)?.p || 0); };
+  return teHerhalen().map((c) => { const k = Opslag.kaart(kaartId(c.o, zettenVan(c.l)[c.i])); return { c, w: (k?.b === 0 ? 10 : 0) + Math.random() ** (1 / gewicht(c)) }; }).sort((a, b) => b.w - a.w).slice(0, n).map((x) => x.c).sort(() => Math.random() - .5);
+}
 function kop() {
   $("#thema").setAttribute("aria-label", Thema.zet() ? "Lichte weergave aanzetten" : "Donkere weergave aanzetten"); document.documentElement.dataset.modus = Opslag.kind ? "kind" : "volw"; document.documentElement.dataset.bord = Opslag.pad.bord || "hout";
   $("#speler").innerHTML = `${figuur(Opslag.speler)}<span>${veilig(Opslag.speler.naam)}</span>`; $("#speler").setAttribute("aria-label", `Speler: ${Opslag.speler.naam}. Wissel van speler`);
   $("#geluid").setAttribute("aria-pressed", Opslag.geluid); $("#geluid").setAttribute("aria-label", Opslag.geluid ? "Geluid staat aan" : "Geluid staat uit");
-  const n = teHerhalen().length; $("#herhaal").hidden = !n; $("#herhaal b").textContent = n;
+  const n = vandaagNog(); $("#herhaal").hidden = !n; $("#herhaal b").textContent = n;
 }
 
 const BRON = `Schaakstukken: Colin M.L. Burnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.nl">CC BY-SA 3.0</a>. Schaakcomputer: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19</a>, <a href="motor/LICENTIE-GPLv3.txt">GPLv3</a>. Kansen van tegenstanders berekend met <a href="https://maiachess.com">Maia-3</a> van CSSLab, Universiteit van Toronto.`;
@@ -67,7 +75,9 @@ function thuis() {
   }).join("")}</div>`;
   scherm.innerHTML = `${tabs("openingen")}<h1>${Opslag.kind ? "Welke opening gaan we leren?" : "Kies een opening"}</h1>    <div class="diep"><span id="dieplabel">Openingen oefenen tot en met zet</span><div class="modus" role="group" aria-labelledby="dieplabel">${DIEPTES.map((d) => `<button data-diep="${d}" aria-pressed="${d === (Opslag.speler.diep || 0)}">${d || "Alles"}</button>`).join("")}</div>${Opslag.speler.diep ? "<small>Een opening die pas later begint, gaat iets verder.</small>" : ""}</div>
     <section class="tegen">${ELOSCHUIF}</section>
-    <div class="mixrij"><div><h3>Straf de fout</h3><p>Tien fouten die spelers van <span id="strafelo"></span> vaak maken in jouw openingen. Zoek steeds het beste antwoord.</p></div><a class="knop" href="#/straf">Oefenen</a></div>${groep("w", "Jij speelt wit")}${groep("b", "Jij speelt zwart")}
+    <div class="mixrij"><div><h3>Straf de fout</h3><p>Tien fouten die spelers van <span id="strafelo"></span> vaak maken in jouw openingen. Zoek steeds het beste antwoord.</p></div><a class="knop" href="#/straf">Oefenen</a></div>
+    <div class="mixrij"><div><h3>Oefenpartij</h3><p>Een hele partij vanuit een van jouw openingen, tegen iemand die speelt en zich vergist als een mens.</p></div><a class="knop" href="#/partij">Spelen</a></div>
+    ${teHerhalen().length ? `<div class="mixrij"><div><h3>Herhalen</h3><p>Vandaag ${Math.min(Opslag.herhaald, DAGDOEL)} van ${DAGDOEL} kaarten gedaan. Er staan er ${teHerhalen().length} klaar; je hoeft ze niet in één keer te doen.</p></div><a class="knop" href="#/herhaal">${vandaagNog() ? "Herhalen" : "Extra ronde"}</a></div>` : ""}${groep("w", "Jij speelt wit")}${groep("b", "Jij speelt zwart")}
     <p class="voet">${Sync.aan ? "Je voortgang staat op je apparaten en in je eigen GitHub-account." : "Je voortgang staat op dit apparaat."} <button class="link" id="wis">Voortgang van ${veilig(Opslag.speler.naam)} wissen</button><br>${BRON}</p>`;
   eloSchuif((elo) => { $("#strafelo").textContent = elo; });
   $("#wis").onclick = () => { if (confirm(`Alle sterren, badges en herhalingen van ${Opslag.speler.naam} wissen${Sync.aan ? ", ook op je andere apparaten" : ""}? Dit kan niet terug.`)) { Opslag.wis(); toon(); } };
@@ -218,6 +228,7 @@ function opening(o) {
     ${ls.length > 1 ? `<div class="mixrij"><div><h3>Alle varianten door elkaar</h3>${sterren(mixSter(o))}<p>${m.goed ? `${m.goed} van ${m.totaal} goed. ` : mixSter(o) >= 3 ? "Je hebt deze opening onder de knie. " : "Doe elke variant twee keer foutloos, dan heb je deze opening onder de knie. "}${m.nieuw.length ? `Je moet nog ${aantal(m.nieuw.length)} leren.` : ""}</p></div>${geleerd > 1 ? `<a class="knop ${m.nieuw.length || mixSter(o) >= 3 ? "" : "hoofd"}" href="#/${o.id}/mix">${m.goed ? "Verder" : "Oefenen"}</a>` : ""}</div>` : ""}
     <section class="tegen">${ELOSCHUIF}<p id="dekking"></p></section>
     <div class="mixrij" id="strafrij"><div><h3>Straf de fout</h3><p id="straftekst"></p></div><a class="knop" href="#/${o.id}/straf">Oefenen</a></div>
+    <div class="mixrij"><div><h3>Oefenpartij</h3><p>Speel deze opening in een hele partij, tegen iemand met de rating van de schuif.</p></div><a class="knop" href="#/${o.id}/partij">Spelen</a></div>
     <h2>Varianten</h2><ol class="varianten">${ls.map((l) => { const n = lijnSter(o, l); return `<li><div><h3>${l.naam}</h3>${sterren(n)}<p>${T(l.intro)}</p><p class="kansregel">Kans: <span data-kans="${l.id}"></span></p></div>
       <div class="knoppen"><a class="knop ${n ? "" : "hoofd"}" href="#/${o.id}/${l.id}/leer" aria-label="Leren: ${l.naam}">Leren</a><a class="knop ${n ? "hoofd" : ""}" href="#/${o.id}/${l.id}/oefen" aria-label="Oefenen: ${l.naam}">Oefenen</a></div></li>`; }).join("")}</ol><div id="mist"></div><p class="voet">Kansen geschat door Maia, een schaakprogramma dat leerde van miljoenen partijen van gewone spelers. De rating is die van Lichess.</p></div></div>`;
   eloSchuif(() => toonKansen(o));
@@ -348,7 +359,7 @@ function mixKlaar(o, l, schoon) {
 }
 
 async function herhalen() {
-  const rij = teHerhalen().sort(() => Math.random() - .5).slice(0, 20), totaal = rij.length;
+  const rij = kiesHerhalingen(vandaagNog() || DAGDOEL), totaal = rij.length;
   if (!totaal) { scherm.innerHTML = `<h1>Niets te herhalen</h1><p>${Opslag.kind ? "Goed bezig! Kom morgen terug of leer een nieuwe variant." : "Alles is bij. Kom morgen terug of leer een nieuwe variant."}</p><a class="knop hoofd" href="#/openingen">Naar de openingen</a>`; return; }
   let klaar = 0, inEens = 0; const eerst = new Set(rij);
   tafel(rij[0].o, "Herhalen", "#/"); const bord = Bord.maak($("#bord"), (z) => vraag.zet(z));
@@ -362,23 +373,23 @@ async function herhalen() {
     $("#zettenlijst").textContent = zs.slice(0, i).map((m, n) => (n % 2 ? "" : `${n / 2 + 1}.`) + nl(m.san)).join(" "); $("#balk i").style.width = `${klaar / totaal * 100}%`;
     const goed = await vraag(bord, o, z, vooraf, false); balk(evalVan(o, l, i + 1), o.kant === "b");
     /* Een fout komt later in deze ronde terug; pas daarna gaat de kaart naar morgen. */
-    Opslag.antwoord(kaartId(o, z), goed); if (goed) { klaar++; if (eerst.has(c)) inEens++; } else rij.push(c); eerst.delete(c);
+    Opslag.antwoord(kaartId(o, z), goed); if (goed) { klaar++; Opslag.telHerhaling(); if (eerst.has(c)) inEens++; } else rij.push(c); eerst.delete(c);
     $("#balk i").style.width = `${klaar / totaal * 100}%`; kop();
     $("#verhaal").innerHTML = blok(goed ? "goed" : "", `${goed ? "Goed" : "Deze komt zo terug"}: ${nl(z.san)}`, T(z.tekst));
     $("#acties").innerHTML = '<button class="knop hoofd" id="verder">Verder</button>'; $("#verder").focus({ preventScroll: true });
     await new Promise((ok) => { $("#verder").onclick = ok; });
   }
   Geluid("klaar"); const over = teHerhalen().length;
-  $("#titel").textContent = "Herhaling klaar"; $("#verhaal").innerHTML = blok("klaar", `${inEens} van ${totaal} in één keer goed`, over ? `Er staan er nog ${over} klaar.` : "Alles is bij voor vandaag.");
-  $("#acties").innerHTML = over ? '<button class="knop hoofd" id="weer">Volgende ronde</button>' : '<a class="knop hoofd" href="#/openingen">Naar de openingen</a>'; if (over) $("#weer").onclick = toon;
+  $("#titel").textContent = "Herhaling klaar"; $("#verhaal").innerHTML = blok("klaar", `${inEens} van ${totaal} in één keer goed`, !over ? "Alles is bij voor vandaag." : vandaagNog() ? `Nog ${vandaagNog()} voor je dagdoel.` : `Dagdoel gehaald: ${Opslag.herhaald} kaarten vandaag. De andere ${over} kunnen wachten.`);
+  $("#acties").innerHTML = vandaagNog() ? '<button class="knop hoofd" id="weer">Volgende ronde</button>' : `<a class="knop hoofd" href="#/openingen">Naar de openingen</a>${over ? '<button class="knop" id="weer">Toch nog een ronde</button>' : ""}`; if (over) $("#weer").onclick = toon;
 }
 
 /* Bij het openen van de app eerst vragen wie er speelt. */
 const kiesEerst = () => { try { return Opslag.spelers.length > 1 && !sessionStorage.getItem("schaakpret.gekozen"); } catch { return false; } };
 function toon() {
   ronde++; kop(); const [, a0, b, c] = location.hash.split("/"), a = a0 || (kiesEerst() ? "spelers" : Opslag.speler.start), o = OPENINGEN.find((x) => x.id === a), l = o && lijnen(o).find((x) => x.id === b); if (padLes?.id !== `${a}/${b}`) padLes = null;
-  document.body.classList.toggle("bezig", a === "herhaal" || a === "straf" || b === "straf" || b === "mix" || !!l || (a === "pad" && !!b && b !== "indeling") || (a === "partijen" && !!c && !c.startsWith("tegen-"))); window.scrollTo(0, 0);
-  if (a === "spelers") b === "sync" ? syncScherm() : b ? spelerFormulier(b) : spelers(); else if (a === "pad") leerpad(b, c); else if (a === "badges") badges(); else if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : c?.startsWith("tegen-") ? tegenstanders(b, c.slice(6)) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (a === "straf" || (o && b === "straf")) strafDeFout(o); else if (o) opening(o); else thuis();
+  document.body.classList.toggle("bezig", a === "herhaal" || a === "straf" || a === "partij" || b === "partij" || b === "straf" || b === "mix" || !!l || (a === "pad" && !!b && b !== "indeling") || (a === "partijen" && !!c && !c.startsWith("tegen-"))); window.scrollTo(0, 0);
+  if (a === "spelers") b === "sync" ? syncScherm() : b ? spelerFormulier(b) : spelers(); else if (a === "pad") leerpad(b, c); else if (a === "badges") badges(); else if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : c?.startsWith("tegen-") ? tegenstanders(b, c.slice(6)) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (a === "straf" || (o && b === "straf")) strafDeFout(o); else if (a === "partij" || (o && b === "partij")) oefenPartij(o); else if (o) opening(o); else thuis();
 }
 $("#geluid").onclick = () => { Opslag.wisselGeluid(); kop(); };
 $("#thema").onclick = () => { const wil = Thema.zet() ? "licht" : "donker"; Opslag.zetThema(wil === (Thema.systeem.matches ? "donker" : "licht") ? null : wil); kop(); };

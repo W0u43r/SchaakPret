@@ -42,6 +42,21 @@ const Motor = (() => {
     };
     return rij = rij.catch(() => {}).then(taak);
   }
+  /* Alle zetten met hun waarde na een korte blik, beste eerst: [{ zet, cp }]. Mat telt als ruim tienduizend. */
+  function veel(s, go) {
+    const taak = async () => {
+      await start(); w.postMessage("setoption name Skill Level value 20"); w.postMessage(`setoption name MultiPV value ${Math.min(60, Schaak.zetten(s).length)}`);
+      return new Promise((ok) => {
+        const uit = new Map();
+        luister = (t) => {
+          const m = t.match(/ score (cp|mate) (-?\d+)(?! (?:upper|lower)bound).* pv (\S+)/); if (m) uit.set(m[3], m[1] === "cp" ? +m[2] : Math.sign(+m[2]) * (11000 - Math.abs(+m[2]) * 10));
+          if (t.startsWith("bestmove")) { luister = null; w.postMessage("setoption name MultiPV value 1"); ok(Schaak.zetten(s).map((z) => ({ zet: z, cp: uit.get(Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "")) })).filter((x) => x.cp !== undefined).sort((a, b) => b.cp - a.cp)); }
+        };
+        w.postMessage(`position fen ${Schaak.sleutel(s)} 0 1`); w.postMessage(`go ${go}`);
+      });
+    };
+    return rij = rij.catch(() => {}).then(taak);
+  }
   /* Winstkans van -1 tot 1, met de formule van Lichess. */
   const kans = (r) => (r.mat ? Math.sign(r.mat) : 2 / (1 + Math.exp(-.00368208 * Math.max(-1000, Math.min(1000, r.cp)))) - 1);
   /* Kans vanuit wie aan zet is, ook als de partij uit is. */
@@ -49,5 +64,5 @@ const Motor = (() => {
     if (!Schaak.zetten(s).length) { const m = Schaak.schaak(s); return { kans: m ? -1 : 0, cp: m ? -10000 : 0, mat: 0, zet: null, lijn: [] }; }
     const r = await vraag(s, go); return { ...r, kans: kans(r) };
   }
-  return { vraag, kansVan, kans, lees };
+  return { vraag, veel, kansVan, kans, lees };
 })();
