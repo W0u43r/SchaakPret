@@ -4,7 +4,7 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 
 - **Leren**: volg de pijl en lees waarom. **Oefenen**: uit het hoofd, met hints. **Herhalen**: zetten komen terug na 1, 3, 7, 14, 30 en 60 dagen; een fout zet een zet terug naar vandaag.
 - Voortgang staat in `localStorage` (`schaakpret.v1`), apart per speler. De spelers `volw` en `kind` komen uit de eerste versie.
-- **Leerpad** (`js/leerpad.js`): dertien werelden van beginner tot expert, elk met levels en een eindbaas. Een korte toets bepaalt waar je begint. Een wereld gaat open door de indeling, door alle levels van de vorige wereld of door de vorige baas te verslaan.
+- **Leerpad** (`js/leerpad.js`): zeventien werelden van beginner tot expert, elk met levels en een eindbaas. Een korte toets bepaalt waar je begint. Een wereld gaat open door de indeling, door alle levels van de vorige wereld of door de vorige baas te verslaan.
 - **Openingen**: twintig openingen met Engelse namen; per speler kies je tot welke zet je oefent. Alle varianten twee keer foutloos door elkaar geeft drie sterren en de badge "onder de knie"; een tussenstand blijft bewaard.
 
 ## Bestanden

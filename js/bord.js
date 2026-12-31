@@ -22,8 +22,9 @@ const Bord = (() => {
   };
   const stukSvg = (p) => `<svg viewBox="0 0 45 45" class="stuk ${Schaak.kleur(p)}" aria-hidden="true">${VORM[p]}</svg>`;
 
-  /* De velden als scherpe vlakken: een verloop in CSS geeft op iPad en in de Mac-app zachte randen. */
-  const ruiten = (n = 8) => { let d = ""; for (let y = 0; y < n; y++) for (let x = 1 - y % 2; x < n; x += 2) d += `M${x} ${y}h1v1h-1z`; return `<svg class="laag ruiten" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n}" height="${n}"/><path d="${d}"/></svg>`; };
+  /* De velden zijn gewone vlakken op een ondergrond in de lichte kleur. In een SVG-tekening liet Safari soms een rij beeldpunten weg,
+     en dan scheen de pagina erdoor als een streepje. Een verloop in CSS geeft op iPad en in de Mac-app zachte randen. */
+  const ruiten = (n = 8) => { let d = ""; for (let y = 0; y < n; y++) for (let x = 1 - y % 2; x < n; x += 2) d += `<i style="left:${x * 100 / n}%;top:${y * 100 / n}%"></i>`; return `<div class="laag ruiten" style="--veld:${100 / n}%" aria-hidden="true">${d}</div>`; };
   /* Maakt het bord zo breed dat elk veld op hele beeldpunten valt, en schuift het naar een heel beeldpunt. */
   function pasIn(el) {
     const pas = () => { const r = window.devicePixelRatio || 1, b = el.parentElement?.clientWidth; if (!b) return; Object.assign(el.style, { width: `${Math.floor(b * r / 8) * 8 / r}px`, left: 0, top: 0 }); const k = el.getBoundingClientRect(), bij = (n) => `${Math.round(n * r) / r - n}px`; el.style.left = bij(k.left + scrollX); el.style.top = bij(k.top + scrollY); };
@@ -37,11 +38,24 @@ const Bord = (() => {
   const xy = (n, zwart) => zwart ? [7 - (n & 7), 7 - (n >> 3)] : [n & 7, n >> 3];
   const plek = (n, zwart) => { const [x, y] = xy(n, zwart); return `transform:translate(${x * 100}%,${y * 100}%)`; };
 
+  /* De stukken staan samen in een tekening en schuiven door hun plek daarin te veranderen. Met een CSS-overgang maakt Safari
+     voor elk bewegend stuk een eigen laag, en die laat soms een donker streepje achter aan de rand van een veld. */
+  const zetNeer = (g, x, y, k = 1) => { g.plek = [x, y]; g.setAttribute("transform", `translate(${x} ${y})${k === 1 ? "" : ` scale(${k})`}`); };
+  const stop = (g) => { cancelAnimationFrame(g.beeld); clearTimeout(g.klok); };
+  const rustig = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  function schuif(g, x, y) {
+    stop(g); const [a, b] = g.plek; if (rustig.matches || (a === x && b === y)) return zetNeer(g, x, y); let t0 = 0;
+    const af = () => { stop(g); zetNeer(g, x, y); }, stap = (t) => { t0 = t0 || t; const u = Math.min(1, (t - t0) / 200), e = 1 - (1 - u) ** 3; if (u === 1) return af(); zetNeer(g, a + (x - a) * e, b + (y - b) * e); g.beeld = requestAnimationFrame(stap); };
+    g.beeld = requestAnimationFrame(stap); g.klok = setTimeout(af, 400); // ook goed als het scherm even niet getekend wordt
+  }
+
   function maak(el, opZet) {
     let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1, doel = [], held = "";
     el.className = "bord"; el.tabIndex = 0; el.setAttribute("role", "application"); el.setAttribute("aria-label", "Schaakbord. Pijltjestoetsen om te bewegen, Enter om te kiezen.");
-    pasIn(el); el.innerHTML = ruiten() + '<div class="laag velden"></div><div class="laag coord"></div><div class="laag stukken"></div><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
+    pasIn(el); el.innerHTML = ruiten() + '<div class="laag velden"></div><div class="laag coord"></div><svg class="laag stukken" viewBox="0 0 360 360" aria-hidden="true"></svg><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
     const [, velden, coord, laag, pijlen] = el.children;
+
+    const punt45 = (n) => xy(n, zwart).map((t) => t * 45), teken = (g, p) => { g.setAttribute("class", `stuk ${Schaak.kleur(p)}`); g.innerHTML = VORM[p]; }, weg = (n) => { if (stukken[n]) { stop(stukken[n]); stukken[n].remove(); delete stukken[n]; } };
 
     function markeer(hint) {
       const uit = [], zet = (n, k) => uit.push(`<div class="v ${k}" style="${plek(n, zwart)}"></div>`);
@@ -54,17 +68,17 @@ const Bord = (() => {
     }
     function zetStelling(nieuw, opties = {}) {
       s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; doel = opties.doel || []; held = opties.held || ""; gekozen = -1; sleep = null;
-      stukken = {}; laag.innerHTML = "";
-      s.bord.forEach((p, n) => { if (p) { const d = document.createElement("div"); d.className = "s"; d.style.cssText = plek(n, zwart); d.innerHTML = stukSvg(p); laag.append(d); stukken[n] = d; } });
+      Object.values(stukken).forEach(stop); stukken = {}; laag.innerHTML = "";
+      s.bord.forEach((p, n) => { if (p) { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); teken(g, p); zetNeer(g, ...punt45(n)); laag.append(g); stukken[n] = g; } });
       coord.innerHTML = [...Array(8)].map((_, i) => `<span style="left:${i * 12.5}%" class="l ${i % 2 ? "" : "licht"}">${"abcdefgh"[zwart ? 7 - i : i]}</span><span style="top:${i * 12.5}%" class="c ${i % 2 ? "" : "licht"}">${zwart ? i + 1 : 8 - i}</span>`).join("");
       pijl(); markeer();
     }
-    const verplaats = (van, naar) => { const d = stukken[van]; if (stukken[naar]) stukken[naar].remove(); delete stukken[van]; stukken[naar] = d; d.classList.remove("los"); d.style.cssText = plek(naar, zwart); };
+    const verplaats = (van, naar) => { const g = stukken[van]; weg(naar); delete stukken[van]; stukken[naar] = g; laag.append(g); schuif(g, ...punt45(naar)); };
     function speel(z) {
-      if (z.ep) { const n = z.naar + (s.beurt === "w" ? 8 : -8); stukken[n].remove(); delete stukken[n]; }
+      if (z.ep) { const n = z.naar + (s.beurt === "w" ? 8 : -8); weg(n); }
       verplaats(z.van, z.naar);
       if (z.rok) z.naar > z.van ? verplaats(z.naar + 1, z.naar - 1) : verplaats(z.naar - 2, z.naar + 1);
-      if (z.prom) stukken[z.naar].innerHTML = stukSvg(s.beurt === "w" ? z.prom.toUpperCase() : z.prom);
+      if (z.prom) teken(stukken[z.naar], s.beurt === "w" ? z.prom.toUpperCase() : z.prom);
       s = Schaak.doe(s, z); laatste = [z.van, z.naar]; gekozen = -1; pijl(); markeer();
     }
     function pijl(van, naar) {
@@ -90,11 +104,11 @@ const Bord = (() => {
     el.addEventListener("pointermove", (e) => {
       if (!sleep) return; const d = stukken[sleep.n], r = el.getBoundingClientRect(), v = r.width / 8;
       if (!sleep.bezig && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 5) return;
-      sleep.bezig = true; d.classList.add("los"); d.style.transform = `translate(${e.clientX - r.left - v / 2}px,${e.clientY - r.top - v / 2}px) scale(1.15)`;
+      if (!sleep.bezig) { stop(d); laag.append(d); } sleep.bezig = true; const G = 1.15; zetNeer(d, (e.clientX - r.left) / v * 45 - 22.5 * G, (e.clientY - r.top) / v * 45 - 22.5 * G, G);
     });
     const los = (e) => {
       if (!sleep) return; const { n, was, bezig } = sleep; sleep = null; const naar = e.type === "pointerup" ? veldBij(e) : -1;
-      if (bezig) { if (naar >= 0 && naar !== n && probeer(n, naar)) return; if (stukken[n]) { stukken[n].classList.remove("los"); stukken[n].style.cssText = plek(n, zwart); } if (naar !== n) gekozen = -1; }
+      if (bezig) { if (naar >= 0 && naar !== n && probeer(n, naar)) return; if (stukken[n]) schuif(stukken[n], ...punt45(n)); if (naar !== n) gekozen = -1; }
       else if (was) gekozen = -1;
       markeer();
     };
@@ -107,7 +121,7 @@ const Bord = (() => {
     });
     return {
       zetStelling, speel, pijl, stand: (nieuw, over) => { s = nieuw; doel = over || []; markeer(); }, hint: (n) => markeer(n), vrij: (b) => { mag = b; el.classList.toggle("vrij", b); if (!b) { gekozen = -1; sleep = null; } },
-      terug: () => { for (const n in stukken) { stukken[n].classList.remove("los"); stukken[n].style.cssText = plek(+n, zwart); } gekozen = -1; markeer(); }, get stelling() { return s; },
+      terug: () => { for (const n in stukken) schuif(stukken[n], ...punt45(+n)); gekozen = -1; markeer(); }, get stelling() { return s; },
     };
   }
   return { maak, mini, ruiten, stuk: stukSvg };

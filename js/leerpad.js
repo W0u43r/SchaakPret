@@ -82,10 +82,6 @@ const WERELDEN = [
     ["Vork met vervolg 2", "Soms moet je eerst iets offeren om de vork te krijgen.", EXTRA.vork2],
     ["Penning en spies", "Twee stukken op één lijn? Dan kan het voorste niet weg, of het achterste valt.", EXTRA.lijn]],
     baas: { naam: "Agent Aftrek", figuur: "b", zegt: "Achter elk stuk zit een ander stuk. Let op je lijnen!", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .05, sterk: 1, go: "depth 3" } },
-  { id: 13, naam: "Je eerste openingen", niveau: "Clubspeler", kort: "Vaste beginzetten met wit en zwart", levels: [
-    ["Italian Game", "italiaans", 0], ["Italian Game 2", "italiaans", 1], ["Italian Game 3", "italiaans", 2], ["Queen's Gambit", "damegambiet", 0], ["Queen's Gambit 2", "damegambiet", 1], ["London System", "londen", 0],
-    ["Vienna Gambit", "weens", 0], ["Scotch Gambit", "schots", 0], ["Ruy Lopez", "spaans", 0], ["Sicilian met zwart", "siciliaans", 0], ["Slav met zwart", "slavisch", 0], ["King's Indian met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
-    baas: { naam: "Boekenwurm", figuur: "b", zegt: "Ik heb alle boeken over openingen gelezen. Jij ook?", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .03, sterk: 1, go: "depth 3" } },
   { id: 5, orde: [0, 1, 2, 6, 3, 4, 5], naam: "Eindspel", niveau: "Clubspeler", kort: "Winnen als er weinig stukken over zijn", levels: [
     ["Pion naar de overkant", "De koning kan je pion niet meer inhalen. Loop door en promoveer.", { fen: "8/8/8/7k/P7/8/8/K7 w - -", doel: "pion", par: 5 }],
     ["Twee torens", "Sluit de koning rij voor rij op en zet mat.", { fen: "8/8/8/4k3/8/8/8/R3K2R w - -", par: 12 }],
@@ -104,6 +100,10 @@ const WERELDEN = [
   { id: 10, naam: "Goed verdedigen", niveau: "Clubspeler", kort: "Vind de enige zet die je redt", levels: [
     ...["Eén zet redt je. Kijk eerst wat de ander dreigt.", "Aanval is soms de beste verdediging.", "Welk stuk staat in gevaar? En wat kun je terugdoen?", "Alle andere zetten verliezen. Neem de tijd.", "Druk bord, één goede zet."].map((u, n) => [`Redding ${n + 1}`, u, EXTRA[`red${n + 1}`]])],
     baas: { naam: "Stormridder", figuur: "n", zegt: "Ik val aan met alles wat ik heb. Houd jij 25 zetten vol? Winnen mag ook.", houd: 25, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 8, go: "depth 7 movetime 300" } },
+  { id: 13, naam: "Je eerste openingen", niveau: "Clubspeler", kort: "Vaste beginzetten met wit en zwart", levels: [
+    ["Italian Game", "italiaans", 0], ["Italian Game 2", "italiaans", 1], ["Italian Game 3", "italiaans", 2], ["Queen's Gambit", "damegambiet", 0], ["Queen's Gambit 2", "damegambiet", 1], ["London System", "londen", 0],
+    ["Vienna Gambit", "weens", 0], ["Scotch Gambit", "schots", 0], ["Ruy Lopez", "spaans", 0], ["Sicilian met zwart", "siciliaans", 0], ["Slav met zwart", "slavisch", 0], ["King's Indian met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
+    baas: { naam: "Boekenwurm", figuur: "b", zegt: "Ik heb alle boeken over openingen gelezen. Jij ook?", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .03, sterk: 1, go: "depth 3" } },
   { id: 14, orde: [0, 1, 2, 3, 4, 5, 7, 8, 6], naam: "Slimme wendingen", niveau: "Sterke clubspeler", kort: "Weglokken, tussenzetten en stille zetten", levels: [
     ["Lokken", "Geef een stuk weg om een stuk van de ander naar een slecht veld te lokken.", CLUB.lok],
     ["Weglokken", "Eén stuk bewaakt iets belangrijks. Lok het weg of sla het, en de rest staat los.", CLUB.weg],
