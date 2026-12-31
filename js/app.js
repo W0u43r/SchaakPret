@@ -370,11 +370,16 @@ const kiesEerst = () => { try { return Opslag.spelers.length > 1 && !sessionStor
 function toon() {
   ronde++; kop(); const [, a0, b, c] = location.hash.split("/"), a = a0 || (kiesEerst() ? "spelers" : Opslag.speler.start), o = OPENINGEN.find((x) => x.id === a), l = o && lijnen(o).find((x) => x.id === b); if (padLes?.id !== `${a}/${b}`) padLes = null;
   document.body.classList.toggle("bezig", a === "herhaal" || a === "straf" || b === "straf" || b === "mix" || !!l || (a === "pad" && !!b && b !== "indeling") || (a === "partijen" && !!c && !c.startsWith("tegen-"))); window.scrollTo(0, 0);
-  if (a === "spelers") b ? spelerFormulier(b) : spelers(); else if (a === "pad") leerpad(b, c); else if (a === "badges") badges(); else if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : c?.startsWith("tegen-") ? tegenstanders(b, c.slice(6)) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (a === "straf" || (o && b === "straf")) strafDeFout(o); else if (o) opening(o); else thuis();
+  if (a === "spelers") b === "sync" ? syncScherm() : b ? spelerFormulier(b) : spelers(); else if (a === "pad") leerpad(b, c); else if (a === "badges") badges(); else if (a === "herhaal") herhalen(); else if (a === "partijen") c === "oefen" ? oefenFouten(b) : c === "zet" ? oefenAfwijking(b) : c?.startsWith("tegen-") ? tegenstanders(b, c.slice(6)) : partijen(b); else if (l && c === "speel") doorspelen(o, l); else if (l) speelVariant(o, l, c === "oefen" ? "oefen" : "leer"); else if (o && b === "mix") mix(o); else if (a === "straf" || (o && b === "straf")) strafDeFout(o); else if (o) opening(o); else thuis();
 }
 $("#geluid").onclick = () => { Opslag.wisselGeluid(); kop(); };
 $("#thema").onclick = () => { const wil = Thema.zet() ? "licht" : "donker"; Opslag.zetThema(wil === (Thema.systeem.matches ? "donker" : "licht") ? null : wil); kop(); };
 Thema.systeem.addEventListener("change", kop);
 $("#herhaal").onclick = () => { if (location.hash === "#/herhaal") toon(); };
 addEventListener("hashchange", toon); toon();
+/* Kwam er iets nieuws van een ander apparaat, dan het scherm verversen; niet midden in een oefening of formulier. */
+Sync.begin((stand, nieuw) => {
+  syncScherm.zeg?.(stand); if (!nieuw) return; kop(); const [, a, b] = location.hash.split("/");
+  if (document.body.classList.contains("bezig") || a === "partijen" || (a === "spelers" && b) || b === "indeling") return; const y = scrollY; toon(); scrollTo(0, y);
+});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

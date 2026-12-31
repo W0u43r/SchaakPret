@@ -43,6 +43,9 @@ Licht of donker volgt het apparaat, tot iemand de knop in de kop gebruikt. Kleur
 ## Maia
 Maia-3 van CSSLab (Universiteit van Toronto) voorspelt welke zet een mens van een bepaalde rating speelt; code en model onder (A)GPL-3.0, bron: https://github.com/CSSLab/maia3 en https://github.com/CSSLab/maia-platform-frontend. In de app zitten alleen de uitkomsten, niet het model.
 
+## Synchroniseren
+`js/sync.js` bewaart spelers en voortgang in een geheime gist (`schaakpret.json`) in het GitHub-account van de gebruiker, na koppelen met een code met alleen het recht `gist` (Spelers, Synchroniseren). De code staat alleen in de opslag van dat apparaat. Lichess-partijen gaan niet mee; die haalt elk apparaat zelf op. Test: `$JSC test/sync.js`.
+
 ## Lichess
 Partijen komen van `https://lichess.org/api/games/user/<naam>` (openbaar, geen inlog; werkt vanuit de browser, vanaf de opdrachtregel geeft Lichess 404). Nieuwe partijen komen vanzelf binnen bij het openen van de pagina. Maximaal 200 rapid en 200 blitz, altijd gescheiden. Vooraf ingevulde namen staan in `js/namen.js`. Opslag: `schaakpret.partijen.<speler>`. Foutgrenzen als bij Lichess: verlies aan winstkans van 0,2 (fout) en 0,3 (blunder).
 

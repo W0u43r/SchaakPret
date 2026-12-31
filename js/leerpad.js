@@ -173,11 +173,26 @@ const veilig = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
 const tabs = (nu) => `<nav class="modus soort" aria-label="Onderdelen">${[["pad", "Leerpad"], ["openingen", "Openingen"], ["partijen", "Partijen"], ["badges", "Badges"]].map(([h, t]) => `<a href="#/${h}" ${h === nu ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 function spelers() {
   scherm.innerHTML = `<h1>Wie speelt er?</h1><ul class="spelers">${Opslag.spelers.map((s) => `<li><button data-speler="${s.id}">${figuur(s)}<strong>${veilig(s.naam)}</strong><small>${s.start === "pad" ? "Leerpad" : "Openingen"}</small></button><a class="link" href="#/spelers/${s.id}" aria-label="${veilig(s.naam)} aanpassen">Aanpassen</a></li>`).join("")}
-    <li><a class="nieuw" href="#/spelers/nieuw"><span class="figuur">+</span><strong>Nieuwe speler</strong></a></li></ul><p class="voet">Namen en voortgang blijven op dit apparaat.<br>${BRON}</p>`;
+    <li><a class="nieuw" href="#/spelers/nieuw"><span class="figuur">+</span><strong>Nieuwe speler</strong></a></li></ul><p><a class="knop" href="#/spelers/sync">Synchroniseren</a></p><p class="voet">${Sync.aan ? "Namen en voortgang staan op je apparaten en in je eigen GitHub-account." : "Namen en voortgang blijven op dit apparaat."}<br>${BRON}</p>`;
   for (const b of document.querySelectorAll("[data-speler]")) b.onclick = () => { Opslag.kies(b.dataset.speler); kiesKlaar(); location.hash = "#/"; toonAls("#/"); };
 }
 const kiesKlaar = () => { try { sessionStorage.setItem("schaakpret.gekozen", "1"); } catch {} };
 const toonAls = (h) => { if (location.hash === h) toon(); };
+/* Koppelen aan GitHub, een keer per apparaat (js/sync.js). */
+function syncScherm() {
+  const tijd = () => Sync.laatst ? `Laatst gelijk gemaakt: ${new Date(Sync.laatst).toLocaleString("nl-NL", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.` : "";
+  scherm.innerHTML = `<a class="terug" href="#/spelers">‹ Spelers</a><h1>Synchroniseren</h1><div class="sync">${Sync.aan ? `<p>Dit apparaat is gekoppeld. Spelers, sterren, badges en herhalingen gaan vanzelf mee naar je andere apparaten.</p><p id="synctijd">${tijd()}</p>`
+    : `<p>Zo hebben je iPads en je Mac dezelfde spelers, sterren, badges en herhalingen. Alles wordt bewaard in een verborgen bestand in je eigen GitHub-account. Wie de link van dat bestand heeft, kan het lezen; de namen van de spelers staan erin.</p>
+    <ol><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=SchaakPret" target="_blank" rel="noopener">deze pagina van GitHub</a>. Alleen het vinkje <b>gist</b> staat aan.</li><li>Klik onderaan op <b>Generate token</b> en kopieer de code.</li><li>Plak de code hieronder. Doe dit op elk apparaat; dezelfde code mag.</li></ol>`}
+    ${Sync.aan ? '<div class="knoppen"><button class="knop hoofd" id="syncnu">Nu synchroniseren</button><button class="knop" id="syncuit">Ontkoppelen</button></div>' : '<form id="syncform"><label class="naam">Code van GitHub<input name="code" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label><div class="knoppen"><button class="knop hoofd">Koppelen</button></div></form>'}<p id="syncmeld" role="status"></p></div>`;
+  const zeg = ({ soort, tekst }) => { if (!$("#syncmeld")) return; $("#syncmeld").textContent = tekst; $("#syncmeld").className = soort; if ($("#synctijd")) $("#synctijd").textContent = tijd(); }; syncScherm.zeg = zeg; if (Sync.aan) zeg(Sync.stand);
+  if ($("#syncnu")) $("#syncnu").onclick = () => Sync.draai();
+  if ($("#syncuit")) $("#syncuit").onclick = () => { if (confirm("Dit apparaat ontkoppelen? De voortgang blijft hier en op GitHub gewoon staan.")) { Sync.ontkoppel(); toon(); } };
+  if ($("#syncform")) $("#syncform").onsubmit = async (e) => {
+    e.preventDefault(); const knop = $("#syncform button"); knop.disabled = true; zeg({ soort: "bezig", tekst: "Koppelen…" });
+    try { await Sync.koppel(new FormData(e.target).get("code")); if (location.hash === "#/spelers/sync") toon(); Sync.draai(); } catch (f) { knop.disabled = false; zeg({ soort: "fout", tekst: f instanceof TypeError ? "Geen internet. Probeer het later opnieuw." : f.message }); }
+  };
+}
 function spelerFormulier(id) {
   const oud = Opslag.spelers.find((s) => s.id === id), s = { id: oud ? id : `s${Date.now().toString(36)}`, naam: "", figuur: "N", kleur: Opslag.spelers.length % 6, start: "pad", uitleg: "kind", diep: 4, ...oud };
   const keuze = (naam, kop, opties) => `<fieldset><legend>${kop}</legend><div class="keuzes ${naam}">${opties.map(([w, t, u]) => `<label><input type="radio" name="${naam}" value="${w}" ${String(s[naam]) === String(w) ? "checked" : ""}><span>${t}${u ? `<small>${u}</small>` : ""}</span></label>`).join("")}</div></fieldset>`;
