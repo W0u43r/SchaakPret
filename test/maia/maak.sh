@@ -11,4 +11,5 @@ $J -e "var P='$P'" stel.js > alle.tsv; python3 kans.py alle.tsv kans.json $R
 $J -e "var P='$P'" kandidaat.js > kand.tsv; python3 beste.py "$SF"
 $J -e "var P='$P'" fout1.js > fout1.tsv; python3 fout2.py "$SF" "$CACHE"
 $J -e "var P='$P',RAT='$R'" schrijf.js > maia.js; cp maia.js "$P/js/maia.js"
+python3 fout3.py "$SF"
 $J -e "var P='$P'" schrijf2.js > straf.js; cp straf.js "$P/js/straf.js"

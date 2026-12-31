@@ -132,6 +132,43 @@ function straffen(os) {
 const strafKlaar = () => (Opslag.pad.straf = Opslag.pad.straf || {});
 const strafOpeningen = () => { const g = OPENINGEN.filter((o) => lijnen(o).some((l) => lijnSter(o, l) >= 1)); return g.length ? g : OPENINGEN; };
 const strafStand = (fs) => `${fs.filter((f) => strafKlaar()[strafId(f)]).length} van ${fs.length} gestraft`;
+/* Stockfish telt mat in n als 10000 - n. */
+const alsStand = (cp) => ({ cp, mat: Math.abs(cp) > 9000 && Math.abs(cp) < 10000 ? Math.sign(cp) * (10000 - Math.abs(cp)) : 0 });
+/* Wat de speler met kleur ik tussen twee standen gewonnen heeft, in woorden. Leeg als er niets gewonnen is. */
+function gewonnen(voor, na, ik) {
+  const tel = (s, t) => s.bord.reduce((n, p) => n + (p && t.includes(p.toLowerCase()) ? (Schaak.kleur(p) === ik ? 1 : -1) : 0), 0), plus = [], min = []; let punten = 0;
+  for (const [t, een, meer, w] of [["q", "de dame", "dames", 9], ["r", "een toren", "torens", 5], ["nb", "een stuk", "stukken", 3], ["p", "een pion", "pionnen", 1]]) {
+    const n = tel(na, t) - tel(voor, t), a = Math.abs(n); punten += n * w; if (n) (n > 0 ? plus : min).push(a === 1 ? een : `${["", "", "twee", "drie", "vier"][a] || a} ${meer}`);
+  }
+  const som = (r) => r.length > 1 ? `${r.slice(0, -1).join(", ")} en ${r.at(-1)}` : r[0];
+  return punten > 0 ? `Je wint ${som(plus)}${min.length ? ` voor ${som(min)}` : ""}.` : "";
+}
+/* Na het goede antwoord: zelf doorklikken tot je ziet wat de fout kost. Komt terug als de speler verder gaat. */
+function strafVervolg(bord, balk, f, zet, [, pv, evs, aantalZetten], uitslag, laatste) {
+  const zwart = f.o.kant === "b", ik = zwart ? "b" : "w", wie = DAME[zwart ? "w" : "b"], voor = Schaak.lees(f.k), ev = evs.split(" ").map(Number);
+  const zetten = [zet], standen = [bord.stelling]; let n = 0;
+  for (const u of pv.split(" ").slice(0, +aantalZetten)) { const s = standen.at(-1), z = Schaak.zetten(s).find((m) => Schaak.veld(m.van) + Schaak.veld(m.naar) + (m.prom || "") === u); if (!z) break; zetten.push(z); standen.push(Schaak.doe(s, z)); }
+  const eind = standen.length - 1, begin = $("#zettenlijst").textContent, stelVoor = Schaak.doe(voor, Schaak.vind(voor, f.san)), namen = zetten.map((z, i) => Schaak.schrijf(i ? standen[i - 1] : stelVoor, z));
+  $("#acties").innerHTML = `${eind ? '<button class="knop hoofd" id="door">Kijk verder</button><button class="knop" id="terugzet" disabled>Zet terug</button>' : ""}<button class="knop" id="verder">${laatste ? "Klaar" : "Volgende fout"}</button>`;
+  const toonStap = () => {
+    const s = standen[n], af = n === eind, wit0 = f.i + 1; balk(n ? alsStand(ev[n - 1]) : alsStand(f.cp), zwart);
+    $("#zettenlijst").textContent = `${begin} ${namen.slice(0, n + 1).map((x, i) => ((wit0 + i) % 2 ? "" : `${(wit0 + i) / 2 + 1}.`) + nl(x)).join(" ")}`;
+    let tekst = uitslag;
+    if (n) {
+      const z = zetten[n], van = standen[n - 1], jij = van.beurt === ik, reden = Uitleg.zin(van, z, { lijn: zetten.slice(n + 1), vorige: { slag: zetten[n - 1].slag, naar: zetten[n - 1].naar }, opening: true }, jij);
+      tekst = blok(jij ? "jij" : "", `${jij ? "Jij speelt" : `${wie} speelt`} ${nl(namen[n])}`, reden);
+      if (af) { const mat = Schaak.schaak(s) && !Schaak.zetten(s).length, w = gewonnen(voor, s, ik); tekst += blok("goed", mat ? "Schaakmat" : w ? "Hier zie je de winst" : "Hier zie je het verschil", mat ? `Daarom was ${nl(f.san)} een fout.` : `${w || "Er is geen stuk gewonnen, maar jouw stukken staan beter."} ${standTekst(alsStand(ev[n - 1]), zwart)}.`); }
+    }
+    $("#verhaal").innerHTML = tekst;
+    if (!eind) return; $("#terugzet").disabled = !n; $("#door").disabled = af; $("#door").textContent = n ? "Volgende zet" : "Kijk verder"; $("#door").classList.toggle("hoofd", !af); $("#verder").classList.toggle("hoofd", af);
+  };
+  toonStap(); if (!eind) $("#verder").classList.add("hoofd");
+  return new Promise((ok) => {
+    $("#verder").onclick = ok; ($("#door") || $("#verder")).focus({ preventScroll: true }); if (!eind) return;
+    $("#door").onclick = () => { if (n >= eind) return; bord.speel(zetten[++n]); Geluid("zet"); toonStap(); if (n === eind) $("#verder").focus({ preventScroll: true }); };
+    $("#terugzet").onclick = () => { if (!n) return; n--; bord.zetStelling(standen[n], { laatste: [zetten[n].van, zetten[n].naar] }); toonStap(); if (!n) $("#door").focus({ preventScroll: true }); };
+  });
+}
 async function strafDeFout(o) {
   const alle = straffen(o ? [o] : strafOpeningen()), klaar = strafKlaar(), terug = o ? `#/${o.id}` : "#/openingen", voor = alleSterren();
   if (!alle.length) { location.replace(terug); return; }
@@ -144,22 +181,22 @@ async function strafDeFout(o) {
     $("#titel").textContent = o ? "Straf de fout" : f.o.naam; $("#balk i").style.width = `${n / rij.length * 100}%`; $("#acties").innerHTML = ""; $("#verhaal").innerHTML = "";
     $("#zettenlijst").textContent = reeks([...zs.slice(0, f.i).map((z) => z.san), f.san]);
     bord.zetStelling(naarStand(zs, f.i), { zwart }); balk(evalVan(f.o, f.l, f.i), zwart); await wacht(700);
-    bord.speel(vorige); Geluid("zet"); balk({ cp: f.cp }, zwart); const s = bord.stelling, beste = Schaak.vind(s, f.goed[0].split(":")[0]);
+    bord.speel(vorige); Geluid("zet"); balk(alsStand(f.cp), zwart); const s = bord.stelling, beste = Schaak.vind(s, f.goed[0].split(":")[0]);
     const intro = blok("", `${wie} speelt ${nl(f.san)}`, "Dat is een fout."); let schoon = true, hulp = 0;
     $("#verhaal").innerHTML = intro + blok("jij", "Straf de fout", "Welke zet is nu het sterkst?"); $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>';
     const help = () => { schoon = false; if (!hulp++) { bord.hint(beste.van); $("#hint").textContent = "Laat de zet zien"; } else { bord.pijl(beste.van, beste.naar); $("#hint")?.remove(); } }; $("#hint").onclick = help;
-    const [zet, lijn] = await new Promise((ok) => {
+    const [zet, raak] = await new Promise((ok) => {
       opZet = (z) => {
-        const san = Schaak.schrijf(s, z), raak = f.goed.map((g) => g.split(":")).find(([g]) => g === san); if (raak) return ok([z, raak[1]]);
+        const san = Schaak.schrijf(s, z), raak = f.goed.map((g) => g.split(":")).find(([g]) => g === san); if (raak) return ok([z, raak]);
         const k = Denk.kosten(s, z), waarom = k.mat ? `Dan dreigt mat met ${nl(k.antwoord)}.` : k.verlies >= 200 ? `${wie} speelt dan ${nl(k.antwoord)} en jij verliest materiaal.` : "Die zet laat de kans liggen."; schoon = false;
         bord.terug(); Geluid("fout"); $("#verhaal").innerHTML = intro + blok("fout", `${nl(san)} is niet de sterkste zet`, `${waarom} Kijk wat er na ${nl(f.san)} niet meer klopt.`);
       };
       bord.vrij(true);
     });
     bord.vrij(false); bord.speel(zet); Geluid("zet"); if (schoon) { inEens++; klaar[strafId(f)] = 1; Opslag.bewaar(); }
-    const mat = Math.abs(f.cp) > 9000 && Math.abs(f.cp) < 10000 ? 10000 - Math.abs(f.cp) : 0, uitleg = Uitleg.zin(s, zet, { lijn: Motor.lees(bord.stelling, lijn), mat, vorige: { slag: vorige.slag, naar: vorige.naar }, opening: true });
-    $("#verhaal").innerHTML = blok("goed", `Goed gestraft: ${nl(Schaak.schrijf(s, zet))}`, `${uitleg} ${mat ? "" : `${standTekst({ cp: f.cp }, zwart)}.`}`.trim()).replace(/<\/div>$/, `<p class="kansregel">Op ${tegenElo()} maakt ${alsPerc(f.p)} deze fout.</p></div>`);
-    $("#acties").innerHTML = '<button class="knop hoofd" id="verder">Verder</button>'; $("#verder").focus({ preventScroll: true }); await new Promise((ok) => { $("#verder").onclick = ok; });
+    const mat = Math.abs(f.cp) > 9000 && Math.abs(f.cp) < 10000 ? 10000 - Math.abs(f.cp) : 0, uitleg = Uitleg.zin(s, zet, { lijn: Motor.lees(bord.stelling, raak[1]), mat, vorige: { slag: vorige.slag, naar: vorige.naar }, opening: true });
+    const uitslag = blok("goed", `Goed gestraft: ${nl(Schaak.schrijf(s, zet))}`, `${uitleg} ${mat ? "" : `${standTekst({ cp: f.cp }, zwart)}.`}`.trim()).replace(/<\/div>$/, `<p class="kansregel">Op ${tegenElo()} maakt ${alsPerc(f.p)} deze fout.</p></div>`);
+    await strafVervolg(bord, balk, f, zet, raak, uitslag, n === rij.length - 1);
   }
   Geluid("klaar"); $("#titel").textContent = "Straf de fout"; $("#balk i").style.width = "100%"; $("#zettenlijst").textContent = "";
   $("#verhaal").innerHTML = blok("klaar", `${inEens} van ${rij.length} in één keer gestraft`, `Op rating ${tegenElo()} heb je er nu ${strafStand(alle)}.`) + beloon(voor);
