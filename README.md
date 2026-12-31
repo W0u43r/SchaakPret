@@ -14,6 +14,7 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 - `js/straf.js` veelgemaakte fouten van tegenstanders met het beste antwoord (Maia kiest wat vaak gespeeld wordt, Stockfish wat fout is), ook uit `test/maia/maak.sh`
 - `js/voorbeelden.js` kort voorbeeld op het bord voor een nieuw thema, per level
 - `js/naspelen.js` door een partij of opgave lopen met evaluatie, en foute zetten in opgaven terugkijken
+- `js/waarschijnlijk.js` een opening oefenen tegen de reeksen die op de gekozen rating het vaakst voorkomen
 - `js/oefenpartij.js` hele partij vanuit een opening tegen een tegenstander met menselijke fouten (Maia in bekende stellingen, daarna Stockfish met een kans op vergissingen per rating), en de zwakke punten uit eigen partijen met de levels die daarbij horen
 - `js/ookgoed.js` zetten die in een opgave even goed zijn als de oplossing (nagerekend met Stockfish)
 - `js/landschap.js` tekeningen boven de werelden
