@@ -18,7 +18,7 @@ window.Robot = (() => {
     return { ok: false, tekst: document.querySelector("#verhaal")?.innerText, hash: location.hash };
   }
   /* Loopt het voorbeeld van een level af. */
-  async function voorbeeld(hash) { if (location.hash !== hash) location.hash = hash; await slaap(60); const b = document.querySelector("#voorbeeld"); if (!b) return "geen"; b.click(); const t = Date.now(); let n = 0; while (Date.now() - t < 15000) { await slaap(8); if (document.querySelector("#voorbeeld")) return n; const k = document.querySelector("#verder"); if (k) { n++; k.click(); } } return "blijft hangen"; }
+  async function voorbeeld(hash) { if (location.hash !== hash) location.hash = hash; await slaap(60); const b = document.querySelector("#voorbeeld:not([disabled])"); if (!b) return "geen"; b.click(); const t = Date.now(); let n = 0; while (Date.now() - t < 15000) { await slaap(8); if (document.querySelector("#voorbeeld:not([disabled])")) return n; const k = document.querySelector("#verder"); if (k) { n++; k.click(); } } return "blijft hangen"; }
   async function partijtje(hash, go = "depth 8", max = 100000) { if (location.hash !== hash) location.hash = hash; await slaap(50); los = null; const t = Date.now(); let n = 0; while (Date.now() - t < max) { await slaap(10); const e = document.querySelector("#verhaal .klaar"); if (e) return n + " zetten: " + document.querySelector("#verhaal").innerText; const k = document.querySelector("#verder"); if (k) { k.click(); continue; } if (!zetKlaar) continue; const f = zetKlaar, a = await Motor.vraag(bord.stelling, go); if (zetKlaar === f) { zetKlaar = null; n++; f(a.zet); } } return "te lang na " + n; }
   return { level, voorbeeld, partijtje, snel, slaap };
 })();

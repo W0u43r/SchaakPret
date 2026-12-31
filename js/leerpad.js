@@ -296,7 +296,7 @@ const patNa = (s, z) => { const n = Schaak.doe(s, z); return !Schaak.schaak(n) &
 /* Een leerspelletje. Geeft het aantal fouten. toets = een kans, zonder hulp. */
 async function speelRegel(bord, r, toets) {
   if (r.soort === "opbouw") return speelOpbouw(bord, r);
-  let s = Regels.start(r), fouten = 0, stappen = 0; const pad = Regels.PAD.includes(r.soort);
+  let s = Regels.start(r), fouten = 0, stappen = 0; const nr = opgaveNr, pad = Regels.PAD.includes(r.soort);
   const zetOp = () => bord.zetStelling(s, { zwart: !!r.zwart, doel: s.over, held: r.zwart ? r.held.toLowerCase() : r.held, laatste: r.vorig?.map(Schaak.nr) });
   zetOp(); const doel = r.vraag || DOEL[r.soort] + (r.let ? ` op ${r.let}` : ""); vertel("jij", doel, pad && !toets ? `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.` : r.vorig ? `Zwart speelde net ${r.vorig.join("-")}.` : "");
   const hulp = () => { if (toets) return; $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>' + (pad ? '<button class="knop" id="opnieuw">Opnieuw</button>' : ""); $("#hint").onclick = () => { fouten++; const z = pad ? Regels.oplossing(r, s)[0] : Regels.goede(r)[0]; if (z) bord.pijl(z.van, z.naar); }; if (pad) $("#opnieuw").onclick = () => { s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.`); }; };
@@ -314,7 +314,7 @@ async function speelRegel(bord, r, toets) {
     bord.speel(z); Geluid("zet"); s = n; stappen++; bord.stand(s, s.over);
     if (Regels.klaar(r, s)) return fouten + (stappen > r.par ? 1 : 0);
     if (toets && stappen >= r.par) return fouten + 1;
-    if (!Regels.oplossing(r, s).length) { fouten++; Geluid("fout"); vertel("fout", "Zo kom je er niet meer", "We beginnen deze opnieuw."); await wacht(1300); s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} zetten.`); }
+    if (!Regels.oplossing(r, s).length) { fouten++; Geluid("fout"); vertel("fout", "Zo kom je er niet meer", "We beginnen deze opnieuw."); await wacht(1300); if (nr !== opgaveNr) await new Promise(() => {}); s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} zetten.`); }
   }
 }
 /* Waarom past een zet niet bij de basisprincipes? Eerst wat er echt misgaat, dan de vuistregel. */
@@ -337,7 +337,7 @@ function beginFout(s, z, terug, tip) {
 }
 /* Zelf je stukken neerzetten. Zwart zet niet, maar slaat wel wat je weggeeft. */
 async function speelOpbouw(bord, r) {
-  let s, fouten = 0, stappen;
+  let s, fouten = 0, stappen; const nr = opgaveNr;
   const lijst = () => `<ul class="lijstje">${Regels.lijstje(r, s).map(([t, af]) => `<li class="${af ? "af" : ""}">${t}<i class="lees">${af ? ": klaar" : ": nog niet"}</i></li>`).join("")}</ul>`;
   const zeg = (soort, kopje, tekst = "") => { $("#verhaal").innerHTML = blok(soort, kopje, tekst) + lijst(); }, begin = () => { s = Regels.start(r); stappen = 0; bord.zetStelling(s, { zwart: false, held: r.held }); zeg("jij", r.vraag, `Het kan in ${r.par} zetten.`); }; begin();
   $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button><button class="knop" id="opnieuw">Opnieuw</button>'; $("#opnieuw").onclick = begin;
@@ -348,7 +348,7 @@ async function speelOpbouw(bord, r) {
     if (t) { fouten++; Geluid("fout"); bord.terug(); bord.pijl(t.van, t.naar); zeg("fout", "Dat kost je iets", `Dan slaat ${STUK[t.p.toLowerCase()]} van zwart ${STUK[t.slag.toLowerCase()]} op ${Schaak.veld(t.naar)}.`); continue; }
     bord.speel(z); Geluid("zet"); s = Regels.stap(s, z); stappen++; bord.stand(s);
     if (Regels.klaar(r, s)) { speelStelling.reden = stappen > r.par ? `Alles staat goed. Het kan ook in ${r.par} zetten.` : "Pionnen in het midden, stukken buiten, koning veilig. Zo begin je elke partij."; return fouten + (stappen > r.par ? 1 : 0); }
-    if (!s.gerokeerd && !s.rok.includes(r.lang ? "Q" : "K") && (r.lang || !s.rok.includes("Q")) || (r.lang && s.gerokeerd === "kort")) { fouten++; Geluid("fout"); zeg("fout", r.lang && s.gerokeerd ? "Dat was de korte kant" : "Nu mag je niet meer rokeren", "We beginnen deze opnieuw."); await wacht(1800); begin(); continue; }
+    if (!s.gerokeerd && !s.rok.includes(r.lang ? "Q" : "K") && (r.lang || !s.rok.includes("Q")) || (r.lang && s.gerokeerd === "kort")) { fouten++; Geluid("fout"); zeg("fout", r.lang && s.gerokeerd ? "Dat was de korte kant" : "Nu mag je niet meer rokeren", "We beginnen deze opnieuw."); await wacht(1800); if (nr !== opgaveNr) await new Promise(() => {}); begin(); continue; }
     zeg("jij", r.vraag, `${stappen} van ${r.par} zetten gebruikt.`);
   }
 }
@@ -401,26 +401,25 @@ function klaarScherm(kopje, tekst, n, extra, knoppen) {
 /* Het vakje dat op de kaart na dit vakje komt: volgende level, dan de baas, dan de volgende wereld. */
 const naLevel = (w, i) => { const v = i === "baas" ? [w + 1, 0] : i + 1 < WERELDEN[w].levels.length ? [w, i + 1] : [w, "baas"]; return WERELDEN[v[0]] && wereldOpen(v[0]) ? v : null; };
 const verderKnop = (w, i) => { const v = naLevel(w, i); return v ? `<a class="knop hoofd" href="#/pad/${v.join("/")}">Volgende</a>` : ""; };
-/* Begin van een level: de uitleg en, als dat er is, een voorbeeld op het bord. Wie het level nog niet heeft gehaald, ziet het voorbeeld als eerste knop. */
-async function inleiding(bord, l, gehaald, kopje = "Zo werkt het") {
-  const v = VOORBEELD[l.sleutel], r = ronde, stil = () => new Promise(() => {}); let gezien = !v || gehaald;
-  for (;;) {
-    vertel("", kopje, l.tekst); $("#acties").innerHTML = v ? `<button class="knop ${gezien ? "" : "hoofd"}" id="voorbeeld">${gezien ? "Voorbeeld" : "Bekijk het voorbeeld"}</button><button class="knop ${gezien ? "hoofd" : ""}" id="verder">Beginnen</button>` : '<button class="knop hoofd" id="verder">Beginnen</button>'; $(gezien ? "#verder" : "#voorbeeld").focus({ preventScroll: true });
-    const kies = await new Promise((ok) => { $("#verder").onclick = () => ok("begin"); if (v) $("#voorbeeld").onclick = () => ok("voorbeeld"); }); if (kies === "begin") return;
-    let s = Schaak.lees(v[0]); const zwart = false; bord.zetStelling(s, { zwart }); vertel("", "Voorbeeld", v[1]);
-    for (const [san, tekst] of v.slice(2)) {
-      if (tekst || san === v[2][0]) await klik("Volgende zet"); else await wacht(700); if (r !== ronde) return stil();
-      const z = Schaak.vind(s, san); bord.speel(z); Geluid("zet"); vertel(s.beurt === "w" ? "goed" : "", `${DAME[s.beurt]} speelt ${nl(san)}`, tekst); s = Schaak.doe(s, z); $("#acties").innerHTML = "";
-    }
-    await klik("Verder"); if (r !== ronde) return stil(); gezien = true; bord.zetStelling(s, { zwart });
+/* De uitleg van een level staat onder de titel; de oefening begint meteen. Is er een voorbeeld, dan staat daar een knop voor. */
+function uitlegRegel(l) { $("#titel").insertAdjacentHTML("afterend", `<div id="uitleg"><p>${l.tekst}</p>${VOORBEELD[l.sleutel] ? '<button class="link" id="voorbeeld" disabled>Bekijk het voorbeeld</button>' : ""}</div>`); }
+/* Belofte die klaar is als de speler het voorbeeld wil zien. De knop werkt alleen tijdens een opgave. */
+const wilVoorbeeld = () => new Promise((ok) => { const k = $("#voorbeeld"); if (k) { k.disabled = false; k.onclick = () => { k.disabled = true; zetKlaar = null; opgaveNr++; ok("voorbeeld"); }; } });
+const geenVoorbeeld = () => { if ($("#voorbeeld")) $("#voorbeeld").disabled = true; };
+async function toonVoorbeeld(bord, l) {
+  const v = VOORBEELD[l.sleutel], r = ronde, stil = () => new Promise(() => {}); let s = Schaak.lees(v[0]); bord.vrij(false); bord.zetStelling(s, { zwart: false }); vertel("", "Voorbeeld", v[1]);
+  for (const [san, tekst] of v.slice(2)) {
+    if (tekst || san === v[2][0]) await klik("Volgende zet"); else await wacht(700); if (r !== ronde) return stil();
+    const z = Schaak.vind(s, san); bord.speel(z); Geluid("zet"); vertel(s.beurt === "w" ? "goed" : "", `${DAME[s.beurt]} speelt ${nl(san)}`, tekst); s = Schaak.doe(s, z); $("#acties").innerHTML = "";
   }
+  await klik("Naar de oefening"); if (r !== ronde) return stil(); $("#acties").innerHTML = "";
 }
 async function speelLevel(w, i) {
   const l = WERELDEN[w].levels[i], voor = alleSterren(); if (l.spel) return speelPartij({ ...l.spel, hier: [w, i], naam: l.naam, tekst: l.tekst, sleutel: l.sleutel, sterk: 20, go: "depth 10 movetime 300", dom: 0 }, (n) => { Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); }, voor);
   tafel(PAD, l.naam, "#/pad"); const bord = padBord(); let fouten = 0; const eerste = l.opgaven[0]; let s = Array.isArray(eerste) ? Schaak.lees(eerste[0]) : Regels.start(eerste);
-  bord.zetStelling(s, { zwart: Array.isArray(eerste) ? s.beurt === "w" : !!eerste.zwart, doel: s.over }); await inleiding(bord, l, levelSter(w, i)); opgaveNr++;
+  bord.zetStelling(s, { zwart: Array.isArray(eerste) ? s.beurt === "w" : !!eerste.zwart, doel: s.over }); uitlegRegel(l);
   for (let n = 0; n < l.opgaven.length; n++) {
-    $("#zettenlijst").textContent = `Opgave ${n + 1} van ${l.opgaven.length}`; $("#balk i").style.width = `${n / l.opgaven.length * 100}%`; const f = await speelOpgave(bord, l.opgaven[n]); fouten += Math.min(f, 2); if (f) onthoud(`${sterPlek(w, i)}/${l.nrs[n]}`); $("#balk i").style.width = `${(n + 1) / l.opgaven.length * 100}%`;
+    $("#zettenlijst").textContent = `Opgave ${n + 1} van ${l.opgaven.length}`; $("#balk i").style.width = `${n / l.opgaven.length * 100}%`; let f; while ((f = await Promise.race([speelOpgave(bord, l.opgaven[n]), wilVoorbeeld()])) === "voorbeeld") await toonVoorbeeld(bord, l); geenVoorbeeld(); fouten += Math.min(f, 2); if (f) onthoud(`${sterPlek(w, i)}/${l.nrs[n]}`); $("#balk i").style.width = `${(n + 1) / l.opgaven.length * 100}%`;
     vertel("goed", f ? "Gelukt" : "Goed zo", speelStelling.reden); if (n + 1 < l.opgaven.length) { if (speelStelling.reden) await klik("Volgende"); else { $("#acties").innerHTML = ""; await wacht(900); } }
   }
   await wacht(500); const n = fouten === 0 ? 3 : fouten <= Math.ceil(l.opgaven.length / 3) ? 2 : 1; Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); const extra = beloon(voor);
@@ -473,7 +472,7 @@ async function speelPartij(b, gewonnen, voor, baas) {
     vertel("", `${b.naam} daagt je uit`, `${b.zegt} Met welke kleur speel je?`); $("#acties").innerHTML = '<button class="knop hoofd" id="verder">Met wit</button><button class="knop" id="metzwart">Met zwart</button>'; $("#verder").focus({ preventScroll: true });
     ik = await new Promise((ok) => { $("#verder").onclick = () => ok("w"); $("#metzwart").onclick = () => ok("b"); }); if (r !== ronde) return; $("#acties").innerHTML = "";
     if (ik === "b") { const m = spiegel(b.fen); if (m.split(" ")[0] !== b.fen.split(" ")[0]) fen = m; s = Schaak.lees(fen); bord.zetStelling(s, { zwart: true }); }
-  } else await inleiding(bord, b, levelSter(...b.hier), "Jouw opdracht"); if (r !== ronde) return; if (!baas) bord.zetStelling(s, { zwart: false });
+  } else uitlegRegel(b);
   const gezien = {}, hij = ik === "w" ? "b" : "w", mijn = ik === "w" ? 0 : 1;
   const klaar = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop(...b.hier)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
   /* Punten die jij en de baas hebben geslagen. */
@@ -502,8 +501,8 @@ async function speelPartij(b, gewonnen, voor, baas) {
   if (s.beurt !== ik && await antwoord()) return;
   for (;;) {
     vertel("jij", Schaak.schaak(s) ? "Je staat schaak" : "Jij bent aan zet", [laatst, b.doel === "buit" ? `Jij ${buit()[0]} punten, ${b.naam} ${buit()[1]}.` : b.doel === "schaak3" ? `Schaak gegeven: jij ${(s.sch || [0, 0])[mijn]}, ${b.naam} ${(s.sch || [0, 0])[1 - mijn]}.` : b.houd ? `Zet ${beurten + 1} van ${b.houd}.` : ""].filter(Boolean).join(" ")); $("#acties").innerHTML = oud.length ? '<button class="knop" id="terugzet">Zet terug</button>' : "";
-    let weg = false; const zet = new Promise((ok) => { if ($("#terugzet")) $("#terugzet").onclick = () => { weg = true; zetKlaar = null; bord.vrij(false); ok(); }; wachtZet(bord).then(ok); });
-    const z = await zet; if (r !== ronde) return; if (weg) { const k = Schaak.sleutel(s); gezien[k]--; s = oud.pop(); beurten--; laatst = ""; bord.zetStelling(s); continue; }
+    let weg = false; const zet = new Promise((ok) => { if ($("#terugzet")) $("#terugzet").onclick = () => { weg = true; zetKlaar = null; bord.vrij(false); ok(); }; wachtZet(bord).then(ok); wilVoorbeeld().then(ok); });
+    const z = await zet; geenVoorbeeld(); if (r !== ronde) return; if (z === "voorbeeld") { await toonVoorbeeld(bord, b); bord.zetStelling(s, { zwart: ik === "b" }); continue; } if (weg) { const k = Schaak.sleutel(s); gezien[k]--; s = oud.pop(); beurten--; laatst = ""; bord.zetStelling(s); continue; }
     oud.push(s); beurten++; bord.speel(z); Geluid("zet"); s = doe(s, z); $("#acties").innerHTML = ""; let e = einde(z); if (e) { await wacht(500); return klaar(...e); }
     if (await antwoord()) return;
   }

@@ -50,9 +50,9 @@ const Bord = (() => {
   }
 
   function maak(el, opZet) {
-    let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1, doel = [], held = "";
+    let s = Schaak.begin(), zwart = false, mag = false, gekozen = -1, sleep = null, stukken = {}, laatste = [], cursor = -1, doel = [], held = "", trek = null, getekend = [];
     el.className = "bord"; el.tabIndex = 0; el.setAttribute("role", "application"); el.setAttribute("aria-label", "Schaakbord. Pijltjestoetsen om te bewegen, Enter om te kiezen.");
-    pasIn(el); el.innerHTML = ruiten() + '<div class="laag velden"></div><div class="laag coord"></div><svg class="laag stukken" viewBox="0 0 360 360" aria-hidden="true"></svg><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"></svg>';
+    pasIn(el); el.innerHTML = ruiten() + '<div class="laag velden"></div><div class="laag coord"></div><svg class="laag stukken" viewBox="0 0 360 360" aria-hidden="true"></svg><svg class="laag pijlen" viewBox="0 0 8 8" aria-hidden="true"><g></g><g></g></svg>';
     const [, velden, coord, laag, pijlen] = el.children;
 
     const punt45 = (n) => xy(n, zwart).map((t) => t * 45), teken = (g, p) => { g.setAttribute("class", `stuk ${Schaak.kleur(p)}`); g.innerHTML = VORM[p]; }, weg = (n) => { if (stukken[n]) { stop(stukken[n]); stukken[n].remove(); delete stukken[n]; } };
@@ -67,7 +67,7 @@ const Bord = (() => {
       velden.innerHTML = uit.join("");
     }
     function zetStelling(nieuw, opties = {}) {
-      s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; doel = opties.doel || []; held = opties.held || ""; gekozen = -1; sleep = null;
+      s = nieuw; if ("zwart" in opties) zwart = opties.zwart; laatste = opties.laatste || []; doel = opties.doel || []; held = opties.held || ""; gekozen = -1; sleep = null; wis();
       Object.values(stukken).forEach(stop); stukken = {}; laag.innerHTML = "";
       s.bord.forEach((p, n) => { if (p) { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); teken(g, p); zetNeer(g, ...punt45(n)); laag.append(g); stukken[n] = g; } });
       coord.innerHTML = [...Array(8)].map((_, i) => `<span style="left:${i * 12.5}%" class="l ${i % 2 ? "" : "licht"}">${"abcdefgh"[zwart ? 7 - i : i]}</span><span style="top:${i * 12.5}%" class="c ${i % 2 ? "" : "licht"}">${zwart ? i + 1 : 8 - i}</span>`).join("");
@@ -79,15 +79,18 @@ const Bord = (() => {
       verplaats(z.van, z.naar);
       if (z.rok) z.naar > z.van ? verplaats(z.naar + 1, z.naar - 1) : verplaats(z.naar - 2, z.naar + 1);
       if (z.prom) teken(stukken[z.naar], s.beurt === "w" ? z.prom.toUpperCase() : z.prom);
-      s = Schaak.doe(s, z); laatste = [z.van, z.naar]; gekozen = -1; pijl(); markeer();
+      s = Schaak.doe(s, z); laatste = [z.van, z.naar]; gekozen = -1; pijl(); wis(); markeer();
     }
-    function pijl(van, naar) {
-      if (van === undefined) { pijlen.innerHTML = ""; return; }
+    /* De app wijst met een groene pijl; pijlen die de speler zelf tekent, zijn oranje en staan er los van. */
+    const pijl = (van, naar) => { pijlen.children[0].innerHTML = van === undefined ? "" : vorm(van, naar); };
+    const toonGetekend = () => { const nu = trek && trek.naar >= 0 && trek.naar !== trek.van ? [[trek.van, trek.naar]] : []; pijlen.children[1].innerHTML = [...getekend, ...nu].map(([a, b]) => vorm(a, b, "zelf")).join(""); };
+    const wis = () => { getekend = []; trek = null; toonGetekend(); };
+    function vorm(van, naar, klas = "") {
       const [a, b] = xy(van, zwart).map((t) => t + .5), [c, d] = xy(naar, zwart).map((t) => t + .5), len = Math.hypot(c - a, d - b), ux = (c - a) / len, uy = (d - b) / len;
       const x = c - ux * .42, y = d - uy * .42;
       /* Een vorm, want twee doorzichtige delen geven een streepje waar ze elkaar raken. */
       const punt = (px, py, zij) => `${px - uy * zij} ${py + ux * zij}`, bx = a + ux * .3, by = b + uy * .3, S = .075, B = .24;
-      pijlen.innerHTML = `<path class="punt" d="M${punt(bx, by, S)}L${punt(x, y, S)}L${punt(x, y, B)}L${c - ux * .08} ${d - uy * .08}L${punt(x, y, -B)}L${punt(x, y, -S)}L${punt(bx, by, -S)}z"/>`;
+      return `<path class="punt ${klas}" d="M${punt(bx, by, S)}L${punt(x, y, S)}L${punt(x, y, B)}L${c - ux * .08} ${d - uy * .08}L${punt(x, y, -B)}L${punt(x, y, -S)}L${punt(bx, by, -S)}z"/>`;
     }
     function probeer(van, naar) {
       const z = Schaak.zetten(s).find((m) => m.van === van && m.naar === naar && (!m.prom || m.prom === "q"));
@@ -96,23 +99,34 @@ const Bord = (() => {
     const eigen = (n) => mag && s.bord[n] && Schaak.kleur(s.bord[n]) === s.beurt && (!held || held.includes(s.bord[n]));
     const veldBij = (e) => { const r = el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : zwart ? 63 - (y * 8 + x) : y * 8 + x; };
     el.addEventListener("pointerdown", (e) => {
-      if (!mag || !e.isPrimary || e.button) return; const n = veldBij(e); cursor = -1;
+      const n = veldBij(e), extra = e.button === 2 || (!e.button && (e.shiftKey || e.altKey || e.ctrlKey));
+      /* Met de muis: slepen vanaf een veld zonder eigen stuk tekent een pijl. Vanaf een eigen stuk kan het met de rechterknop of met Shift. */
+      if (e.isPrimary && e.pointerType === "mouse" && n >= 0 && (extra || (!e.button && !eigen(n) && !(mag && gekozen >= 0 && Schaak.zetten(s).some((z) => z.van === gekozen && z.naar === n))))) {
+        trek = { van: n, naar: n, extra, weg: false }; try { el.setPointerCapture(e.pointerId); } catch {} if (!extra) { cursor = gekozen = -1; markeer(); } return;
+      }
+      if (!mag || !e.isPrimary || e.button) return; cursor = -1;
       if (gekozen >= 0 && gekozen !== n && probeer(gekozen, n)) { if (gekozen < 0) markeer(); return; }
       if (eigen(n)) { sleep = { n, was: gekozen === n, x: e.clientX, y: e.clientY, bezig: false }; gekozen = n; try { el.setPointerCapture(e.pointerId); } catch {} }
       markeer();
     });
     el.addEventListener("pointermove", (e) => {
+      if (trek) { const n = veldBij(e); if (n !== trek.naar) { trek.naar = n; trek.weg = true; toonGetekend(); } return; }
       if (!sleep) return; const d = stukken[sleep.n], r = el.getBoundingClientRect(), v = r.width / 8;
       if (!sleep.bezig && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 5) return;
       if (!sleep.bezig) { stop(d); laag.append(d); } sleep.bezig = true; const G = 1.15; zetNeer(d, (e.clientX - r.left) / v * 45 - 22.5 * G, (e.clientY - r.top) / v * 45 - 22.5 * G, G);
     });
     const los = (e) => {
+      if (trek) { // dezelfde pijl nog een keer tekenen haalt hem weg, een gewone klik haalt alles weg
+        const { van, naar, extra, weg: bewoog } = trek, is = ([a, b]) => a === van && b === naar; trek = null;
+        if (e.type === "pointerup" && naar >= 0 && naar !== van) getekend = getekend.some(is) ? getekend.filter((p) => !is(p)) : [...getekend, [van, naar]]; else if (!bewoog && !extra) getekend = [];
+        toonGetekend(); return;
+      }
       if (!sleep) return; const { n, was, bezig } = sleep; sleep = null; const naar = e.type === "pointerup" ? veldBij(e) : -1;
       if (bezig) { if (naar >= 0 && naar !== n && probeer(n, naar)) return; if (stukken[n]) schuif(stukken[n], ...punt45(n)); if (naar !== n) gekozen = -1; }
       else if (was) gekozen = -1;
       markeer();
     };
-    el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
+    el.addEventListener("contextmenu", (e) => e.preventDefault()); el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
     el.addEventListener("keydown", (e) => {
       const stap = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (stap) { e.preventDefault(); if (cursor < 0) cursor = zwart ? 3 : 60; else { const f = zwart ? -1 : 1, x = (cursor & 7) + f * stap[0], y = (cursor >> 3) + f * stap[1]; if (x >= 0 && x < 8 && y >= 0 && y < 8) cursor = y * 8 + x; } markeer(); }
