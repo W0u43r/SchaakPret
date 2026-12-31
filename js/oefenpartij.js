@@ -18,33 +18,6 @@ const Mens = (() => {
   return { zet, kies, soort };
 })();
 
-/* Een gespeelde partij doorlopen, met knoppen of de pijltjestoetsen. alle = [{ s, z, san, weg, beste }]: s is de stand voor de zet, weg het verlies aan winstkans.
-   meet(stand) geeft de evaluatie. Begint bij de laatste stand; geeft een functie om naar de stand na n zetten te gaan. */
-function naspelen(bord, alle, zwart, meet) {
-  const r = ronde, laatste = alle.length, balk = evalBalk(), standen = [...alle.map((x) => x.s), Schaak.doe(alle[laatste - 1].s, alle[laatste - 1].z)]; let nu = laatste;
-  const teken = (x) => (x.weg >= .3 ? "??" : x.weg >= .2 ? "?" : "");
-  $("#acties").insertAdjacentHTML("beforebegin", `<div class="knoppen" id="stappen" role="group" aria-label="Door de partij lopen">${[["eerste", "«", "Naar het begin"], ["vorige", "‹", "Zet terug"], ["volgende", "›", "Zet vooruit"], ["laatste", "»", "Naar het einde"]].map(([id, t, u]) => `<button class="knop" data-stap="${id}" aria-label="${u}">${t}</button>`).join("")}</div><p id="stap" aria-live="polite"></p>`);
-  $("#zettenlijst").innerHTML = alle.map((x, n) => `${n % 2 ? "" : `${n / 2 + 1}.`}<button class="link zet" data-zet="${n + 1}">${nl(x.san)}${teken(x)}</button>`).join(" ");
-  function ga(n) {
-    n = Math.max(0, Math.min(laatste, n)); const x = alle[n - 1];
-    if (n === nu + 1) { bord.speel(x.z); Geluid("zet"); } else bord.zetStelling(standen[n], { zwart, laatste: x ? [x.z.van, x.z.naar] : [] });
-    nu = n; const s = standen[n];
-    for (const b of document.querySelectorAll("[data-stap]")) b.disabled = /eerste|vorige/.test(b.dataset.stap) ? !n : n === laatste;
-    for (const b of document.querySelectorAll("[data-zet]")) b.toggleAttribute("aria-current", +b.dataset.zet === n);
-    $("#stap").innerHTML = x ? `${Math.floor((n - 1) / 2) + 1}${n % 2 ? "." : "…"} <b>${nl(x.san)}</b>${x.weg >= .1 && x.beste ? `. ${x.weg >= .3 ? "Een blunder." : x.weg >= .2 ? "Een fout." : "Niet de beste."} Beter was <b>${nl(Schaak.schrijf(x.s, x.beste))}</b>.` : ""}` : "Het begin van de partij";
-    meet(s).then((a) => { if (!a || r !== ronde || nu !== n) return; const k = s.beurt === "w" ? 1 : -1; balk({ cp: a.cp * k, mat: a.mat * k }, zwart); if (a.zet) bord.pijl(a.zet.van, a.zet.naar); });
-  }
-  const stap = { eerste: () => 0, vorige: () => nu - 1, volgende: () => nu + 1, laatste: () => laatste }, toets = { ArrowLeft: "vorige", ArrowRight: "volgende", Home: "eerste", End: "laatste" };
-  for (const b of document.querySelectorAll("[data-stap]")) b.onclick = () => ga(stap[b.dataset.stap]());
-  for (const b of document.querySelectorAll("[data-zet]")) b.onclick = () => ga(+b.dataset.zet);
-  /* Vóór het bord aan de beurt, want daar verplaatsen de pijltjestoetsen anders de cursor. */
-  addEventListener("keydown", function luister(e) {
-    if (r !== ronde) return removeEventListener("keydown", luister, true); if (!toets[e.key] || e.metaKey || e.ctrlKey || e.altKey) return;
-    e.preventDefault(); e.stopPropagation(); const n = stap[toets[e.key]](); if (n >= 0 && n <= laatste) ga(n);
-  }, true);
-  ga(laatste); return ga;
-}
-
 async function oefenPartij(o) {
   if (!o) { const g = strafOpeningen(); o = g[Math.floor(Math.random() * g.length)]; }
   const r = ronde, ik = o.kant, zwart = ik === "b", elo = tegenElo(), boek = new Map(); for (const l of lijnen(o)) l.zetten.forEach((z, i) => { if (eigenZet(o, i)) boek.set(z.voor, z.san); });

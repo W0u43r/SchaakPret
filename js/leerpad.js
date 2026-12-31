@@ -296,7 +296,7 @@ const patNa = (s, z) => { const n = Schaak.doe(s, z); return !Schaak.schaak(n) &
 /* Een leerspelletje. Geeft het aantal fouten. toets = een kans, zonder hulp. */
 async function speelRegel(bord, r, toets) {
   if (r.soort === "opbouw") return speelOpbouw(bord, r);
-  let s = Regels.start(r), fouten = 0, stappen = 0; const nr = opgaveNr, pad = Regels.PAD.includes(r.soort);
+  let s = Regels.start(r), fouten = 0, stappen = 0; const nr = opgaveNr, pad = Regels.PAD.includes(r.soort), k = !toets && PLANNEN.has(r) ? speelStelling.kijk = nieuweKijk(!!r.zwart) : null; if (k) toonStand(s, k.zwart);
   const zetOp = () => bord.zetStelling(s, { zwart: !!r.zwart, doel: s.over, held: r.zwart ? r.held.toLowerCase() : r.held, laatste: r.vorig?.map(Schaak.nr) });
   zetOp(); const doel = r.vraag || DOEL[r.soort] + (r.let ? ` op ${r.let}` : ""); vertel("jij", doel, pad && !toets ? `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.` : r.vorig ? `Zwart speelde net ${r.vorig.join("-")}.` : "");
   const hulp = () => { if (toets) return; $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>' + (pad ? '<button class="knop" id="opnieuw">Opnieuw</button>' : ""); $("#hint").onclick = () => { fouten++; const z = pad ? Regels.oplossing(r, s)[0] : Regels.goede(r)[0]; if (z) bord.pijl(z.van, z.naar); }; if (pad) $("#opnieuw").onclick = () => { s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.`); }; };
@@ -304,9 +304,9 @@ async function speelRegel(bord, r, toets) {
   for (;;) {
     const z = await wachtZet(bord);
     if (!pad) {
-      const o = Regels.oordeel(r, s, z); if (o.goed) { bord.speel(z); Geluid("zet"); if (r.soort === "mat") telMat(toets); if (r.reden) speelStelling.reden = r.reden; return fouten; }
+      const o = Regels.oordeel(r, s, z); if (o.goed) { if (k) { k.lijn.push(...zetRij(s, [z])); toonStand(Schaak.doe(s, z), k.zwart); } bord.speel(z); Geluid("zet"); if (r.soort === "mat") telMat(toets); if (r.reden) speelStelling.reden = r.reden; return fouten; }
       fouten++; Geluid("fout"); if (toets) return fouten; bord.terug(); if (o.terug) bord.pijl(o.terug.van, o.terug.naar);
-      if (r.soort === "begin") { vertel("fout", "Er is iets beters", beginFout(s, z, o.terug, r.tip)); continue; }
+      if (r.soort === "begin") { vertel("fout", "Er is iets beters", beginFout(s, z, o.terug, r.tip)); if (k) kijkKnop(bord, k, fouteZet(k, s, z, Regels.goede(r)[0]), () => { zetOp(); if (o.terug) bord.pijl(o.terug.van, o.terug.naar); }); continue; }
       vertel("fout", "Nog niet", o.terug ? `Dan slaat ${STUK[o.terug.p.toLowerCase()]} van zwart ${STUK[(o.terug.slag || z.p).toLowerCase()]} op ${Schaak.veld(o.terug.naar)}.` : { duurste: z.slag ? "Er staat nog iets dat meer waard is." : "Sla een zwart stuk.", gratis: "Sla een zwart stuk.", schaak: "Dit is geen schaak. Val de koning aan.", mat: patNa(s, z) ? "Dit is pat: de koning staat niet schaak, maar kan ook niet weg. Gelijkspel dus." : "De koning kan nog weg, of het schaak kan worden opgeheven.", red: "Dan verlies je nog iets.", uit: "Dan verlies je nog iets.", rok: "Zet de koning twee velden opzij. Kan het naar de ene kant niet, probeer de andere.", ep: "Sla schuin met je pion, naar het veld waar de zwarte pion overheen sprong.", pat: "Zwart kan nog een zet doen, of staat schaak." }[r.soort]); continue;
     }
     const n = Regels.stap(s, z);
@@ -356,7 +356,7 @@ const telMat = (toets) => { if (!toets) Opslag.pad.mat = (Opslag.pad.mat || 0) +
 const uci = (s, u) => Schaak.zetten(s).find((z) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u);
 /* Waarom werkt deze zet niet? Stockfish zoekt het antwoord. Wint de zet ook, dan telt hij niet als fout. Lukt het rekenen niet op tijd, dan komt er niets terug. */
 async function waaromNiet(na, mat) {
-  let r = null; try { r = await Promise.race([Motor.kansVan(na, "depth 14 movetime 350"), wacht(1500)]); } catch {}
+  let r = null; try { r = await Promise.race([meetStand(na), wacht(1500)]); } catch {}
   if (!r || (!r.zet && Schaak.zetten(na).length)) return null;
   if (!r.zet) return { tekst: "Dan is het gelijkspel." };
   const w = waarde(r, true), wie = DAME[na.beurt], zwart = na.beurt === "w", cijfer = Math.abs(w.cp) < 10000 ? ` (${waardeTekst({ cp: w.cp, mat: 0 }, zwart)})` : "", zet = nl(Schaak.schrijf(na, r.zet));
@@ -367,31 +367,35 @@ async function waaromNiet(na, mat) {
 /* Een stelling uit een echte partij. Geeft het aantal fouten. */
 async function speelStelling(bord, [fen, eerst, op, soort], toets, pauze) {
   let s = Schaak.lees(fen), fouten = 0; const zwart = s.beurt === "w", zs = op.split(" "), v = uci(s, eerst), ik = zwart ? "b" : "w", stappen = (zs.length + 1) / 2;
-  let eind = Schaak.doe(s, v); for (const u of zs) eind = Schaak.doe(eind, uci(eind, u)); const mat = Schaak.schaak(eind) && !Schaak.zetten(eind).length;
-  bord.zetStelling(s, { zwart }); vertel("", `${DAME[s.beurt]} is aan zet`, ""); $("#acties").innerHTML = ""; await pauze(700); bord.speel(v); Geluid("zet"); s = Schaak.doe(s, v);
+  let eind = Schaak.doe(s, v); const standen = [eind]; for (const u of zs) standen.push(eind = Schaak.doe(eind, uci(eind, u))); const mat = Schaak.schaak(eind) && !Schaak.zetten(eind).length;
+  const k = toets ? null : speelStelling.kijk = nieuweKijk(zwart, standen), ga = (z) => { k?.lijn.push(...zetRij(s, [z])); bord.speel(z); Geluid("zet"); s = Schaak.doe(s, z); if (k) toonStand(s, zwart, k.meet); };
+  bord.zetStelling(s, { zwart }); if (k) toonStand(s, zwart); vertel("", `${DAME[s.beurt]} is aan zet`, ""); $("#acties").innerHTML = ""; await pauze(700); ga(v);
   const red = soort === "red", winst = soort === "winst", doel = winst ? "Vind de enige zet die wint" : red ? "Vind de enige goede zet" : mat ? `Zet mat in ${["één", "twee", "drie", "vier", "vijf"][stappen - 1]}` : stappen > 1 ? "Zoek de combinatie" : "Zoek de beste zet", begin = s, vorige = v.slag ? { slag: v.slag, naar: v.naar } : { naar: v.naar };
   for (let i = 0; i < zs.length; i += 2) {
     const goed = uci(s, zs[i]); let mis = 0; vertel("jij", i ? "Goed, en nu?" : doel, `Jij speelt ${ik === "w" ? "wit" : "zwart"}.`);
     if (!toets) { let h = 0; $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>'; $("#hint").onclick = () => { fouten++; if (h++) bord.pijl(goed.van, goed.naar); else bord.hint(goed.van); }; }
     for (;;) {
       const z = await wachtZet(bord), na = Schaak.doe(s, z), isMat = Schaak.schaak(na) && !Schaak.zetten(na).length;
-      if (isMat || (z.van === goed.van && z.naar === goed.naar)) { const k = isMat ? z : goed; bord.speel(k); Geluid("zet"); s = Schaak.doe(s, k); if (isMat) { telMat(toets); i = zs.length; } break; }
-      if (OOKGOED[Schaak.sleutel(s)]?.split(" ").some((u) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u)) { speelStelling.reden = `${nl(Schaak.schrijf(s, z))} is ook goed. De andere oplossing was ${nl(Schaak.schrijf(s, goed))}.`; bord.speel(z); Geluid("zet"); return fouten; }
+      if (isMat || (z.van === goed.van && z.naar === goed.naar)) { ga(isMat ? z : goed); if (isMat) { telMat(toets); i = zs.length; } break; }
+      if (OOKGOED[Schaak.sleutel(s)]?.split(" ").some((u) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u)) { speelStelling.reden = `${nl(Schaak.schrijf(s, z))} is ook goed. De andere oplossing was ${nl(Schaak.schrijf(s, goed))}.`; ga(z); return fouten; }
       if (toets) { Geluid("fout"); return fouten + 1; }
-      const w = red || winst ? null : await waaromNiet(na, mat); await pauze(0); bord.terug();
+      const w = red || winst ? null : await waaromNiet(na, mat), st = red ? await Promise.race([meetStand(na), wacht(1500)]) : null, stand = st ? `Stand na je zet: ${waardeTekst(waarde(st, true), zwart)}. ` : ""; await pauze(0); bord.terug();
       if (w?.ook) { vertel("jij", `${nl(Schaak.schrijf(s, z))} wint ook`, w.tekst); continue; }
-      fouten++; mis++; Geluid("fout"); if (mis >= 3) bord.pijl(goed.van, goed.naar); else if (mis === 2) bord.hint(goed.van);
-      vertel("fout", `${nl(Schaak.schrijf(s, z))} ${red ? "redt je niet" : winst ? "wint niet" : "is niet de sterkste zet"}`, mis >= 3 ? "De pijl laat de goede zet zien." : mis === 2 ? `${w ? w.tekst + " " : ""}Het stuk dat moet zetten is groen.` : w ? w.tekst : red ? "Wat dreigt de ander? Kijk ook naar schaak en slaan." : "Kijk naar schaak, slaan en stukken die los staan.");
+      fouten++; mis++; Geluid("fout"); const wijs = () => { if (mis >= 3) bord.pijl(goed.van, goed.naar); else if (mis === 2) bord.hint(goed.van); }; wijs();
+      vertel("fout", `${nl(Schaak.schrijf(s, z))} ${red ? "redt je niet" : winst ? "wint niet" : "is niet de sterkste zet"}`, stand + (mis >= 3 ? "De pijl laat de goede zet zien." : mis === 2 ? `${w ? w.tekst + " " : ""}Het stuk dat moet zetten is groen.` : w ? w.tekst : red ? "Wat dreigt de ander? Kijk ook naar schaak en slaan." : "Kijk naar schaak, slaan en stukken die los staan."));
+      const van = k.lijn[k.lijn.length - 1].z; kijkKnop(bord, k, fouteZet(k, s, z, goed, { zeker: true, gelijk: winst }), () => { bord.zetStelling(s, { zwart, laatste: [van.van, van.naar] }); wijs(); });
     }
-    if (i + 1 < zs.length) { await pauze(550); const t = uci(s, zs[i + 1]); bord.speel(t); Geluid("zet"); s = Schaak.doe(s, t); await pauze(300); }
+    if (i + 1 < zs.length) { await pauze(550); ga(uci(s, zs[i + 1])); await pauze(300); }
   }
   let reden = ""; try { const z = uci(begin, zs[0]); let t = Schaak.doe(begin, z); const lijn = zs.slice(1).map((u) => { const m = uci(t, u); t = Schaak.doe(t, m); return m; }); reden = Uitleg.zin(begin, z, { lijn, mat: mat ? stappen : 0, vorige }); if (red && !reden) reden = "Elke andere zet verliest."; if (winst && !reden) reden = "Na elke andere zet houdt de ander gelijkspel."; } catch {}
   speelStelling.reden = reden; return fouten;
 }
 /* Wie een opgave overslaat, laat de oude stilstaan: die mag niets meer op het bord doen. */
 let opgaveNr = 0;
+/* De opgaven over plannen en vastzetten: hier hoort de evaluatie bij. */
+const PLANNEN = new Set(WERELDEN.flatMap((w) => w.levels.flatMap((l) => l.opgaven || [])).filter((r) => !Array.isArray(r) && r.soort === "begin" && Object.values(PLAN).flat().some((p) => p.fen === r.fen && p.vraag === r.vraag)));
 async function speelOpgave(bord, p, toets) {
-  const nr = ++opgaveNr, pauze = async (ms) => { await wacht(ms); if (nr !== opgaveNr) await new Promise(() => {}); }; speelStelling.reden = ""; const f = await (Array.isArray(p) ? speelStelling(bord, p, toets, pauze) : speelRegel(bord, p, toets)); zetKlaar = null; bord.vrij(false); if (!toets) { Opslag.pad.goed++; Opslag.bewaar(); } return f; }
+  const nr = ++opgaveNr, pauze = async (ms) => { await wacht(ms); if (nr !== opgaveNr) await new Promise(() => {}); }; speelStelling.reden = ""; speelStelling.kijk = null; const f = await (Array.isArray(p) ? speelStelling(bord, p, toets, pauze) : speelRegel(bord, p, toets)); zetKlaar = null; bord.vrij(false); if (!toets) { Opslag.pad.goed++; Opslag.bewaar(); } return f; }
 
 const PAD = { naam: "Leerpad" };
 function klaarScherm(kopje, tekst, n, extra, knoppen) {
@@ -407,6 +411,7 @@ function uitlegRegel(l) { $("#titel").insertAdjacentHTML("afterend", `<div id="u
 const wilVoorbeeld = () => new Promise((ok) => { const k = $("#voorbeeld"); if (k) { k.disabled = false; k.onclick = () => { k.disabled = true; zetKlaar = null; opgaveNr++; ok("voorbeeld"); }; } });
 const geenVoorbeeld = () => { if ($("#voorbeeld")) $("#voorbeeld").disabled = true; };
 async function toonVoorbeeld(bord, l) {
+  stopNaspelen(); balkNr++;
   const v = VOORBEELD[l.sleutel], r = ronde, stil = () => new Promise(() => {}); let s = Schaak.lees(v[0]); bord.vrij(false); bord.zetStelling(s, { zwart: false }); vertel("", "Voorbeeld", v[1]);
   for (const [san, tekst] of v.slice(2)) {
     if (tekst || san === v[2][0]) await klik("Volgende zet"); else await wacht(700); if (r !== ronde) return stil();
@@ -420,10 +425,10 @@ async function speelLevel(w, i) {
   bord.zetStelling(s, { zwart: Array.isArray(eerste) ? s.beurt === "w" : !!eerste.zwart, doel: s.over }); uitlegRegel(l);
   for (let n = 0; n < l.opgaven.length; n++) {
     $("#zettenlijst").textContent = `Opgave ${n + 1} van ${l.opgaven.length}`; $("#balk i").style.width = `${n / l.opgaven.length * 100}%`; let f; while ((f = await Promise.race([speelOpgave(bord, l.opgaven[n]), wilVoorbeeld()])) === "voorbeeld") await toonVoorbeeld(bord, l); geenVoorbeeld(); fouten += Math.min(f, 2); if (f) onthoud(`${sterPlek(w, i)}/${l.nrs[n]}`); $("#balk i").style.width = `${(n + 1) / l.opgaven.length * 100}%`;
-    vertel("goed", f ? "Gelukt" : "Goed zo", speelStelling.reden); if (n + 1 < l.opgaven.length) { if (speelStelling.reden) await klik("Volgende"); else { $("#acties").innerHTML = ""; await wacht(900); } }
+    vertel("goed", f ? "Gelukt" : "Goed zo", speelStelling.reden); if (n + 1 < l.opgaven.length) { if (speelStelling.reden || speelStelling.kijk) { terugkijken(bord); await klik("Volgende"); stopNaspelen(); } else { $("#acties").innerHTML = ""; await wacht(900); } }
   }
   await wacht(500); const n = fouten === 0 ? 3 : fouten <= Math.ceil(l.opgaven.length / 3) ? 2 : 1; Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); const extra = beloon(voor);
-  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, `${verderKnop(w, i)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`);
+  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, `${verderKnop(w, i)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); terugkijken(bord);
 }
 
 /* Opgaven die niet in een keer goed gingen, komen terug bij Fouten oefenen. Een verwijzing is wereld-id/level/opgave. */
@@ -436,10 +441,10 @@ async function foutenOefenen() {
   for (let n = 0; n < rij.length; n++) {
     $("#zettenlijst").textContent = `Opgave ${n + 1} van ${rij.length}`; $("#balk i").style.width = `${n / rij.length * 100}%`; const f = await speelOpgave(bord, opgaveBij(rij[n]));
     if (!f) { goed++; p.fout = p.fout.filter((x) => x !== rij[n]); p.hersteld = (p.hersteld || 0) + 1; } else onthoud(rij[n]); Opslag.bewaar(); vertel("goed", f ? "Gelukt" : "Goed zo", `${speelStelling.reden} ${f ? "Deze komt nog een keer terug." : ""}`.trim());
-    if (n + 1 < rij.length) await klik("Volgende");
+    if (n + 1 < rij.length) { terugkijken(bord); await klik("Volgende"); stopNaspelen(); }
   }
   $("#balk i").style.width = "100%"; const extra = beloon(voor);
-  klaarScherm(goed === rij.length ? "Alles goed" : `${goed} van ${rij.length} in één keer goed`, p.fout.length ? `Er ${p.fout.length === 1 ? "staat" : "staan"} nog ${p.fout.length} op de lijst.` : "Je lijst met fouten is leeg.", 0, extra, `${p.fout.length ? '<button class="knop hoofd" id="weer">Verder oefenen</button>' : ""}<a class="knop" href="#/pad">Naar het leerpad</a>`);
+  klaarScherm(goed === rij.length ? "Alles goed" : `${goed} van ${rij.length} in één keer goed`, p.fout.length ? `Er ${p.fout.length === 1 ? "staat" : "staan"} nog ${p.fout.length} op de lijst.` : "Je lijst met fouten is leeg.", 0, extra, `${p.fout.length ? '<button class="knop hoofd" id="weer">Verder oefenen</button>' : ""}<a class="knop" href="#/pad">Naar het leerpad</a>`); terugkijken(bord);
 }
 
 /* Puzzelrace: zo veel mogelijk opgaven in drie minuten; na drie fouten is het klaar. De opgaven worden steeds moeilijker. */
@@ -467,14 +472,15 @@ function spiegel(fen) {
 }
 /* Een potje tegen Stockfish. b: { naam, fen, doel, par, dom, sterk, go, houd }. houd = zoveel zetten volhouden is genoeg, en gelijkspel telt als winst. dom = kans op een willekeurige zet. */
 async function speelPartij(b, gewonnen, voor, baas) {
-  tafel(PAD, b.naam, "#/pad"); $("#balk").hidden = true; const bord = padBord(), r = ronde, oud = []; let s = Schaak.lees(b.fen), beurten = 0, laatst = "", ik = "w", fen = b.fen;
+  tafel(PAD, b.naam, "#/pad"); $("#balk").hidden = true; const bord = padBord(), r = ronde, oud = [], rij = [], terugkijk = !["pion", "buit", "schaak3"].includes(b.doel); let s = Schaak.lees(b.fen), beurten = 0, laatst = "", ik = "w", fen = b.fen;
   bord.zetStelling(s, { zwart: false }); if (baas) {
     vertel("", `${b.naam} daagt je uit`, `${b.zegt} Met welke kleur speel je?`); $("#acties").innerHTML = '<button class="knop hoofd" id="verder">Met wit</button><button class="knop" id="metzwart">Met zwart</button>'; $("#verder").focus({ preventScroll: true });
     ik = await new Promise((ok) => { $("#verder").onclick = () => ok("w"); $("#metzwart").onclick = () => ok("b"); }); if (r !== ronde) return; $("#acties").innerHTML = "";
     if (ik === "b") { const m = spiegel(b.fen); if (m.split(" ")[0] !== b.fen.split(" ")[0]) fen = m; s = Schaak.lees(fen); bord.zetStelling(s, { zwart: true }); }
   } else uitlegRegel(b);
   const gezien = {}, hij = ik === "w" ? "b" : "w", mijn = ik === "w" ? 0 : 1;
-  const klaar = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop(...b.hier)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
+  const klaar = (kopje, tekst, wint) => { eind(kopje, tekst, wint); if (terugkijk && rij.length) partijTerug(bord, rij, ik === "b"); };
+  const eind = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop(...b.hier)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
   /* Punten die jij en de baas hebben geslagen. */
   const buit = () => { const som = (t, k) => t.bord.reduce((a, p) => a + (p && Schaak.kleur(p) === k ? Regels.W[p.toLowerCase()] : 0), 0), b0 = Schaak.lees(fen); return [hij, ik].map((k) => Math.max(0, som(b0, k) - som(s, k))); };
   /* Telt per kleur hoe vaak er schaak is gegeven. */
@@ -496,14 +502,15 @@ async function speelPartij(b, gewonnen, voor, baas) {
     vertel("", `${baas ? b.naam : "Stockfish"} denkt na…`, ""); let a; const zs = Schaak.zetten(s);
     if (Math.random() < b.dom) { await wacht(600); a = zs[Math.floor(Math.random() * zs.length)]; if (a.prom) a = zs.find((x) => x.van === a.van && x.naar === a.naar && x.prom === "q"); }
     else try { [{ zet: a }] = await Promise.all([Motor.vraag(s, b.go, b.sterk), wacht(500)]); } catch { if (r === ronde) { vertel("fout", "Stockfish kon niet laden", "Controleer je internet en probeer het opnieuw."); $("#acties").innerHTML = '<button class="knop hoofd" id="weer">Opnieuw</button>'; $("#weer").onclick = toon; } return true; }
-    if (r !== ronde) return true; laatst = `${DAME[s.beurt]} speelde ${nl(Schaak.schrijf(s, a))}.`; bord.speel(a); Geluid("zet"); s = doe(s, a); const e = einde(a); if (e) { await wacht(500); klaar(...e); return true; }
+    if (r !== ronde) return true; laatst = `${DAME[s.beurt]} speelde ${nl(Schaak.schrijf(s, a))}.`; bord.speel(a); Geluid("zet"); rij.push(...zetRij(s, [a])); s = doe(s, a); const e = einde(a); if (e) { await wacht(500); klaar(...e); return true; }
   };
   if (s.beurt !== ik && await antwoord()) return;
   for (;;) {
+    if (terugkijk) meetStand(s); // alvast voor het terugkijken
     vertel("jij", Schaak.schaak(s) ? "Je staat schaak" : "Jij bent aan zet", [laatst, b.doel === "buit" ? `Jij ${buit()[0]} punten, ${b.naam} ${buit()[1]}.` : b.doel === "schaak3" ? `Schaak gegeven: jij ${(s.sch || [0, 0])[mijn]}, ${b.naam} ${(s.sch || [0, 0])[1 - mijn]}.` : b.houd ? `Zet ${beurten + 1} van ${b.houd}.` : ""].filter(Boolean).join(" ")); $("#acties").innerHTML = oud.length ? '<button class="knop" id="terugzet">Zet terug</button>' : "";
     let weg = false; const zet = new Promise((ok) => { if ($("#terugzet")) $("#terugzet").onclick = () => { weg = true; zetKlaar = null; bord.vrij(false); ok(); }; wachtZet(bord).then(ok); wilVoorbeeld().then(ok); });
-    const z = await zet; geenVoorbeeld(); if (r !== ronde) return; if (z === "voorbeeld") { await toonVoorbeeld(bord, b); bord.zetStelling(s, { zwart: ik === "b" }); continue; } if (weg) { const k = Schaak.sleutel(s); gezien[k]--; s = oud.pop(); beurten--; laatst = ""; bord.zetStelling(s); continue; }
-    oud.push(s); beurten++; bord.speel(z); Geluid("zet"); s = doe(s, z); $("#acties").innerHTML = ""; let e = einde(z); if (e) { await wacht(500); return klaar(...e); }
+    const z = await zet; geenVoorbeeld(); if (r !== ronde) return; if (z === "voorbeeld") { await toonVoorbeeld(bord, b); bord.zetStelling(s, { zwart: ik === "b" }); continue; } if (weg) { const k = Schaak.sleutel(s); gezien[k]--; s = oud.pop(); while (rij.pop().s !== s); beurten--; laatst = ""; bord.zetStelling(s); continue; }
+    oud.push(s); beurten++; rij.push(...zetRij(s, [z])); bord.speel(z); Geluid("zet"); s = doe(s, z); $("#acties").innerHTML = ""; let e = einde(z); if (e) { await wacht(500); return klaar(...e); }
     if (await antwoord()) return;
   }
 }
@@ -514,7 +521,7 @@ async function dagpuzzel() {
   const hoog = totWaar(), dag = Opslag.vandaag(), voor = alleSterren();
   const bron = hoog < plek(2) ? [...OPGAVEN.t2, ...OPGAVEN.paard2, ...OPGAVEN.duurste] : hoog < plek(4) ? [...OPGAVEN.t3, ...EXTRA.dag1] : hoog < plek(6) ? [...EXTRA.dag1.slice(10), ...EXTRA.dag2] : EXTRA.dag3;
   tafel(PAD, "Dagpuzzel", "#/pad"); $("#balk").hidden = true; const bord = padBord(), f = await speelOpgave(bord, bron[(dag * 37) % bron.length]), p = Opslag.pad; if (p.dag !== dag) { p.dag = dag; p.dagen = (p.dagen || 0) + 1; }
-  const extra = beloon(voor); klaarScherm(f ? "Opgelost" : "In één keer goed", `${speelStelling.reden} Dit is je ${p.dagen}e dagpuzzel. Morgen staat er een nieuwe.`.trim(), 0, extra, `<a class="knop hoofd" href="#/pad">Naar het leerpad</a>`);
+  const extra = beloon(voor); klaarScherm(f ? "Opgelost" : "In één keer goed", `${speelStelling.reden} Dit is je ${p.dagen}e dagpuzzel. Morgen staat er een nieuwe.`.trim(), 0, extra, `<a class="knop hoofd" href="#/pad">Naar het leerpad</a>`); terugkijken(bord);
 }
 
 /* ---------- Indeling ---------- */

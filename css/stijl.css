@@ -179,3 +179,6 @@ nav.soort { margin: 0 0 24px; } .soort a { white-space: nowrap; }
 #uitleg { margin: -4px 0 14px; color: var(--zacht); font-size: 15px; } #uitleg p { margin: 0; } #uitleg .link { margin-top: 4px; } #uitleg .link:disabled { opacity: .45; cursor: default; }
 #stappen { margin: 10px 0 6px; } #stappen .knop { min-width: 56px; justify-content: center; font-size: 20px; line-height: 1; } #stappen .knop:disabled { opacity: .4; } #stap { margin: 0 0 4px; }
 .zet { text-decoration: none; padding: 2px 3px; border-radius: 4px; color: inherit; font: inherit; } .zet[aria-current] { background: var(--accent); color: var(--bg); }
+.terugkijk { margin-top: 10px; } .terugkijk li { padding: 8px 0; } .terugkijk + * { margin-top: 0; }
+/* Staand: de knoppen om terug te kijken direct onder het bord, zodat je niet hoeft te scrollen. */
+@media (max-width: 760px), (orientation: portrait) { .paneel:has(#stappen) { display: flex; flex-direction: column; } #stappen { order: -2; } #stap { order: -1; } }
