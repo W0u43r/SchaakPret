@@ -211,6 +211,7 @@ const BADGES = [
   ["race20", "Bliksemschicht", "Haal twintig punten in de puzzelrace", "b", (p) => p.race >= 20],
   ["straf10", "Afstraffer", "Straf tien fouten in één keer goed af", "r", (p) => Object.keys(p.straf || {}).length >= 10],
   ["straf50", "Genadeloos", "Straf vijftig fouten in één keer goed af", "q", (p) => Object.keys(p.straf || {}).length >= 50],
+  ["plan15", "Plannenmaker", "Kies vijftien keer in één keer het goede plan", "b", (p) => Object.keys(p.plan || {}).length >= 15],
   ...WERELDEN.map((w) => [`baas${w.id}`, w.baas.naam, `Win van de baas van ${w.naam}`, w.baas.figuur, (p) => p.baas[w.id]]),
 ];
 const KNIESTUK = { w: "K", b: "k" };

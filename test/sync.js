@@ -52,11 +52,11 @@ async function toeval(keer) {
     for (let i = 0; i < 40; i++) {
       klok += 1000 * (1 + R(5000)); const a = as[R(3)], w = R(8), k = `x${R(6)}`;
       if (w === 0) { const st = 1 + R(3); a.O.geefSterren(k, st); ster[k] = Math.max(ster[k] || 0, st); } else if (w === 1) { const g = R(2) > 0; a.O.antwoord(k, g); laatste[k] = a.O.kaart(k); } else if (w === 2) { a.O.pad.goed++; goed++; a.O.bewaar(); }
-      else if (w === 3) { (a.O.pad.straf = a.O.pad.straf || {})[k] = 1; straf.add(k); a.O.bewaar(); } else if (w === 4) { a.O.bewaarSpeler({ ...a.O.speler, tegen: 600 + R(20) * 100 }); laatste.tegen = a.O.speler.tegen; }
+      else if (w === 3) { const veld = ["straf", "plan", "eigen"][R(3)]; (a.O.pad[veld] = a.O.pad[veld] || {})[k] = veld === "eigen" ? klok : 1; straf.add(`${veld}/${k}`); a.O.bewaar(); } else if (w === 4) { a.O.bewaarSpeler({ ...a.O.speler, tegen: 600 + R(20) * 100 }); laatste.tegen = a.O.speler.tegen; }
       else if (w === 5) { const b = as[R(3)]; if (a !== b) tegelijk = true; await Promise.all([a.S.nu(), b.S.nu()]); } else await a.S.nu();
     }
     await allesGelijk(as, "toeval"); const s = as[0].O;
-    for (const k in ster) eis(s.sterren(k) === ster[k], "ster kwijt"); for (const k of straf) eis(s.pad.straf[k], "straf kwijt"); if (laatste.tegen) eis(s.speler.tegen === laatste.tegen, "instelling");
+    for (const k in ster) eis(s.sterren(k) === ster[k], "ster kwijt"); for (const k of straf) { const [veld, id] = k.split("/"); eis(s.pad[veld]?.[id], `${veld} kwijt`); }; if (laatste.tegen) eis(s.speler.tegen === laatste.tegen, "instelling");
     eis(tegelijk ? s.pad.goed <= goed && s.pad.goed >= goed * .5 : s.pad.goed === goed, `teller ${s.pad.goed} van ${goed} ${tegelijk}`); verlies += goed - s.pad.goed; totaal += goed;
   }
 }

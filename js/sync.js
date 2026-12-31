@@ -17,7 +17,7 @@ const Sync = (() => {
     if (!h || !o) return h || o; b = obj(b); const uit = { ...o, ...h }, eigen = (k) => (tekst(h[k]) === tekst(b[k]) ? o[k] : h[k]);
     for (const k of ["st", "baas"]) uit[k] = samen(h[k], o[k], hoogste);
     uit.badges = samen(h.badges, o.badges, Math.min); uit.vrij = verst((h.vrij || 1) - 1, (o.vrij || 1) - 1) + 1; uit.dag = hoogste(h.dag, o.dag);
-    if (h.straf || o.straf) uit.straf = samen(h.straf, o.straf, hoogste);
+    for (const k of ["straf", "plan", "eigen"]) if (h[k] || o[k]) uit[k] = samen(h[k], o[k], hoogste);
     if (h.race || o.race) uit.race = hoogste(h.race, o.race);
     for (const k of ["goed", "mat", "hersteld", "dagen"]) if (h[k] || o[k] || k === "goed") uit[k] = teller(b[k], h[k], o[k]);
     if (h.dag && h.dag === o.dag && b.dag !== h.dag && uit.dagen > 1) uit.dagen = Math.max(h.dagen || 0, o.dagen || 0, uit.dagen - 1); // dezelfde dagpuzzel op twee apparaten

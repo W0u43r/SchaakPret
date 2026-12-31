@@ -15,6 +15,8 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 - `js/voorbeelden.js` kort voorbeeld op het bord voor een nieuw thema, per level
 - `js/naspelen.js` door een partij of opgave lopen met evaluatie, en foute zetten in opgaven terugkijken
 - `js/waarschijnlijk.js` een opening oefenen tegen de reeksen die op de gekozen rating het vaakst voorkomen
+- `js/planoefen.js` de oefening Wat is je plan? met de vragen uit `js/planvragen.js` (nagerekend met Stockfish)
+- `js/eigen.js` leren van je eigen partijen: waar een Lichess-partij de geleerde opening verliet, door jou of door je tegenstander
 - `js/oefenpartij.js` hele partij vanuit een opening tegen een tegenstander met menselijke fouten (Maia in bekende stellingen, daarna Stockfish met een kans op vergissingen per rating), en de zwakke punten uit eigen partijen met de levels die daarbij horen
 - `js/ookgoed.js` zetten die in een opgave even goed zijn als de oplossing (nagerekend met Stockfish)
 - `js/landschap.js` tekeningen boven de werelden

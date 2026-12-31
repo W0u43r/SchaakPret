@@ -42,14 +42,14 @@ const Partijen = (() => {
   /* Eerste zet waar ik van het geleerde afweek, per stelling geteld. */
   const afCache = new Map();
   function afwijking(p) {
-    if (afCache.has(p.i)) return afCache.get(p.i);
+    const sl = p.k + p.i; if (afCache.has(sl)) return afCache.get(sl);
     const b = maakBoek(); let s = Schaak.begin(), uit = null, i = 0;
     for (const san of p.z.split(" ").slice(0, 30)) {
       const z = Schaak.vind(s, san); if (!z) break;
       if (s.beurt === p.k) { const sl = Schaak.sleutel(s), les = b.get(p.k + sl); if (les && !les.some((x) => x.san.replace(/[+#]/g, "") === san.replace(/[+#]/g, ""))) { uit = { sleutel: sl, les: les[0], san, i }; break; } }
       s = Schaak.doe(s, z); i++;
     }
-    afCache.set(p.i, uit); return uit;
+    afCache.set(sl, uit); return uit;
   }
   function afwijkingen(ps) {
     const m = new Map();
@@ -136,14 +136,15 @@ function partijInhoud(soort) {
   const tabel = (k) => Object.entries(groep).filter(([n, x]) => n[0] === k && x.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(([n, x]) => `<tr><td>${veilig(n.slice(1))}</td><td>${x.length}</td><td>${perc(x)}%</td></tr>`).join("");
   const top = Math.max(1, ...S.fasen.map((x) => x[1])), bezig = analyse?.soort === soort;
   el.innerHTML = `<dl class="cijfers"><div><dt>Partijen</dt><dd>${ps.length}</dd></div><div><dt>Score met wit</dt><dd>${perc(wit)}%</dd></div><div><dt>Score met zwart</dt><dd>${perc(zwart)}%</dd></div><div><dt>Blunders per partij</dt><dd>${S.ga.length ? metKomma(S.perPartij) : "–"}</dd></div></dl>
+    ${eigenBlok(ps, soort)}
     <h2>Fouten in je ${VOL[soort].toLowerCase()}partijen</h2>
     ${S.ga.length ? `<p>${S.ga.length} van ${ps.length} partijen bekeken: ${S.f.length} fouten, waarvan ${S.blunders} blunders.${ander.ga.length ? ` In ${anderNaam} maak je er ${metKomma(ander.perPartij)} per partij.` : ""}</p>
       <div class="fasen">${S.fasen.map(([k, n]) => `<div><span>${FASEN[k]}</span><div class="balk"><i style="width:${n / top * 100}%"></i></div><b>${n}</b></div>`).join("")}</div>
       ${S.tijd ? `<p>${Math.round(S.tijd / S.f.length * 100)}% van je fouten maakte je met minder dan een tiende van je tijd over.</p>` : ""}` : "<p>Stockfish kan je partijen nakijken. Dat duurt per partij een aantal seconden en gebeurt op dit apparaat.</p>"}
-    <div class="knoppen">${open ? `<a class="knop hoofd" href="#/partijen/${soort}/oefen">Oefen je fouten (${open})</a>` : ""}${bezig ? '<button class="knop" id="stop">Stop met nakijken</button>' : te ? `<button class="knop ${open ? "" : "hoofd"}" id="kijkna">Kijk ${Math.min(20, te)} partijen na</button>` : ""}</div><p id="voortgang" role="status" class="zetten"></p>
+    <div class="knoppen">${open ? `<a class="knop hoofd" href="#/partijen/${soort}/oefen">Oefen je fouten (${open})</a>` : ""}${bezig ? '<button class="knop" id="stop">Stop met nakijken</button>' : te ? `<button class="knop ${open ? "" : "hoofd"}" id="kijkna">Kijk ${te === 1 ? "1 partij" : `${Math.min(20, te)} partijen`} na</button>` : ""}</div><p id="voortgang" role="status" class="zetten"></p>
     ${zwakBlok(S.ga)}
     ${(() => { const os = OPENINGEN.map((o) => [o, Partijen.antwoorden(ps, o).n]).filter((x) => x[1] >= 5).sort((a, b) => b[1] - a[1]); return os.length ? `<h2>Wat je tegenstanders spelen</h2><p>Bekijk per opening welke antwoorden je krijgt en wat je daar het beste tegen doet.</p><div class="knoppen">${os.map(([o, n]) => `<a class="knop" href="#/partijen/${soort}/tegen-${o.id}">${o.naam} (${n} partijen)</a>`).join("")}</div>` : ""; })()}
-    <h2>Hier week je af van je openingen</h2>
+    <h2>Hier week je het vaakst af van je openingen</h2>
     ${af.length ? `<p>Een andere zet is niet altijd slecht, maar dit is wat deze app je leert.</p><ol class="varianten">${af.map((a, n) => { const [san, k] = Object.entries(a.zetten).sort((x, y) => y[1] - x[1])[0]; return `<li><div class="metbord">${Bord.mini(Schaak.lees(a.sleutel), a.les.o.kant === "b")}<div><h3>${a.les.o.naam}</h3> <span class="zetten">${a.n}× in je partijen</span><p>Je speelde ${nl(san)}${k < a.n ? ` (${k}×)` : ""}. Geleerd: <strong>${nl(a.les.san)}</strong>. ${T(a.les.o.lijnen.find((l) => l === a.les.l).zetten[a.les.i].tekst)}</p></div></div><div class="knoppen"><button class="knop" data-af="${n}">Oefen deze zet</button></div></li>`; }).join("")}</ol>` : "<p>Geen afwijkingen gevonden in de openingen die in deze app zitten.</p>"}
     <h2>Je openingen</h2><div class="tabellen">${["w", "b"].map((k) => `<table><caption>Met ${k === "w" ? "wit" : "zwart"}</caption><thead><tr><th>Opening</th><th>Partijen</th><th>Score</th></tr></thead><tbody>${tabel(k)}</tbody></table>`).join("")}</div>`;
   for (const b of el.querySelectorAll("[data-af]")) b.onclick = () => { afOefen = af[+b.dataset.af]; location.hash = `#/partijen/${soort}/zet`; };
