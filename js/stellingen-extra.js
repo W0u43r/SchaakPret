@@ -155,14 +155,14 @@ combi3a: [
 ["2q5/2b1QNkb/8/p2B2Pp/P2P4/r7/5PP1/2R3K1 b - -","c7h2","g1h2 a3h3 g2h3 c8h3 h2h3"],
 ["N6k/r5p1/7p/1p2P2P/pBn5/1b3PK1/4R1P1/8 w - -","a8c7","a7c7 e5e6 c7c8 e6e7 c8e8"],
 ["5r2/4r1k1/3R3p/3p4/p2N4/P2n2P1/P3p1KP/4R3 w - -","e1e2","e7e2 d4e2 f8f2 g2g1 f2e2"],
-["N6k/1r4p1/7p/1p5P/pBn1P3/1b3PK1/4R1P1/8 w - -","e4e5","b7a7 e5e6 a7a8 e6e7 a8e8"],
+["r5k1/5p2/p5pp/R4P2/4BP2/2n1PK1P/1r6/5R2 b - -","a8d8","f5g6 c3e4 g6f7 g8f7 f3e4"],
 ["2b3kr/1pq2p2/4p1p1/1R1pb3/8/2R2N1P/P1Q1BPP1/6K1 b - -","c7c3","c2c3 e5c3 b5c5 c8d7 c5c3"]],
 combi3b: [
-["3r1rk1/1b2qppp/p1n2n2/b4Q2/1p2N2P/1Pp1PBP1/PB1N1P2/3R1RK1 w - -","e4f6","e7f6 f5f6 g7f6 b2c3 b4c3"],
+["2rqr1k1/1p1n1pbp/p1b3pB/P2pp3/3P4/2P1P2P/Q4PP1/1R1RNBK1 w - -","c3c4","g7h6 c4d5 c6b5 f1b5 a6b5"],
 ["3r2k1/p2q1pb1/1p1r2pp/2p1p3/2P1P1PP/P3B1Q1/KP1RBP2/7R b - -","d6d2","e3d2 d7d2 h1d1 d2d1 e2d1"],
 ["2rrn1k1/2q1bp2/4p1p1/pb5p/1NNP4/4P2P/1RPBBPP1/R1Q3K1 b - -","a5b4","d2b4 b5c4 e2c4 c7c4 b4e7"],
 ["2bq1rk1/1p3pp1/1r1b3p/Q7/3p1Bn1/p2P1NP1/P4PBP/2R2RK1 b - -","b6b2","a5d8 f8d8 f4d6 d8d6 c1c8"],
-["rnbqk2r/p4pp1/2p5/P1b1p2p/1p2n2P/3B4/1PPP1PP1/R1BQK1NR w KQkq -","d3e4","c5f2 e1f2 d8d4 f2g3 d4e4"],
+["rnbqk2r/pp2bppp/3p4/1Bpn4/8/2P2N2/PP3PPP/RNBQK2R b KQkq -","c8d7","b5d7 d8d7 d1d5 d7e6 d5e6"],
 ["rn1q1rk1/pppn1p1p/3p1bp1/4p1B1/3PP1b1/2N2N2/PPP1BPPP/R2Q1R1K w - -","d4e5","f6g5 f3g5 g4e2 d1e2 d8g5"]],
 mat3a: [
 ["8/p7/1P6/8/8/P5p1/5k1p/7K w - -","b6b7","g3g2 h1h2 g2g1q h2h3 g1g3"],
@@ -203,8 +203,8 @@ eind: [
 ["4kb1r/p1p2p2/P2p3p/2p3p1/4P1bq/2P1Q2P/3N2P1/R2n1RK1 w k -","f1d1","g4d1 a1d1 f8g7 d1b1 h4f4 e3d3 e8g8"],
 ["2qr2k1/pp3pp1/7p/3P3b/P5P1/B3rP1P/3R4/2RQ2K1 b - -","c8b8","a3c5 b8g3 d2g2 g3f3 g4h5 d8d5 d1d5 f3d5 c5e3"],
 ["r2qkb1r/ppp1np1p/3p2p1/3Ppb2/2P1n3/2N2NPP/PP2PPB1/R1BQK2R w KQkq -","f3e5","e4c3 e5g4 f5g4 d1d4 h8g8 h3g4 f8g7 d4d3 c3a4"],
-["2k2b1r/1pp2pp1/2nP3p/8/q1P3QP/4B3/PP3PP1/3R1K2 b - -","f7f5","g4f5 c8d8 d6c7 d8c7 f5d7 c7b8 d7e8 c6d8 e8d8"],
-["1r2r2k/6pp/n2p3P/p2P2B1/4p1B1/1pP2p1Q/1P3P2/R2K3R b - -","g7g6","g5f6 h8g8 g4e6 g8f8 f6g7 f8e7 h3h4 g6g5 h4g5"]],
+["3r4/4kp1p/q4bp1/p1pp4/P3p1P1/2P1N2P/1P2QP2/4R1K1 b - -","a6d3","e2d3 e4d3 e3d5 e7d6 d5f6"],
+["5rk1/1p1nq1p1/1p5p/2p1B3/2P4N/P1QP2PP/4br2/1R2R1K1 w - -","b1b2","d7e5 b2e2 f2e2 e1e2 e5f3 h4f3 e7e2"]],
 dag1: [
 ["8/8/8/8/8/p4kp1/8/rr2R1K1 w - -","e1f1","b1f1"],
 ["7q/8/1P6/6Q1/3P3R/7k/6p1/6K1 b - -","h8h4","g5g2"],

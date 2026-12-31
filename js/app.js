@@ -232,11 +232,12 @@ function tafel(o, titel, terug) {
     <div class="balk" id="balk"><i></i></div><div id="verhaal" aria-live="polite"></div><div class="knoppen" id="acties"></div><p id="zettenlijst" class="zetten"></p></section></div>`;
 }
 const blok = (soort, kopje, tekst) => `<div class="blok ${soort}"><strong>${kopje}</strong>${tekst ? `<p>${tekst}</p>` : ""}</div>`;
-/* Een evaluatie vanuit wit in woorden voor de speler. */
+/* Een evaluatie vanuit wit in woorden voor de speler. Het getal is vanuit wit: + is beter voor wit, − beter voor zwart. */
 function standTekst(w, zwart) {
-  const mat = !!w.mat || Math.abs(w.cp) >= 10000, jij = ((mat ? w.mat || w.cp : w.cp) > 0) !== zwart, pion = Math.abs(Math.round(w.cp / 10) / 10), cijfer = pion >= 10 ? String(Math.round(pion)) : metKomma(pion);
+  const mat = !!w.mat || Math.abs(w.cp) >= 10000, jij = ((mat ? w.mat || w.cp : w.cp) > 0) !== zwart, pion = Math.abs(Math.round(w.cp / 10) / 10);
   if (mat) return jij ? "Jij zet mat" : "De tegenstander zet mat";
-  return pion < .35 ? `Ongeveer gelijk (${cijfer})` : `${jij ? "Jij staat" : "De tegenstander staat"} ${pion < 1 ? "iets" : pion < 2.5 ? "duidelijk" : "veel"} beter (${cijfer} ${pion === 1 ? "pion" : "pionnen"})`;
+  const cijfer = waardeTekst({ cp: w.cp, mat: 0 });
+  return pion < .35 ? `Ongeveer gelijk (${cijfer})` : `${jij ? "Jij staat" : "De tegenstander staat"} ${pion < 1 ? "iets" : pion < 2.5 ? "duidelijk" : "veel"} beter (${cijfer})`;
 }
 /* Evaluatiebalk naast het bord. toon({ cp, mat }, zwart) rekent vanuit wit; zwart = zwart staat onderaan. */
 function evalBalk() {

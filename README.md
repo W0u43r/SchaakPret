@@ -13,7 +13,7 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 - `js/maia.js` kansen op zetten van de tegenstander per rating (600 tot 2600), vooraf berekend met Maia-3; opnieuw maken met `test/maia/maak.sh`
 - `js/straf.js` veelgemaakte fouten van tegenstanders met het beste antwoord (Maia kiest wat vaak gespeeld wordt, Stockfish wat fout is), ook uit `test/maia/maak.sh`
 - `js/landschap.js` tekeningen boven de werelden
-- `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf
+- `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen, de meeste uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf, `js/stellingen-club.js` stellingen voor clubspelers, `js/plannen.js` opgaven over plannen maken
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
 - `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen
 - Pagina `#/partijen/<tempo>/tegen-<opening>`: antwoorden van tegenstanders, eigen score, advies uit de app (anders Stockfish) en de stand na tien zetten
@@ -26,6 +26,7 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
     $JSC test/perft.js                               # schaakregels
     $JSC test/inhoud.js                              # zetten geldig, uitleg aanwezig, geen tegenstrijdige zetten
     $JSC -e 'DUMP=1' test/inhoud.js > dump.txt
+    $JSC test/beginnen.js                            # opgaven over de basisprincipes (js/beginnen.js en js/plannen.js)
     $JSC test/leerpad.js                             # elke opgave oplosbaar, indeling klopt
     python3 test/stockfish.py <pad naar stockfish> dump.txt cache.json
     $JSC -e 'CACHE="cache.json"' test/evaluaties.js > ev.js && mv ev.js js/evaluaties.js

@@ -175,3 +175,5 @@ nav.soort { margin: 0 0 24px; } .soort a { white-space: nowrap; }
 @media (max-width: 430px) { header { gap: 6px; } .merk { font-size: 17px; } .modus:not(.soort) button { padding: 7px 9px; font-size: 13px; } #geluid, #thema { width: 36px; height: 36px; padding: 7px; } #thema { margin-right: -4px; } }
 @media (max-width: 760px), (orientation: portrait) { .training { grid-template-columns: minmax(0, min(100%, 100dvh - 420px, 720px)); gap: 6px; } .bezig main { padding-top: 10px; } #verhaal { min-height: 150px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.lijstje { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; } .lijstje li { padding-left: 26px; position: relative; color: var(--zacht); } .lijstje li::before { content: "○"; position: absolute; left: 4px; } .lijstje .af { color: inherit; font-weight: 600; } .lijstje .af::before { content: "✓"; }

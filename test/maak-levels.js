@@ -74,4 +74,6 @@ zaad = 777; Object.assign(O, {
   schaak2: [koning("schaak", "RN", "bnp"), koning("schaak", "BN", "rnp"), koning("schaak", "QB", "rbp"), koning("schaak", "RB", "qnp"), koning("schaak", "QRN", "rbnp")],
   mat2: [koning("mat", "RB", "pp", true), koning("mat", "RN", "pp", true), koning("mat", "QP", "r", true), koning("mat", "BBN", "p", true), koning("mat", "RRP", "rn", true), koning("mat", "QNB", "rpp", true)],
 });
+// geen twee keer hetzelfde beginveld: zet deze twee op de kop
+for (const r of [O.paard[3], O.paard2[0]]) { r.fen = r.fen.split("/").reverse().join("/"); r.doel = r.doel.map((v) => v[0] + (9 - v[1])); }
 print("/* Gemaakt door test/maak-levels.js; niet met de hand aanpassen. par = kleinste aantal zetten. */\nconst OPGAVEN = " + JSON.stringify(O).replace(/\],"/g, '],\n"') + ";");

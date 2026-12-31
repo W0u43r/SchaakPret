@@ -178,7 +178,7 @@ async function tegenstanders(soort, id) {
       <p>Jij speelde ${a.mijn.slice(0, 3).map(([san, x]) => `${nl(san)} (${x.length}×, ${perc(x)}%)`).join(", ")}.</p><div id="advies${i}">${a.les ? advies(a) : '<p class="advies">Stockfish zoekt de beste zet…</p>'}</div><p id="tien${i}"></p></div></div>
       ${a.les ? `<div class="knoppen"><a class="knop" href="#/${o.id}/${a.les.l.id}/leer">Leer deze variant</a></div>` : ""}</li>`).join("")}</ol>
     ${eens.length ? `<p>Eén keer gezien: ${eens.map((a) => nl(a.san)).join(", ")}.</p>` : ""}
-    ${vaak.length ? '<p class="zetten">Bij minder dan tien partijen zegt een score nog weinig. Evaluaties zijn in pionnen: + is goed voor jou.</p>' : ""}`;
+    ${vaak.length ? '<p class="zetten">Bij minder dan tien partijen zegt een score nog weinig. Bij evaluaties is + beter voor wit en − beter voor zwart.</p>' : ""}`;
   const meld = (t) => { if (r === ronde) $("#voortgang").textContent = t; };
   try {
     meld("Stockfish vergelijkt je zetten…");
@@ -193,14 +193,14 @@ async function tegenstanders(soort, id) {
     const M = Partijen.SLEUTEL(), todo = vaak.flatMap((a) => a.ps.map((x) => x.p)).filter((p) => p.m === undefined && p.z.split(" ").length > 20); let k = 0; const erbij = {};
     const opslaan = () => { const e = Partijen.lees(M); for (const p of e.lijst) if (erbij[p.i] !== undefined) p.m = erbij[p.i]; Partijen.bewaar(e, M); };
     const toonTien = () => vaak.forEach((a, i) => { const m = a.ps.map((x) => x.p.m).filter((x) => x !== undefined); if (!m.length) return; const g = m.reduce((t, x) => t + Math.max(-500, Math.min(500, x)), 0) / m.length;
-      const sc = perc(a.ps.map((x) => x.p)); $(`#tien${i}`).textContent = `Na tien zetten stond je gemiddeld ${waardeTekst({ cp: g, mat: 0 })}. ${g >= 30 ? (sc < 50 ? "De opening ging goed; je verloor het later in de partij." : "De opening ging goed.") : g > -50 ? (sc < 45 ? "Dat is ongeveer gelijk; het ging vooral later mis." : "Dat is ongeveer gelijk.") : "Hier kom je slecht uit de opening. Leer deze variant als eerste."}`; });
+      const sc = perc(a.ps.map((x) => x.p)); $(`#tien${i}`).textContent = `Na tien zetten stond je gemiddeld ${waardeTekst({ cp: g, mat: 0 }, zwart)}. ${g >= 30 ? (sc < 50 ? "De opening ging goed; je verloor het later in de partij." : "De opening ging goed.") : g > -50 ? (sc < 45 ? "Dat is ongeveer gelijk; het ging vooral later mis." : "Dat is ongeveer gelijk.") : "Hier kom je slecht uit de opening. Leer deze variant als eerste."}`; });
     for (const p of todo) { meld(`Stelling na tien zetten: partij ${++k} van ${todo.length}…`); const s = naarSpel(p.z.split(" "), 20), e = await Motor.kansVan(s, "depth 11 movetime 300"); p.m = erbij[p.i] = Math.max(-2000, Math.min(2000, (e.mat ? Math.sign(e.mat) * 2000 : e.cp) * (s.beurt === p.k ? 1 : -1))); if (r !== ronde) { opslaan(); return; } }
     if (k) opslaan(); toonTien(); meld("");
   } catch (e) { meld("Stockfish is niet beschikbaar; je ziet alleen het advies uit de app."); }
 }
 function advies(a, w, wj, jij) {
   const san = a.les ? a.les.z.san : a.vrij.san, tekst = a.les ? T(a.les.z.tekst) : a.vrij.reden, zelfde = jij && jij.replace(/[+#]/g, "") === san.replace(/[+#]/g, ""); let oordeel = "";
-  if (w && wj) { const v = (x) => (x.mat ? Math.sign(x.mat) * 2000 : x.cp), scheelt = v(w) - v(wj); oordeel = zelfde ? " Dat speel je al, prima." : scheelt >= 40 ? ` Dat is ${waardeTekst(w)}, tegen ${waardeTekst(wj)} na jouw ${nl(jij)}.` : ` Jouw ${nl(jij)} is ook goed (${waardeTekst(wj)}, tegen ${waardeTekst(w)}).`; }
+  if (w && wj) { const zw = a.na.beurt === "b", v = (x) => (x.mat ? Math.sign(x.mat) * 2000 : x.cp), scheelt = v(w) - v(wj); oordeel = zelfde ? " Dat speel je al, prima." : scheelt >= 40 ? ` Dat is ${waardeTekst(w, zw)}, tegen ${waardeTekst(wj, zw)} na jouw ${nl(jij)}.` : ` Jouw ${nl(jij)} is ook goed (${waardeTekst(wj, zw)}, tegen ${waardeTekst(w, zw)}).`; }
   return `<p class="advies"><strong>Advies: ${nl(san)}.</strong> ${tekst}${oordeel}</p>`;
 }
 
@@ -225,14 +225,14 @@ function naFout(s, a, vorige) {
   return `${wie} speelt dan ${nl(san)}${reden && !/^Dat slaat .* terug\.$/.test(reden) ? `. ${reden}` : ", en dat is vervelend voor jou."} Zoek een betere zet.`;
 }
 
-/* Evaluatie vanuit de speler, in pionnen: + is goed voor jou. r = uitkomst van Motor.kansVan, om = de tegenstander is daar aan zet. */
+/* Evaluatie vanuit de speler, om mee te rekenen; op het scherm is + beter voor wit (zwart = de speler heeft zwart). r = uitkomst van Motor.kansVan, om = de tegenstander is daar aan zet. */
 const waarde = (r, om) => ({ cp: om ? -r.cp : r.cp, mat: !om ? r.mat : r.mat < 0 ? 1 - r.mat : -r.mat });
-function waardeTekst({ cp, mat }) {
+function waardeTekst({ cp, mat }, zwart) {
   if (mat) return mat > 0 ? `mat in ${mat}` : `jij gaat mat in ${-mat}`;
   if (Math.abs(cp) >= 10000) return cp > 0 ? "mat" : "jij staat mat";
-  const p = Math.round(cp / 10) / 10; return (p > 0 ? "+" : p < 0 ? "−" : "") + metKomma(Math.abs(p));
+  const p = Math.round((zwart ? -cp : cp) / 10) / 10; return (p > 0 ? "+" : p < 0 ? "−" : "") + metKomma(Math.abs(p));
 }
-const waardeRij = (kop, zet, w, klas = "") => `<div class="${klas}"><dt>${kop}</dt><dd>${zet}</dd><dd>${w ? waardeTekst(w) : "…"}</dd></div>`;
+const waardeRij = (kop, zet, w, zwart, klas = "") => `<div class="${klas}"><dt>${kop}</dt><dd>${zet}</dd><dd>${w ? waardeTekst(w, zwart) : "…"}</dd></div>`;
 
 const naarSpel = (zs, tot) => { let s = Schaak.begin(); for (let j = 0; j < tot; j++) s = Schaak.doe(s, Schaak.vind(s, zs[j])); return s; };
 
@@ -250,7 +250,7 @@ async function oefenFouten(soort) {
     const goed = Schaak.vind(s, beste), intro = blok("jij", `${nummer(i)} Jij bent aan zet`, `In de partij speelde je ${nl(zs[i])}. Vind een betere zet.`); $("#verhaal").innerHTML = intro;
     // Evaluaties: jouw zet uit de partij, de beste zet en wat je nu probeert
     const slag = (z) => ({ slag: z.slag, naar: z.naar }), toen = Schaak.vind(s, zs[i]), W = { jij: null, best: null }, r0 = ronde, nu = n, bezig = () => r0 === ronde && nu === n; let poging = "", af0 = false, weg = false;
-    const tabel = () => { $("#waarde")?.remove(); $("#waardeuitleg")?.remove(); if (weg) return; $("#verhaal").insertAdjacentHTML("beforeend", `<dl id="waarde">${waardeRij("In de partij", nl(zs[i]), W.jij)}${poging}${waardeRij("Beste zet", af0 ? nl(beste) : "?", W.best, "best")}</dl><p class="kort" id="waardeuitleg">In pionnen, volgens Stockfish. + is goed voor jou.</p>`); };
+    const tabel = () => { $("#waarde")?.remove(); $("#waardeuitleg")?.remove(); if (weg) return; $("#verhaal").insertAdjacentHTML("beforeend", `<dl id="waarde">${waardeRij("In de partij", nl(zs[i]), W.jij, p.k === "b")}${poging}${waardeRij("Beste zet", af0 ? nl(beste) : "?", W.best, p.k === "b", "best")}</dl><p class="kort" id="waardeuitleg">Volgens Stockfish. + is beter voor wit, − is beter voor zwart.</p>`); };
     const verhaal = (h) => { $("#verhaal").innerHTML = h; tabel(); }; tabel();
     const beter = (w) => { const v = (x) => (x.mat ? Math.sign(x.mat) * (20000 - Math.abs(x.mat)) : x.cp); if (!W.best || v(w) > v(W.best)) W.best = w; };
     const meting = (async () => { const na = Schaak.doe(s, goed), b = await Motor.kansVan(na), p = await Motor.kansVan(Schaak.doe(s, toen)); W.jij = waarde(p, true); beter(waarde(b, true)); if (bezig()) tabel(); return b; })().catch(() => { weg = true; if (bezig()) tabel(); });
@@ -263,7 +263,7 @@ async function oefenFouten(soort) {
         const san = Schaak.schrijf(s, z); if (z.van === goed.van && z.naar === goed.naar) { const kop = "Dit is ook de keuze van Stockfish."; af(goed, kop); meting.then((a) => { const t = a && bezig() && reden(goed, a); if (t) verhaal(blok("goed", `Goed: ${nl(beste)}`, `${t} ${kop}`)); }); return; }
         bord.vrij(false); bord.terug(); poging = ""; verhaal(intro + blok("", `Stockfish bekijkt ${nl(san)}…`, "")); const r = ronde;
         try {
-          const voor = await Motor.kansVan(s), na = Schaak.doe(s, z), a = await Motor.kansVan(na); if (r !== ronde) return; const w = waarde(a, true); beter(w); if (san !== zs[i]) poging = waardeRij("Nu geprobeerd", nl(san), w);
+          const voor = await Motor.kansVan(s), na = Schaak.doe(s, z), a = await Motor.kansVan(na); if (r !== ronde) return; const w = waarde(a, true); beter(w); if (san !== zs[i]) poging = waardeRij("Nu geprobeerd", nl(san), w, p.k === "b");
           if (voor.kans + a.kans < .08) return af(z, `${reden(z, a)} Ook goed. Stockfish koos ${nl(beste)}.`.trim());
           Geluid("fout"); verhaal(blok("fout", san === zs[i] ? "Dat speelde je in de partij" : `${nl(san)} is niet de beste keuze`, naFout(na, a, slag(z))));
         } catch (e) { $("#verhaal").innerHTML = blok("fout", "Stockfish is niet beschikbaar", "Alleen de beste zet telt nu."); }

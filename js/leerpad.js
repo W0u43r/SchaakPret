@@ -54,9 +54,15 @@ const WERELDEN = [
     ["Pas op voor pat", "Zet mat in één zet. Maar let op: kan de koning niet weg en staat hij niet schaak, dan is het pat en dus gelijkspel.", OPGAVEN.patval],
     ["Zet pat", "Pat is gelijkspel. Dat is mooi als je aan het verliezen bent. Zorg dat zwart niet meer kan zetten, zonder schaak te geven.", OPGAVEN.pat]],
     baas: { naam: "Kasteelheer Karel", figuur: "r", zegt: "Wie het eerst drie keer schaak geeft, wint. Mat is ook goed.", doel: "schaak3", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .4, sterk: 0, go: "depth 1" } },
-  { id: 3, naam: "Goed beginnen", niveau: "Gevorderde beginner", kort: "Je eerste openingen", levels: [
-    ["Italian Game", "italiaans", 0], ["Italian Game 2", "italiaans", 1], ["Italian Game 3", "italiaans", 2], ["Queen's Gambit", "damegambiet", 0], ["Queen's Gambit 2", "damegambiet", 1], ["London System", "londen", 0],
-    ["Vienna Gambit", "weens", 0], ["Scotch Gambit", "schots", 0], ["Ruy Lopez", "spaans", 0], ["Sicilian met zwart", "siciliaans", 0], ["Slav met zwart", "slavisch", 0], ["King's Indian met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
+  { id: 3, naam: "Goed beginnen", niveau: "Gevorderde beginner", kort: "Pionnen in het midden, stukken eruit en rokeren", levels: [
+    ["Het midden", "Wie het midden heeft, heeft ruimte. Begin daarom met een pion in het midden.", "midden", "P"],
+    ["Eerst de paarden", "Breng je paarden naar buiten, naar het midden toe. Een paard aan de rand kan weinig.", "paarden", "N"],
+    ["Dan de lopers", "Zijn de paarden buiten? Dan zijn je lopers aan de beurt. Zet ze waar ze ver kunnen kijken.", "lopers", "B"],
+    ["Snel rokeren", "In het midden is je koning niet veilig. Haal de stukken ertussenuit en rokeer.", "rokeren", "K"],
+    ["De dame wacht", "Een dame die te vroeg naar buiten komt, wordt steeds weggejaagd. Dat kost zetten.", "dame", "Q"],
+    ["Steeds een nieuw stuk", "Zet niet twee keer met hetzelfde stuk als het niet hoeft. Haal liever een ander stuk erbij.", "nieuw", "R"],
+    ["Pas op voor f2", "Op f2 let alleen je koning. Komen de dame en loper van zwart daar samen op af, dan dreigt mat.", "herder", "K"],
+    ["Alles op zijn plek", "Nu alles samen. Zwart wacht rustig, dus jij kunt je stukken neerzetten.", "opbouw", "R"]].map(([naam, tekst, k, icoon]) => ({ naam, tekst, icoon, ...opVolgorde(BEGIN[k]) })),
     baas: { naam: "Gravin Gambiet", figuur: "b", zegt: "Een gewone partij, met alle stukken. Ik maak nog weleens een foutje.", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .25, sterk: 0, go: "depth 1" } },
   { id: 4, orde: [0, 1, 2, 7, 6, 8, 3, 4, 5], naam: "Trucjes", niveau: "Gevorderde beginner", kort: "Losse stukken en dubbele aanvallen", levels: [
     ["Pak het", "De tegenstander zette net een stuk verkeerd. Win materiaal.", plak("pak", 0, 6)],
@@ -76,6 +82,10 @@ const WERELDEN = [
     ["Vork met vervolg 2", "Soms moet je eerst iets offeren om de vork te krijgen.", EXTRA.vork2],
     ["Penning en spies", "Twee stukken op één lijn? Dan kan het voorste niet weg, of het achterste valt.", EXTRA.lijn]],
     baas: { naam: "Agent Aftrek", figuur: "b", zegt: "Achter elk stuk zit een ander stuk. Let op je lijnen!", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .05, sterk: 1, go: "depth 3" } },
+  { id: 13, naam: "Je eerste openingen", niveau: "Clubspeler", kort: "Vaste beginzetten met wit en zwart", levels: [
+    ["Italian Game", "italiaans", 0], ["Italian Game 2", "italiaans", 1], ["Italian Game 3", "italiaans", 2], ["Queen's Gambit", "damegambiet", 0], ["Queen's Gambit 2", "damegambiet", 1], ["London System", "londen", 0],
+    ["Vienna Gambit", "weens", 0], ["Scotch Gambit", "schots", 0], ["Ruy Lopez", "spaans", 0], ["Sicilian met zwart", "siciliaans", 0], ["Slav met zwart", "slavisch", 0], ["King's Indian met zwart", "koningsindisch", 0]].map(([naam, o, n]) => ({ naam, les: [o, n] })),
+    baas: { naam: "Boekenwurm", figuur: "b", zegt: "Ik heb alle boeken over openingen gelezen. Jij ook?", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: .03, sterk: 1, go: "depth 3" } },
   { id: 5, orde: [0, 1, 2, 6, 3, 4, 5], naam: "Eindspel", niveau: "Clubspeler", kort: "Winnen als er weinig stukken over zijn", levels: [
     ["Pion naar de overkant", "De koning kan je pion niet meer inhalen. Loop door en promoveer.", { fen: "8/8/8/7k/P7/8/8/K7 w - -", doel: "pion", par: 5 }],
     ["Twee torens", "Sluit de koning rij voor rij op en zet mat.", { fen: "8/8/8/4k3/8/8/8/R3K2R w - -", par: 12 }],
@@ -94,6 +104,35 @@ const WERELDEN = [
   { id: 10, naam: "Goed verdedigen", niveau: "Clubspeler", kort: "Vind de enige zet die je redt", levels: [
     ...["Eén zet redt je. Kijk eerst wat de ander dreigt.", "Aanval is soms de beste verdediging.", "Welk stuk staat in gevaar? En wat kun je terugdoen?", "Alle andere zetten verliezen. Neem de tijd.", "Druk bord, één goede zet."].map((u, n) => [`Redding ${n + 1}`, u, EXTRA[`red${n + 1}`]])],
     baas: { naam: "Stormridder", figuur: "n", zegt: "Ik val aan met alles wat ik heb. Houd jij 25 zetten vol? Winnen mag ook.", houd: 25, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 8, go: "depth 7 movetime 300" } },
+  { id: 14, orde: [0, 1, 2, 3, 4, 5, 7, 8, 6], naam: "Slimme wendingen", niveau: "Sterke clubspeler", kort: "Weglokken, tussenzetten en stille zetten", levels: [
+    ["Lokken", "Geef een stuk weg om een stuk van de ander naar een slecht veld te lokken.", CLUB.lok],
+    ["Weglokken", "Eén stuk bewaakt iets belangrijks. Lok het weg of sla het, en de rest staat los.", CLUB.weg],
+    ["Tussenzet", "Sla niet meteen terug. Is er eerst iets sterkers?", CLUB.tussen],
+    ["Stille zet", "Geen schaak en niet slaan, en toch wint deze zet.", CLUB.stil],
+    ["De onderste rij", "Een koning achter zijn eigen pionnen kan niet weg. Maak daar gebruik van.", CLUB.rij],
+    ["Offeren voor mat", "Materiaal telt niet meer als het mat is.", CLUB.offer],
+    ["Stil en toch mat", "De eerste zet is geen schaak, maar mat is niet meer te stoppen.", CLUB.stilmat],
+    ["Lokken 2", "Het offer valt minder op. Kijk ook naar schaak en slaan die eerst dom lijken.", CLUB.lok2],
+    ["Stille zet 2", "Wat wil je dreigen, en kan de ander daar iets tegen doen?", CLUB.stil2]],
+    baas: { naam: "Valse Vos", figuur: "b", zegt: "Bij mij is niets wat het lijkt. Kijk goed wat mijn zet echt doet.", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 9, go: "depth 8 movetime 300" } },
+  { id: 15, naam: "Plannen maken", niveau: "Sterke clubspeler", kort: "Wat doe je als er niets te slaan valt?", levels: [
+    ["Open lijnen", "Torens horen op lijnen zonder pionnen. Zoek die lijn, en daarna de zevende rij.", "lijn", "R"],
+    ["Een plek voor je paard", "Een voorpost is een veld waar zwart je paard niet met een pion kan wegjagen.", "voorpost", "N"],
+    ["Goed ruilen", "Ruil niet zomaar. Vraag je af wat er overblijft als de stukken weg zijn.", "ruilen", "Q"],
+    ["Pionnenbreuk", "Met een pionzet verander je de stelling. Kies de kant waar jij de ruimte hebt.", "breuk", "P"],
+    ["De koning aanvallen", "Open lijnen naar de koning en haal genoeg stukken erbij.", "aanval", "B"]].map(([naam, tekst, k, icoon]) => ({ naam, tekst, icoon, ...opVolgorde(PLAN[k]) })),
+    baas: { naam: "De Strateeg", figuur: "r", zegt: "Ik heb altijd een plan. Heb jij er ook een?", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", dom: 0, sterk: 10, go: "depth 8 movetime 300" } },
+  { id: 16, naam: "Eindspel in de praktijk", niveau: "Sterke clubspeler", kort: "De ene zet die wint of redt", levels: [
+    ["Pionnen: win", "Eén zet wint, de rest is gelijkspel. Tel zetten en let op de oppositie.", CLUB.pionwinst],
+    ["Pionnen: win 2", "Reken uit wie er eerst is, tot en met de promotie.", CLUB.pionwinst2],
+    ["Pionnen: red", "Eén zet houdt gelijkspel. Waar moet je koning heen?", CLUB.pionred],
+    ["Torens: win", "Koning afsnijden, je pion steunen of schaak ontwijken: één zet wint.", CLUB.torenwinst],
+    ["Torens: red", "Houd je toren actief. Eén zet houdt gelijkspel.", CLUB.torenred],
+    ["Pion op afstand", "Je pion ver weg lokt de koning van zwart. Intussen pakt jouw koning de rest. Maak een dame.", { fen: "8/6pp/4k3/8/P3K3/8/6PP/8 w - -", doel: "pion", par: 20 }],
+    ["De goede loper", "Een randpion met een loper wint alleen als de loper het hoekveld kan raken. Hier kan dat.", { fen: "8/8/8/4k3/P7/8/8/3BK3 w - -", doel: "pion", par: 18 }],
+    ["Toren tegen pion", "De pion loopt naar de overkant. Haal je koning erbij, win de pion en zet mat.", { fen: "7R/8/8/8/3kp3/8/8/K7 w - -", par: 30 }],
+    ["Randpion met torens", "Twee pionnen meer, maar zwart zoekt schaakjes. Breng je randpion naar de overkant.", { fen: "8/6k1/8/8/P7/1r6/6PP/R5K1 w - -", doel: "pion", par: 24 }]],
+    baas: { naam: "Taaie Toos", figuur: "k", zegt: "Ik geef nooit op, ook niet met een pion minder. Maak het maar af.", fen: "r4rk1/5ppp/p1n1p3/8/8/2N1P3/PP3PPP/R4RK1 w - -", dom: 0, sterk: 9, go: "depth 8 movetime 300" } },
   { id: 11, orde: [0, 1, 4, 5, 3, 2, 6, 7, 8], naam: "Eindspelmeester", niveau: "Expert", kort: "Eindspelen die elke sterke speler kent", levels: [
     ["Koning houdt pion", "Je staat een pion achter, maar het is gelijkspel. Blijf vóór de pion en ga recht tegenover de koning staan als hij oprukt. Houd 25 zetten vol.", { fen: "8/8/8/3k4/4p3/8/4K3/8 w - -", doel: "remise", houd: 25, par: 25 }],
     ["Doorbraak", "Drie tegen drie. Offer pionnen, zodat er één doorloopt.", { fen: "8/ppp5/8/PPP5/6k1/8/8/6K1 w - -", doel: "pion", par: 6 }],
@@ -128,7 +167,9 @@ const levelSter = (w, i) => { const l = WERELDEN[w].levels[i]; if (l.les) return
 const plek = (id) => WERELDEN.findIndex((w) => w.id === id), baasAf = (w) => Opslag.pad.baas[WERELDEN[w].id];
 const wereldAf = (w) => WERELDEN[w].levels.every((_, i) => levelSter(w, i) > 0);
 /* pad.start en pad.vrij komen uit de indeling en zijn wereld-ids. */
-const wereldOpen = (w) => w === 0 || w <= plek(Opslag.pad.vrij - 1) || baasAf(w - 1) || (wereldOpen(w - 1) && wereldAf(w - 1));
+/* Een wereld waarin je al bezig was, blijft open, ook als er later een wereld voor komt. */
+const begonnen = (w) => baasAf(w) || WERELDEN[w].levels.some((l, i) => !l.les && Opslag.pad.st[sterPlek(w, i)]);
+const wereldOpen = (w) => w === 0 || begonnen(w) || w <= plek(Opslag.pad.vrij - 1) || baasAf(w - 1) || (wereldOpen(w - 1) && wereldAf(w - 1));
 const alleSterren = () => WERELDEN.reduce((t, w, n) => t + w.levels.reduce((a, _, i) => a + levelSter(n, i), 0) + (baasAf(n) ? 3 : 0), 0);
 /* Waar de speler verder gaat: het eerste open level vanaf de wereld van zijn indeling, anders eerder overgeslagen werk. */
 function volgendLevel() {
@@ -240,16 +281,18 @@ const STUK = { p: "de pion", n: "het paard", b: "de loper", r: "de toren", q: "d
 const patNa = (s, z) => { const n = Schaak.doe(s, z); return !Schaak.schaak(n) && !Schaak.zetten(n).length; };
 /* Een leerspelletje. Geeft het aantal fouten. toets = een kans, zonder hulp. */
 async function speelRegel(bord, r, toets) {
+  if (r.soort === "opbouw") return speelOpbouw(bord, r);
   let s = Regels.start(r), fouten = 0, stappen = 0; const pad = Regels.PAD.includes(r.soort);
   const zetOp = () => bord.zetStelling(s, { zwart: false, doel: s.over, held: r.held, laatste: r.vorig?.map(Schaak.nr) });
-  zetOp(); const doel = DOEL[r.soort] + (r.let ? ` op ${r.let}` : ""); vertel("jij", doel, pad && !toets ? `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.` : r.vorig ? `Zwart speelde net ${r.vorig.join("-")}.` : "");
+  zetOp(); const doel = r.vraag || DOEL[r.soort] + (r.let ? ` op ${r.let}` : ""); vertel("jij", doel, pad && !toets ? `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.` : r.vorig ? `Zwart speelde net ${r.vorig.join("-")}.` : "");
   const hulp = () => { if (toets) return; $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>' + (pad ? '<button class="knop" id="opnieuw">Opnieuw</button>' : ""); $("#hint").onclick = () => { fouten++; const z = pad ? Regels.oplossing(r, s)[0] : Regels.goede(r)[0]; if (z) bord.pijl(z.van, z.naar); }; if (pad) $("#opnieuw").onclick = () => { s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} ${r.par === 1 ? "zet" : "zetten"}.`); }; };
   hulp();
   for (;;) {
     const z = await wachtZet(bord);
     if (!pad) {
-      const o = Regels.oordeel(r, s, z); if (o.goed) { bord.speel(z); Geluid("zet"); if (r.soort === "mat") telMat(toets); return fouten; }
+      const o = Regels.oordeel(r, s, z); if (o.goed) { bord.speel(z); Geluid("zet"); if (r.soort === "mat") telMat(toets); if (r.reden) speelStelling.reden = r.reden; return fouten; }
       fouten++; Geluid("fout"); if (toets) return fouten; bord.terug(); if (o.terug) bord.pijl(o.terug.van, o.terug.naar);
+      if (r.soort === "begin") { vertel("fout", "Er is iets beters", beginFout(s, z, o.terug, r.tip)); continue; }
       vertel("fout", "Nog niet", o.terug ? `Dan slaat ${STUK[o.terug.p.toLowerCase()]} van zwart ${STUK[(o.terug.slag || z.p).toLowerCase()]} op ${Schaak.veld(o.terug.naar)}.` : { duurste: z.slag ? "Er staat nog iets dat meer waard is." : "Sla een zwart stuk.", gratis: "Sla een zwart stuk.", schaak: "Dit is geen schaak. Val de koning aan.", mat: patNa(s, z) ? "Dit is pat: de koning staat niet schaak, maar kan ook niet weg. Gelijkspel dus." : "De koning kan nog weg, of het schaak kan worden opgeheven.", red: "Dan verlies je nog iets.", uit: "Dan verlies je nog iets.", rok: "Zet de koning twee velden opzij. Kan het naar de ene kant niet, probeer de andere.", ep: "Sla schuin met je pion, naar het veld waar de zwarte pion overheen sprong.", pat: "Zwart kan nog een zet doen, of staat schaak." }[r.soort]); continue;
     }
     const n = Regels.stap(s, z);
@@ -260,6 +303,40 @@ async function speelRegel(bord, r, toets) {
     if (!Regels.oplossing(r, s).length) { fouten++; Geluid("fout"); vertel("fout", "Zo kom je er niet meer", "We beginnen deze opnieuw."); await wacht(1300); s = Regels.start(r); stappen = 0; zetOp(); vertel("jij", doel, `Het kan in ${r.par} zetten.`); }
   }
 }
+/* Waarom past een zet niet bij de basisprincipes? Eerst wat er echt misgaat, dan de vuistregel. */
+function beginFout(s, z, terug, tip) {
+  const na = Schaak.doe(s, z), mat = Schaak.zetten(na).find((x) => { const m = Schaak.doe(na, x); return Schaak.schaak(m) && !Schaak.zetten(m).length; }), t = z.p.toLowerCase(), thuis = z.van >= 56;
+  if (mat) return `Dan zet zwart mat met ${nl(Schaak.schrijf(na, mat))}.`;
+  if (terug) return `Dan slaat ${STUK[terug.p.toLowerCase()]} van zwart ${STUK[terug.slag.toLowerCase()]} op ${Schaak.veld(terug.naar)}.`;
+  if (tip) return tip;
+  if (t === "q") return "Je dame wordt daar snel weggejaagd. Laat haar nog even staan.";
+  if (t === "k" && !z.rok) return "Dan mag je niet meer rokeren.";
+  if (t === "n" && (z.naar & 7) % 7 === 0) return "Aan de rand kan je paard maar weinig velden op.";
+  if ((t === "n" || t === "b") && !thuis) return "Dit stuk was al buiten. Kijk welk stuk nog niet meedoet.";
+  if (t === "b" && s.bord[z.naar + 8] === "P" && z.naar >> 3 === 5 && [51, 52].includes(z.naar + 8)) return `Daar staat je loper voor je eigen pion op ${Schaak.veld(z.naar + 8)}.`;
+  if (t === "b" && z.naar >> 3 === 6) return "Vanaf daar kijkt je loper niet zo ver.";
+  if (t === "n" && z.naar >> 3 === 6) return "Daar staat je paard andere stukken in de weg.";
+  if (t === "p" && [0, 7].includes(z.naar & 7)) return "Een pion aan de rand helpt je niet in het midden.";
+  if (t === "r") return "Je toren komt later. Die doet pas mee als er ruimte is.";
+  return "Deze zet mag, maar past niet bij de opdracht. Lees nog eens wat er gevraagd wordt.";
+}
+/* Zelf je stukken neerzetten. Zwart zet niet, maar slaat wel wat je weggeeft. */
+async function speelOpbouw(bord, r) {
+  let s, fouten = 0, stappen;
+  const lijst = () => `<ul class="lijstje">${Regels.lijstje(r, s).map(([t, af]) => `<li class="${af ? "af" : ""}">${t}<i class="lees">${af ? ": klaar" : ": nog niet"}</i></li>`).join("")}</ul>`;
+  const zeg = (soort, kopje, tekst = "") => { $("#verhaal").innerHTML = blok(soort, kopje, tekst) + lijst(); }, begin = () => { s = Regels.start(r); stappen = 0; bord.zetStelling(s, { zwart: false, held: r.held }); zeg("jij", r.vraag, `Het kan in ${r.par} zetten.`); }; begin();
+  $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button><button class="knop" id="opnieuw">Opnieuw</button>'; $("#opnieuw").onclick = begin;
+  $("#hint").onclick = () => { fouten++; const z = r.hulp.split(" ").map((h) => Schaak.vind(s, h)).find((x) => x && !Regels.kost(s, x) && ("PK".includes(x.p) || x.van >= 56)); if (z) bord.pijl(z.van, z.naar); else zeg("fout", "Begin liever opnieuw", "Een van je stukken staat op een onhandig veld."); };
+  for (;;) {
+    const z = await wachtZet(bord), t = Regels.kost(s, z);
+    if (Schaak.schaak(Schaak.doe(s, z))) { bord.terug(); zeg("jij", "Hier geen schaak geven", "Zwart doet nu niet mee. Kies een rustig veld."); continue; }
+    if (t) { fouten++; Geluid("fout"); bord.terug(); bord.pijl(t.van, t.naar); zeg("fout", "Dat kost je iets", `Dan slaat ${STUK[t.p.toLowerCase()]} van zwart ${STUK[t.slag.toLowerCase()]} op ${Schaak.veld(t.naar)}.`); continue; }
+    bord.speel(z); Geluid("zet"); s = Regels.stap(s, z); stappen++; bord.stand(s);
+    if (Regels.klaar(r, s)) { speelStelling.reden = stappen > r.par ? `Alles staat goed. Het kan ook in ${r.par} zetten.` : "Pionnen in het midden, stukken buiten, koning veilig. Zo begin je elke partij."; return fouten + (stappen > r.par ? 1 : 0); }
+    if (!s.gerokeerd && !s.rok.includes(r.lang ? "Q" : "K") && (r.lang || !s.rok.includes("Q")) || (r.lang && s.gerokeerd === "kort")) { fouten++; Geluid("fout"); zeg("fout", r.lang && s.gerokeerd ? "Dat was de korte kant" : "Nu mag je niet meer rokeren", "We beginnen deze opnieuw."); await wacht(1800); begin(); continue; }
+    zeg("jij", r.vraag, `${stappen} van ${r.par} zetten gebruikt.`);
+  }
+}
 const telMat = (toets) => { if (!toets) Opslag.pad.mat = (Opslag.pad.mat || 0) + 1; };
 const uci = (s, u) => Schaak.zetten(s).find((z) => Schaak.veld(z.van) + Schaak.veld(z.naar) + (z.prom || "") === u);
 /* Een stelling uit een echte partij. Geeft het aantal fouten. */
@@ -267,7 +344,7 @@ async function speelStelling(bord, [fen, eerst, op, soort], toets, pauze) {
   let s = Schaak.lees(fen), fouten = 0; const zwart = s.beurt === "w", zs = op.split(" "), v = uci(s, eerst), ik = zwart ? "b" : "w", stappen = (zs.length + 1) / 2;
   let eind = Schaak.doe(s, v); for (const u of zs) eind = Schaak.doe(eind, uci(eind, u)); const mat = Schaak.schaak(eind) && !Schaak.zetten(eind).length;
   bord.zetStelling(s, { zwart }); vertel("", `${DAME[s.beurt]} is aan zet`, ""); $("#acties").innerHTML = ""; await pauze(700); bord.speel(v); Geluid("zet"); s = Schaak.doe(s, v);
-  const red = soort === "red", doel = red ? "Vind de enige goede zet" : mat ? `Zet mat in ${["één", "twee", "drie", "vier", "vijf"][stappen - 1]}` : stappen > 1 ? "Zoek de combinatie" : "Zoek de beste zet", begin = s, vorige = v.slag ? { slag: v.slag, naar: v.naar } : { naar: v.naar };
+  const red = soort === "red", winst = soort === "winst", doel = winst ? "Vind de enige zet die wint" : red ? "Vind de enige goede zet" : mat ? `Zet mat in ${["één", "twee", "drie", "vier", "vijf"][stappen - 1]}` : stappen > 1 ? "Zoek de combinatie" : "Zoek de beste zet", begin = s, vorige = v.slag ? { slag: v.slag, naar: v.naar } : { naar: v.naar };
   for (let i = 0; i < zs.length; i += 2) {
     const goed = uci(s, zs[i]); let mis = 0; vertel("jij", i ? "Goed, en nu?" : doel, `Jij speelt ${ik === "w" ? "wit" : "zwart"}.`);
     if (!toets) { let h = 0; $("#acties").innerHTML = '<button class="knop" id="hint">Hint</button>'; $("#hint").onclick = () => { fouten++; if (h++) bord.pijl(goed.van, goed.naar); else bord.hint(goed.van); }; }
@@ -275,11 +352,11 @@ async function speelStelling(bord, [fen, eerst, op, soort], toets, pauze) {
       const z = await wachtZet(bord), na = Schaak.doe(s, z), isMat = Schaak.schaak(na) && !Schaak.zetten(na).length;
       if (isMat || (z.van === goed.van && z.naar === goed.naar)) { const k = isMat ? z : goed; bord.speel(k); Geluid("zet"); s = Schaak.doe(s, k); if (isMat) { telMat(toets); i = zs.length; } break; }
       fouten++; mis++; Geluid("fout"); if (toets) return fouten; bord.terug(); if (mis >= 3) bord.pijl(goed.van, goed.naar); else if (mis === 2) bord.hint(goed.van);
-      vertel("fout", `${nl(Schaak.schrijf(s, z))} ${red ? "redt je niet" : "is niet de sterkste zet"}`, mis >= 3 ? "De pijl laat de goede zet zien." : mis === 2 ? "Het stuk dat moet zetten is groen." : red ? "Wat dreigt de ander? Kijk ook naar schaak en slaan." : "Kijk naar schaak, slaan en stukken die los staan.");
+      vertel("fout", `${nl(Schaak.schrijf(s, z))} ${red ? "redt je niet" : winst ? "wint niet" : "is niet de sterkste zet"}`, mis >= 3 ? "De pijl laat de goede zet zien." : mis === 2 ? "Het stuk dat moet zetten is groen." : red ? "Wat dreigt de ander? Kijk ook naar schaak en slaan." : "Kijk naar schaak, slaan en stukken die los staan.");
     }
     if (i + 1 < zs.length) { await pauze(550); const t = uci(s, zs[i + 1]); bord.speel(t); Geluid("zet"); s = Schaak.doe(s, t); await pauze(300); }
   }
-  let reden = ""; try { const z = uci(begin, zs[0]); let t = Schaak.doe(begin, z); const lijn = zs.slice(1).map((u) => { const m = uci(t, u); t = Schaak.doe(t, m); return m; }); reden = Uitleg.zin(begin, z, { lijn, mat: mat ? stappen : 0, vorige }); if (red && !reden) reden = "Elke andere zet verliest."; } catch {}
+  let reden = ""; try { const z = uci(begin, zs[0]); let t = Schaak.doe(begin, z); const lijn = zs.slice(1).map((u) => { const m = uci(t, u); t = Schaak.doe(t, m); return m; }); reden = Uitleg.zin(begin, z, { lijn, mat: mat ? stappen : 0, vorige }); if (red && !reden) reden = "Elke andere zet verliest."; if (winst && !reden) reden = "Na elke andere zet houdt de ander gelijkspel."; } catch {}
   speelStelling.reden = reden; return fouten;
 }
 /* Wie een opgave overslaat, laat de oude stilstaan: die mag niets meer op het bord doen. */
