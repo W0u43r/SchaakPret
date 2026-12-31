@@ -56,7 +56,7 @@ const Uitleg = (() => {
     else if (z.slag && !z.ep && !zetten(na, true).some((x) => x.naar === n)) { if (wint) return [`pakt ${noem(s, n)}, ${soort(z.slag) === "n" ? "dat" : "die"} niet gedekt staat`]; }
 
     // Dubbele aanval, penning, aftrekaanval
-    if (veiligHier) {
+    if (veiligHier && !z.prom) {
       const doel = valtAan(na, n).filter((m) => soort(na.bord[m]) === "k" || (soort(na.bord[m]) !== "p" && (w(na.bord[m]) > w(mijn) + 50 || ruil(geenSchaak ? P : { ...P }, m) > 0))).sort((a, b) => w(na.bord[b]) - w(na.bord[a]));
       if (doel.length > 1) uit.push(`valt tegelijk ${noem(na, doel[0])} en ${noem(na, doel[1])} aan`);
       else {

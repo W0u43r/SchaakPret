@@ -42,7 +42,7 @@ vork1: [
 ["8/2b1r3/5k1p/3R1Pp1/2N5/4PK1P/8/8 w - -","f3g4","e7e4 g4f3 e4c4"],
 ["6k1/2p2pp1/B7/3P3p/5bqP/3Q4/PPN5/4r2K w - -","c2e1","g4h4 h1g2 h4e1"],
 ["6k1/7p/3p2p1/1p1Pp3/1P6/5PPP/5r2/1BB4K w - -","b1e4","f2f1 h1g2 f1c1"],
-["6k1/1rp3p1/P1p2p2/2P5/4P1q1/5N2/P3Q2p/4BK2 w - -","a6b7","h2h1q f1f2 h1g2"],
+["1r4k1/5pp1/3Q4/p3Pq2/P3p3/1P2P3/4r3/1KR4R b - -","b8c8","d6a6 c8b8 a6e2"],
 ["1k3br1/1N6/1p2p3/p2B3p/P2Pn3/7Q/6PP/2R1q2K w - -","c1e1","e4f2 h1g1 f2h3"],
 ["5r2/pq3k2/1n1R4/3bBB2/1Pp5/4P3/P4PP1/R3K3 b - -","b6c8","d6d7 b7d7 f5d7"]],
 vork2: [
