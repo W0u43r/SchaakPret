@@ -347,8 +347,8 @@ function mixGroep(o) {
 }
 const mixTekst = (g) => `Deze ronde: ${g.goed} van ${g.totaal} goed`;
 function mixKiesLijst(o, m) {
-  const bekend = mixBekend(o), ls = mixGroep(o).ls, maten = [2, 4, 6].filter((n) => n < bekend.length);
-  return `<details id="mixkies"><summary></summary><div class="modus" role="group" aria-label="Aantal varianten">${maten.map((n) => `<button data-mixn="${n}">${n}</button>`).join("")}<button data-mixn="${bekend.length}">Alles</button></div><p id="mixhulp" aria-live="polite"></p>
+  const bekend = mixBekend(o), ls = mixGroep(o).ls;
+  return `<details id="mixkies"><summary></summary><p id="mixhulp" aria-live="polite"></p>
     ${bekend.map((l) => `<label><input type="checkbox" value="${l.id}" ${ls.includes(l) ? "checked" : ""}><span>${l.naam}</span><small>${m.keer(l)} van ${MIXKEER} goed</small></label>`).join("")}</details>`;
 }
 /* Aanvinken wat meedoet, op de pagina van de opening. */
@@ -357,11 +357,9 @@ function mixKiezer(o) {
   const toonKeus = () => {
     const g = mixGroep(o), n = vinkjes.filter((v) => v.checked).length; $("summary", vak).textContent = `Kies varianten (${n} van ${bekend.length})`; $("#mixhulp").textContent = n < 2 ? "Kies er minstens twee." : "";
     start.classList.toggle("uit", n < 2); start.setAttribute("aria-disabled", n < 2); start.textContent = n > 1 && g.goed && g.goed < g.totaal ? "Verder" : "Oefenen";
-    for (const b of vak.querySelectorAll("[data-mixn]")) b.setAttribute("aria-pressed", +b.dataset.mixn === n);
   };
   const bewaar = () => { const ids = vinkjes.filter((v) => v.checked).map((v) => v.value); if (ids.length > 1) Opslag.zetMixGroep(o.id, ids, mixGroep(o).tel); toonKeus(); };
   for (const v of vinkjes) v.onchange = bewaar;
-  for (const b of vak.querySelectorAll("[data-mixn]")) b.onclick = () => { const ids = mixVolgende(o, +b.dataset.mixn).map((l) => l.id); if (+b.dataset.mixn >= bekend.length) for (const v of vinkjes) v.checked = true; else { for (const l of bekend) if (ids.length < +b.dataset.mixn && !ids.includes(l.id)) ids.push(l.id); for (const v of vinkjes) v.checked = ids.includes(v.value); } bewaar(); };
   start.onclick = (e) => { if (start.classList.contains("uit")) { e.preventDefault(); vak.open = true; } }; toonKeus();
 }
 
