@@ -45,6 +45,8 @@ const Opslag = (() => {
     geefSterren(l, n) { if (n > (deel().lijnen[l] || 0)) { deel().lijnen[l] = n; bewaar(); } },
     /* Alle varianten door elkaar: hoe vaak elke variant in deze ronde al foutloos ging. */
     mixTel: (id) => ({ ...deel().mix?.[id] }), zetMixTel(id, tel) { const m = (deel().mix = deel().mix || {}); if (tel) m[id] = tel; else delete m[id]; (deel().mixt = deel().mixt || {})[id] = tijd(); bewaar(); },
+    /* De varianten die nu door elkaar meedoen (v) en hoe vaak ze in deze ronde foutloos gingen (tel). Zonder v kiest de app. */
+    mixGroep: (id) => deel().mixg?.[id] || {}, zetMixGroep(id, v, tel = {}) { (deel().mixg = deel().mixg || {})[id] = v ? { t: tijd(), v, tel } : { t: tijd() }; bewaar(); },
     wis() { d[d.modus] = { ...leeg(), w: tijd() }; bewaar(); },
     /* Voor het synchroniseren. Wie er speelt, geluid en licht of donker blijven per apparaat. */
     set naBewaren(f) { naBewaren = f; }, standaard: (s) => BEGIN.some((b) => Object.keys({ ...b, ...s }).every((k) => b[k] === s[k])),

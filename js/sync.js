@@ -34,6 +34,7 @@ const Sync = (() => {
       uit.mix = {}; uit.mixt = samen(h.mixt, o.mixt, hoogste);
       for (const k of new Set([...Object.keys(obj(h.mix)), ...Object.keys(obj(o.mix))])) { const th = obj(h.mixt)[k] || 0, to = obj(o.mixt)[k] || 0, m = th === to ? samen(obj(h.mix)[k], obj(o.mix)[k], hoogste) : obj(th > to ? h.mix : o.mix)[k]; if (m) uit.mix[k] = m; }
     }
+    if (h.mixg || o.mixg) uit.mixg = samen(h.mixg, o.mixg, (x, y) => ((x.t || 0) !== (y.t || 0) ? (x.t > y.t ? x : y) : grootste(x, y)));
     if (h.her && o.her) uit.her = h.her.d !== o.her.d ? (h.her.d > o.her.d ? h.her : o.her) : { d: h.her.d, n: Math.max(h.her.n, o.her.n) };
     const p = pad(obj(b).pad, h.pad, o.pad); if (p) uit.pad = p; return uit;
   }

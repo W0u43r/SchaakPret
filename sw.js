@@ -1,5 +1,5 @@
 /* Offline spelen: eerst het netwerk proberen, anders de bewaarde versie. Bij elke wijziging CACHE ophogen, en ook ?v= in index.html. */
-const CACHE = "schaakpret-33";
+const CACHE = "schaakpret-34";
 const NODIG = ["./", "index.html", "css/stijl.css", "manifest.json", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "motor/stockfish-19-lite-single.js", "motor/stockfish-19-lite-single.wasm",
   ...["schaak", "denk", "openingen", "evaluaties", "maia", "straf", "bord", "opslag", "sync", "motor", "uitleg", "namen", "regels", "beginnen", "plannen", "opgaven", "stellingen", "stellingen-extra", "stellingen-club", "ookgoed", "voorbeelden", "landschap", "leerpad", "partijen", "naspelen", "waarschijnlijk", "oefenpartij", "planvragen", "planoefen", "eigen", "app"].map((n) => `js/${n}.js`)];

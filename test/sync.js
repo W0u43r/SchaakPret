@@ -45,6 +45,11 @@ async function vast() {
   // Elk apparaat verwijdert een andere speler: er blijft er altijd een over
   gist = null; a = apparaat(); b = apparaat(); a.koppel(); b.koppel(); await allesGelijk([a, b], "start"); klok += 1e4; a.O.wegSpeler("volw"); b.O.wegSpeler("kind"); await allesGelijk([a, b], "allebei weg"); eis(a.O.spelers.length === 1, "een speler blijft over");
 }
+/* Gekozen varianten: de laatste keuze geldt, ook als die leeg is. */
+async function groep() {
+  gist = null; const a = apparaat(), b = apparaat(); a.koppel(); b.koppel(); klok += 1e4; a.O.zetMixGroep("m", ["x", "y"], { x: 1 }); await allesGelijk([a, b], "groep"); eis(b.O.mixGroep("m").v?.length === 2 && b.O.mixGroep("m").tel.x === 1, "groep mee");
+  klok += 1e4; b.O.zetMixGroep("m", ["z", "y"]); await allesGelijk([a, b], "groep nieuw"); eis(a.O.mixGroep("m").v.join() === "z,y" && !a.O.mixGroep("m").tel.x, "groep vervangen"); klok += 1e4; a.O.zetMixGroep("m", null); await allesGelijk([a, b], "groep leeg"); eis(!b.O.mixGroep("m").v, "groep gewist");
+}
 /* Willekeurig spelen op drie apparaten, soms tegelijk synchroniseren (de een overschrijft dan de ander). */
 async function toeval(keer) {
   for (let n = 0; n < keer; n++) {
@@ -61,4 +66,4 @@ async function toeval(keer) {
   }
 }
 let verlies = 0, totaal = 0;
-vast().then(() => toeval(300)).then(() => print(controles, "controles, fouten:", fout, `| teller bij gelijktijdig synchroniseren: ${verlies} van ${totaal} gemist`), (e) => print("STUK", e, e.stack));
+vast().then(groep).then(() => toeval(300)).then(() => print(controles, "controles, fouten:", fout, `| teller bij gelijktijdig synchroniseren: ${verlies} van ${totaal} gemist`), (e) => print("STUK", e, e.stack));

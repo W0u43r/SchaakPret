@@ -227,7 +227,7 @@ function opening(o) {
   scherm.innerHTML = `<a class="terug" href="#/openingen">‹ Alle openingen</a><div class="opening"><div>${Bord.mini(naarStand(ls[0].zetten, beginStand(o)), o.kant === "b")}
     <h2>${Opslag.kind ? "Zo speel je het" : "De ideeën"}</h2><ul class="plan">${T(o.plan).map((p) => `<li>${p}</li>`).join("")}</ul></div>
     <div><h1>${o.naam}</h1><p class="zetten">${o.zetten}</p><p class="kort">${T(o.kort)}</p>
-    ${ls.length > 1 ? `<div class="mixrij"><div><h3>Alle varianten door elkaar</h3>${sterren(mixSter(o))}<p>${m.goed ? `${m.goed} van ${m.totaal} goed. ` : mixSter(o) >= 3 ? "Je hebt deze opening onder de knie. " : "Doe elke variant twee keer foutloos, dan heb je deze opening onder de knie. "}${m.nieuw.length ? `Je moet nog ${aantal(m.nieuw.length)} leren.` : ""}</p></div>${geleerd > 1 ? `<a class="knop ${m.nieuw.length || mixSter(o) >= 3 ? "" : "hoofd"}" href="#/${o.id}/mix">${m.goed ? "Verder" : "Oefenen"}</a>` : ""}</div>` : ""}
+    ${ls.length > 1 ? `<div class="mixvak"><div class="mixrij"><div><h3>Varianten door elkaar</h3>${sterren(mixSter(o))}<p>${m.goed ? `${m.goed} van ${m.totaal} goed. ` : mixSter(o) >= 3 ? "Je hebt deze opening onder de knie. " : "Doe elke variant twee keer foutloos, dan heb je deze opening onder de knie. Dat mag in kleine rondes. "}${m.nieuw.length ? `Je moet nog ${aantal(m.nieuw.length)} leren.` : ""}</p></div>${geleerd > 1 ? `<a class="knop ${m.nieuw.length || mixSter(o) >= 3 ? "" : "hoofd"}" id="mixstart" href="#/${o.id}/mix">Oefenen</a>` : ""}</div>${geleerd > 2 ? mixKiesLijst(o, m) : ""}</div>` : ""}
     <section class="tegen">${ELOSCHUIF}<p id="dekking"></p></section>
     <div class="mixrij"><div><h3>Meest gespeeld</h3><p>Je tegenstander speelt wat je op <span id="kanselo"></span> het vaakst tegenkomt, de gewoonste zetten eerst.</p></div><a class="knop" href="#/${o.id}/kans">Oefenen</a></div>
     <div class="mixrij" id="strafrij"><div><h3>Straf de fout</h3><p id="straftekst"></p></div><a class="knop" href="#/${o.id}/straf">Oefenen</a></div>
@@ -235,7 +235,7 @@ function opening(o) {
     <div class="mixrij"><div><h3>Oefenpartij</h3><p>Speel deze opening in een hele partij, tegen iemand met de rating van de schuif.</p></div><a class="knop" href="#/${o.id}/partij">Spelen</a></div>
     <h2>Varianten</h2><ol class="varianten">${ls.map((l) => { const n = lijnSter(o, l); return `<li><div><h3>${l.naam}</h3>${sterren(n)}<p>${T(l.intro)}</p><p class="kansregel">Kans: <span data-kans="${l.id}"></span></p></div>
       <div class="knoppen"><a class="knop ${n ? "" : "hoofd"}" href="#/${o.id}/${l.id}/leer" aria-label="Leren: ${l.naam}">Leren</a><a class="knop ${n ? "hoofd" : ""}" href="#/${o.id}/${l.id}/oefen" aria-label="Oefenen: ${l.naam}">Oefenen</a></div></li>`; }).join("")}</ol><div id="mist"></div><p class="voet">Kansen geschat door Maia, een schaakprogramma dat leerde van miljoenen partijen van gewone spelers. De rating is die van Lichess.</p></div></div>`;
-  eloSchuif(() => toonKansen(o));
+  eloSchuif(() => toonKansen(o)); mixKiezer(o);
 }
 
 /* ---------- Training ---------- */
@@ -334,27 +334,62 @@ async function speelVariant(o, l, modus) {
   if ($("#weer")) $("#weer").onclick = toon;
 }
 
-/* Door elkaar: steeds een variant die nog niet twee keer foutloos ging, liefst niet twee keer dezelfde na elkaar. */
+/* Door elkaar gaat in rondes met een paar varianten, zelf gekozen of de eerste die nog niet af zijn. */
+const MIXGROEP = 4, mixBekend = (o) => lijnen(o).filter((l) => lijnSter(o, l) >= 1);
+/* De volgende ronde: eerst wat nog niet twee keer foutloos ging, en altijd minstens twee om te kunnen wisselen. */
+function mixVolgende(o, n = MIXGROEP) {
+  const m = mixStand(o), bekend = mixBekend(o), open = bekend.filter((l) => m.keer(l) < MIXKEER), rest = bekend.filter((l) => !open.includes(l));
+  return open.length ? [...open.slice(0, n), ...rest.slice(0, Math.max(0, 2 - open.length))] : bekend.slice(0, n);
+}
+function mixGroep(o) {
+  const g = Opslag.mixGroep(o.id), bekend = mixBekend(o), zelf = g.v ? bekend.filter((l) => g.v.includes(l.id)) : [], gekozen = zelf.length > 1, ls = gekozen ? zelf : mixVolgende(o), tel = gekozen ? g.tel || {} : {}, keer = (l) => Math.min(MIXKEER, tel[lijnId(o, l)] || 0);
+  return { ls, tel, keer, gekozen, goed: ls.reduce((n, l) => n + keer(l), 0), totaal: ls.length * MIXKEER };
+}
+const mixTekst = (g) => `Deze ronde: ${g.goed} van ${g.totaal} goed`;
+function mixKiesLijst(o, m) {
+  const bekend = mixBekend(o), ls = mixGroep(o).ls, maten = [2, 4, 6].filter((n) => n < bekend.length);
+  return `<details id="mixkies"><summary></summary><div class="modus" role="group" aria-label="Aantal varianten">${maten.map((n) => `<button data-mixn="${n}">${n}</button>`).join("")}<button data-mixn="${bekend.length}">Alles</button></div><p id="mixhulp" aria-live="polite"></p>
+    ${bekend.map((l) => `<label><input type="checkbox" value="${l.id}" ${ls.includes(l) ? "checked" : ""}><span>${l.naam}</span><small>${m.keer(l)} van ${MIXKEER} goed</small></label>`).join("")}</details>`;
+}
+/* Aanvinken wat meedoet, op de pagina van de opening. */
+function mixKiezer(o) {
+  const vak = $("#mixkies"); if (!vak) return; const bekend = mixBekend(o), start = $("#mixstart"), vinkjes = [...vak.querySelectorAll("input")];
+  const toonKeus = () => {
+    const g = mixGroep(o), n = vinkjes.filter((v) => v.checked).length; $("summary", vak).textContent = `Kies varianten (${n} van ${bekend.length})`; $("#mixhulp").textContent = n < 2 ? "Kies er minstens twee." : "";
+    start.classList.toggle("uit", n < 2); start.setAttribute("aria-disabled", n < 2); start.textContent = n > 1 && g.goed && g.goed < g.totaal ? "Verder" : "Oefenen";
+    for (const b of vak.querySelectorAll("[data-mixn]")) b.setAttribute("aria-pressed", +b.dataset.mixn === n);
+  };
+  const bewaar = () => { const ids = vinkjes.filter((v) => v.checked).map((v) => v.value); if (ids.length > 1) Opslag.zetMixGroep(o.id, ids, mixGroep(o).tel); toonKeus(); };
+  for (const v of vinkjes) v.onchange = bewaar;
+  for (const b of vak.querySelectorAll("[data-mixn]")) b.onclick = () => { const ids = mixVolgende(o, +b.dataset.mixn).map((l) => l.id); if (+b.dataset.mixn >= bekend.length) for (const v of vinkjes) v.checked = true; else { for (const l of bekend) if (ids.length < +b.dataset.mixn && !ids.includes(l.id)) ids.push(l.id); for (const v of vinkjes) v.checked = ids.includes(v.value); } bewaar(); };
+  start.onclick = (e) => { if (start.classList.contains("uit")) { e.preventDefault(); vak.open = true; } }; toonKeus();
+}
+
+/* Steeds een variant uit de ronde die nog niet twee keer foutloos ging, liefst niet twee keer dezelfde na elkaar. */
 function mix(o) {
-  const bekend = lijnen(o).filter((l) => lijnSter(o, l) >= 1), m = mixStand(o); if (!bekend.length) return opening(o);
-  let keus = bekend.filter((l) => m.keer(l) < MIXKEER); if (!keus.length) keus = bekend;
-  if (keus.length > 1) keus = keus.filter((l) => l !== mix.vorige); const laag = Math.min(...keus.map(m.keer)); keus = keus.filter((l) => m.keer(l) === laag);
+  if (!mixBekend(o).length) return opening(o); let g = mixGroep(o);
+  if (!g.gekozen || g.goed === g.totaal) { Opslag.zetMixGroep(o.id, g.ls.map((l) => l.id)); g = mixGroep(o); }
+  let keus = g.ls.filter((l) => g.keer(l) < MIXKEER);
+  if (keus.length > 1) keus = keus.filter((l) => l !== mix.vorige); const laag = Math.min(...keus.map(g.keer)); keus = keus.filter((l) => g.keer(l) === laag);
   /* Loten naar kans: wat je op deze rating vaak tegenkomt, is eerder aan de beurt. */
   const kans = variantKans(o).per, lot = keus.map((l) => Math.max(.03, kans.get(l).p)); let r = Math.random() * lot.reduce((a, b) => a + b, 0), n = 0; while (n < lot.length - 1 && (r -= lot[n]) > 0) n++;
   mix.vorige = keus[n];
-  speelVariant(o, mix.vorige, "mix"); $("#titel").textContent = "Welke variant wordt het?"; $("#titel").insertAdjacentHTML("afterend", `<p class="zetten" id="mixtel">${m.goed} van ${m.totaal} goed</p>`);
+  speelVariant(o, mix.vorige, "mix"); $("#titel").textContent = "Welke variant wordt het?"; $("#titel").insertAdjacentHTML("afterend", `<p class="zetten" id="mixtel">${mixTekst(g)}</p>`);
 }
 function mixKlaar(o, l, schoon) {
-  const id = mixId(o), k = lijnId(o, l), voor = mixStand(o), had = onderDeKnie(o); $("#titel").textContent = l.naam;
-  if (schoon) Opslag.zetMixTel(id, { ...voor.tel, [k]: voor.keer(l) + 1 });
-  const m = mixStand(o); $("#mixtel").textContent = `${m.goed} van ${m.totaal} goed`;
+  const id = mixId(o), k = lijnId(o, l), voor = mixStand(o), had = onderDeKnie(o), oud = mixGroep(o); $("#titel").textContent = l.naam;
+  if (schoon) { Opslag.zetMixTel(id, { ...voor.tel, [k]: Math.min(MIXKEER, voor.keer(l) + 1) }); Opslag.zetMixGroep(o.id, oud.ls.map((x) => x.id), { ...oud.tel, [k]: oud.keer(l) + 1 }); }
+  const m = mixStand(o), g = mixGroep(o), af = g.goed === g.totaal; $("#mixtel").textContent = mixTekst(g);
+  const volgende = af ? mixVolgende(o, g.ls.length) : [], meer = volgende.some((x) => m.keer(x) < MIXKEER); if (af) Opslag.zetMixGroep(o.id, null);
   if (m.goed === m.totaal) {
-    Opslag.geefSterren(id, 3); Opslag.zetMixTel(id, null); $("#titel").textContent = o.naam;
+    Opslag.geefSterren(id, 3); Opslag.zetMixTel(id, null); Opslag.zetMixGroep(o.id, null); $("#titel").textContent = o.naam;
     $("#verhaal").innerHTML = `<div class="blok klaar">${sterren(3)}<strong>${o.naam} onder de knie</strong><p>Je hebt alle varianten twee keer foutloos door elkaar gespeeld.</p></div>${had ? "" : `<div class="blok prijs">${medaille(KNIESTUK[o.kant])}<div><strong>Nieuwe badge: ${o.naam} onder de knie</strong><p>Je vindt hem bij je <a href="#/badges">badges</a>.</p></div></div>`}`;
     $("#acties").innerHTML = `<a class="knop hoofd" href="#/${o.id}">Klaar</a><button class="knop" id="weer">Nog een ronde</button>`;
-  } else if (m.nieuw.length && m.goed === m.totaal - m.nieuw.length * MIXKEER) {
-    $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Alles wat je geleerd hebt, zit erin", `Leer nog ${aantal(m.nieuw.length)} om deze opening onder de knie te krijgen.`));
-    $("#acties").innerHTML = `<a class="knop hoofd" href="#/${o.id}/${m.nieuw[0].id}/leer">Nieuwe variant leren</a><a class="knop" href="#/${o.id}">Klaar</a>`;
+  } else if (af) {
+    const over = m.totaal / MIXKEER - lijnen(o).filter((x) => m.keer(x) >= MIXKEER).length;
+    $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Deze ronde zit erin", `Nog ${aantal(over)} te gaan, dan heb je deze opening onder de knie.${meer ? "" : ` Leer eerst ${m.nieuw.length === 1 ? "de laatste variant" : "een nieuwe variant"}.`}`));
+    $("#acties").innerHTML = `${meer ? '<button class="knop hoofd" id="verderop">Volgende ronde</button>' : m.nieuw.length ? `<a class="knop hoofd" href="#/${o.id}/${m.nieuw[0].id}/leer">Nieuwe variant leren</a>` : ""}<button class="knop" id="nogeens">Zelfde varianten nog eens</button><a class="knop" href="#/${o.id}">Klaar</a>`;
+    const begin = (ls) => () => { Opslag.zetMixGroep(o.id, ls.map((x) => x.id)); toon(); }; if (meer) $("#verderop").onclick = begin(volgende); $("#nogeens").onclick = begin(g.ls);
   } else {
     if (!schoon) $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Deze variant komt nog terug", "Alleen een foutloze beurt telt mee."));
     $("#acties").innerHTML = '<button class="knop hoofd" id="weer">Volgende</button>';

@@ -178,7 +178,8 @@ c5 O-O: Koning veilig. Laat zwart maar kiezen wat hij ruilt. | Rokeer. Alles sta
 > Zwart wacht af, maar meestal komt ...d5 alsnog. Dan speel je gewoon de ruilvariant. | Zwart doet het in een andere volgorde. Jij speelt je eigen zetten!
 d4 e6: Kan van alles worden. | Zwart wacht nog even.
 c4: Je speelt je eigen opzet. | Gewoon jouw zet.
-Nf6 Nc3 d5 cxd5 exd5 Bg5 Be7 e3 O-O Bd3
+Nf6 Nc3 d5: Nu komt de d-pion alsnog. | Daar is de pion toch!
+cxd5 exd5 Bg5 Be7 e3 O-O Bd3
 = Dit is precies de ruilvariant, in een andere volgorde. Ga verder met Dc2 en Pge2. | Zie je? Dit ken je al!
 `},
 {
@@ -528,7 +529,8 @@ Nf6 Bg5: Valt het paard aan. Na Lxf6 krijgt zwart een gebroken pionnenstelling. 
 
 # d6ld7 | Steinitz Defense met ...Ld7
 > Zwart ontwikkelt eerst en slaat dan pas. Jij houdt meer ruimte.
-e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 exd4 Nxd4 Nf6: Valt e4 aan.
+e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 exd4 Nxd4: Pakt de pion terug. Je paard staat sterk in het midden.
+Nf6: Valt e4 aan.
 O-O: Koning veilig. De pion op e4 is gedekt.
 Be7 Re1: Dekt e4 nog een keer.
 O-O Bf1: Houd de loper. Met meer ruimte wil je niet te veel ruilen.
@@ -538,7 +540,8 @@ O-O Bf1: Houd de loper. Met meer ruimte wil je niet te veel ruilen.
 > In een andere volgorde kom je weer bij de Tarrasch Trap. | Kijk goed, want er komt weer een valletje!
 e4 e5 Nf3 Nc6 Bb5 Nf6 O-O d6: Dekt e5. | Zwart beschermt e5.
 d4: Valt e5 aan. | Val e5 aan!
-Bd7 Nc3 Be7 Re1 O-O Bxc6
+Bd7 Nc3: Ontwikkelt en dekt e4. | Je paard beschermt e4.
+Be7 Re1 O-O Bxc6
 = Dezelfde stelling als bij de Tarrasch Trap: e5 valt straks. | Dit ken je van de val van Tarrasch!
 
 # b5 | Zwart jaagt meteen met ...b5 | k
@@ -614,7 +617,8 @@ e6 Ne5: Het sterke paardveld.
 > Je speelt gewoon je vaste opstelling. | Maakt niet uit wat zwart doet: jij zet je eigen stelling op.
 d4 e6: Zwart wacht af. | Zwart wacht nog even.
 Bf4: Je vaste zet. | Je loper gaat zoals altijd naar f4.
-d5 e3: Dekt d4 en opent de weg voor de andere loper. | Maak de driehoek af.
+d5: De loper op c8 zit nu achter zijn eigen pionnen. | Zijn loper zit nu opgesloten!
+e3: Dekt d4 en opent de weg voor de andere loper. | Maak de driehoek af.
 Nf6 Nf3: Ontwikkelt en kijkt naar e5. | Je paard kijkt naar e5.
 Bd6 Bg3: Laat zwart maar ruilen. Dan krijg jij de open h-lijn. | Loper terug. Slaat zwart? Dan krijgt je toren een open lijn!
 O-O Bd3: Gericht op h7. | Je loper kijkt naar de koning.
@@ -1215,7 +1219,8 @@ Qxd5 Nf3 e5 Nc3 Bb4 Bd2
 e4 c5 d4 cxd4 c3 dxc3 Nxc3 d6: Stevig. | Zwart houdt e5 in de gaten.
 Nf3: Ontwikkelt. | Je paard naar buiten.
 Nf6 Bc4: Gericht op f7. | Je loper kijkt naar f7.
-Nc6 e5 dxe5 Qxd8+ Nxd8 Nb5
+Nc6: Natuurlijk, maar te vroeg. | Dit is de fout!
+e5 dxe5 Qxd8+ Nxd8 Nb5
 = Je dreigt Pc7+. Zo win je minstens je pion terug. | Je paard dreigt een vork op c7!
 
 # e6lb4 | ...e6 en ...Lb4
@@ -1542,7 +1547,8 @@ Qe2 Nc6: Ontwikkelt en wil naar d4, waar het paard de dame aanvalt. | Je paard w
 > Je pakt de pion meteen terug. | Pak je pion gewoon terug.
 e4 d5 exd5 Nf6 Bc4: Dekt d5 even. | De loper beschermt d5.
 Nxd5: Pion terug. | Pak je pion terug!
-Nf3 Nb6 Bb3 Nc6 O-O Bf5
+Nf3: Wit ontwikkelt en maakt de rokade klaar. | Wit brengt zijn paard naar buiten.
+Nb6 Bb3 Nc6 O-O Bf5
 = Je komt in de variant met 3.Pf3 en Lc4. | Dit ken je al!
 
 # c4pc3 | Icelandic Gambit: wit slaat niet op e6
@@ -1682,7 +1688,8 @@ Nf3 O-O Be2 d6 h3 Nbd7 O-O Qe8
 > Een andere volgorde naar de hoofdvariant. | Een omweg naar je eigen opening.
 d4 Nf6 Nf3 g6 c4 Bg7 Nc3: Nu dreigt e4. | Wit maakt zich klaar voor e4.
 O-O: Koning veilig. | Rokeer.
-e4 d6 Be2 e5
+e4 d6: Houdt e5 tegen en opent de weg voor je loper op c8. | Je pion bewaakt e5.
+Be2 e5
 = Je bent terug in de Classical Variation. | Dit is weer jouw stelling!
 
 # e3 | Wit speelt 2.e3 | k
@@ -2490,12 +2497,13 @@ for (const o of OPENINGEN) {
         const z = Schaak.vind(l.s, san); if (!z) throw new Error(`${o.id}/${l.id}: ${san} kan niet`);
         const voor = Schaak.sleutel(l.s), echt = Schaak.schrijf(l.s, z);
         l.s = Schaak.doe(l.s, z);
+        /* Uitleg hoort bij de zet, niet alleen bij de stelling: met een andere volgorde is de laatste zet een andere. */
         const k = Schaak.sleutel(l.s);
-        if (p >= 0 && i === wat.length - 1 && !uitleg[k]) uitleg[k] = deel(r.slice(p + 1));
+        if (p >= 0 && i === wat.length - 1 && !uitleg[k + echt]) uitleg[k + echt] = deel(r.slice(p + 1));
         l.zetten.push({ san: echt, van: z.van, naar: z.naar, voor, na: k });
       });
     }
   }
-  for (const v of lijst) { delete v.s; for (const z of v.zetten) z.tekst = uitleg[z.na] || null; v.kindEinde = v.kindEinde || v.zetten.length; }
+  for (const v of lijst) { delete v.s; for (const z of v.zetten) z.tekst = uitleg[z.na + z.san] || null; v.kindEinde = v.kindEinde || v.zetten.length; }
   o.lijnen = lijst;
 }
