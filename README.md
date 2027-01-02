@@ -22,7 +22,7 @@ Leren schaken en openingen oefenen, met een eigen plek voor elke speler. Start `
 - `js/landschap.js` tekeningen boven de werelden
 - `js/regels.js` leerspelletjes, `js/opgaven.js` hun opgaven (gemaakt door `test/maak-levels.js`), `js/stellingen.js` 333 stellingen, de meeste uit eigen partijen, nagerekend met Stockfish; `js/stellingen-extra.js` 403 stellingen uit oefenpartijen van Stockfish tegen zichzelf, `js/stellingen-club.js` stellingen voor clubspelers, `js/plannen.js` opgaven over plannen maken
 - `js/schaak.js` schaakregels, `js/denk.js` kleine rekenaar die ziet of een foute zet materiaal kost
-- `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen
+- `js/motor.js` Stockfish in een worker (`motor/`), `js/partijen.js` Lichess-partijen, fouten zoeken en doorspelen na een variant (oordeel per zet, zet terug, partij bekijken)
 - Pagina `#/partijen/<tempo>/tegen-<opening>`: antwoorden van tegenstanders, eigen score, advies uit de app (anders Stockfish) en de stand na tien zetten
 - `js/uitleg.js` zegt waarom een zet goed is (alleen narekenbare redenen); controle: `jsc test/uitleg.js`
 - `mac-app/bouw.sh` bouwt `SchaakPret.app`; na elke wijziging opnieuw draaien

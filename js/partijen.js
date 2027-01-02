@@ -279,25 +279,59 @@ async function oefenFouten(soort) {
   $("#acties").innerHTML = `<a class="knop hoofd" href="#/partijen/${soort}">Terug naar mijn partijen</a>`;
 }
 
-/* Na een variant doorspelen tegen Stockfish. */
+/* Na een variant doorspelen tegen Stockfish, met een oordeel over elke eigen zet. */
 const NIVEAUS = [["Makkelijk", 0, "depth 2"], ["Gemiddeld", 5, "depth 6 movetime 300"], ["Sterk", 20, "movetime 700"]];
 let niveau = null;
 async function doorspelen(o, l) {
-  tafel(o, "Speel verder", `#/${o.id}`); if (niveau === null) niveau = Opslag.kind ? 0 : 1;
-  const zwart = o.kant === "b", bord = Bord.maak($("#bord"), (z) => { bord.vrij(false); bord.speel(z); Geluid("zet"); beurt(); }), gezien = {}, zs = zettenVan(l); $("#balk").hidden = true;
-  bord.zetStelling(naarStand(zs, zs.length), { zwart }); const r = ronde, balk = evalBalk(); let klaar = false; balk(evalVan(o, l, zs.length), zwart);
-  /* De balk loopt mee: een korte berekening na elke zet, voordat Stockfish zijn eigen zet zoekt. */
-  const meet = (s) => Motor.kansVan(s, "depth 12 movetime 300").then((a) => { if (r === ronde && s === bord.stelling) { const k = s.beurt === "w" ? 1 : -1; balk({ cp: a.cp * k, mat: a.mat * k }, zwart); } }).catch(() => {});
-  $("#acties").innerHTML = `<label>Niveau <select id="niveau">${NIVEAUS.map((n, i) => `<option value="${i}" ${i === niveau ? "selected" : ""}>${n[0]}</option>`).join("")}</select></label><button class="knop" id="weer">Opnieuw</button>`;
-  $("#niveau").onchange = (e) => { niveau = +e.target.value; }; $("#weer").onclick = toon;
-  async function beurt() {
-    const s = bord.stelling, k = Schaak.sleutel(s), stukken = s.bord.filter((x) => x && !"kK".includes(x)); gezien[k] = (gezien[k] || 0) + 1; meet(s);
-    let uit = ""; if (!Schaak.zetten(s).length) uit = Schaak.schaak(s) ? (s.beurt === o.kant ? "Stockfish zet je mat" : "Schaakmat, jij wint!") : "Pat, gelijkspel"; else if (gezien[k] >= 3) uit = "Drie keer dezelfde stelling, gelijkspel"; else if (!stukken.length || (stukken.length === 1 && /[nb]/i.test(stukken[0]))) uit = "Te weinig stukken om mat te zetten, gelijkspel";
-    if (uit) { if (!klaar) Geluid("klaar"); klaar = true; $("#verhaal").innerHTML = blok("klaar", uit, ""); return; }
-    if (s.beurt === o.kant) { $("#verhaal").innerHTML = blok("jij", "Jij bent aan zet", "Kies je eigen plan."); bord.vrij(true); return; }
-    $("#verhaal").innerHTML = blok("", "Stockfish denkt na…", "");
-    try { const [, sterk, go] = NIVEAUS[niveau], [a] = await Promise.all([Motor.vraag(s, go, sterk), new Promise((ok) => setTimeout(ok, 500))]); if (r !== ronde) return; bord.speel(a.zet); Geluid("zet"); beurt(); }
-    catch (e) { if (r === ronde) $("#verhaal").innerHTML = blok("fout", "Stockfish kon niet laden", "Controleer je internet en druk op Opnieuw."); }
+  tafel(o, "Speel verder", `#/${o.id}`); if (niveau === null) niveau = Opslag.kind ? 0 : 1; $("#balk").hidden = true;
+  const r = ronde, ik = o.kant, zwart = ik === "b", zs = zettenVan(l), begin = naarStand(zs, zs.length), spel = [], bord = Bord.maak($("#bord"), (z) => { if (s.beurt === ik && !kijkt) doe(z); });
+  /* nr verandert bij elke zet en elke terugname; wat daarvoor is uitgerekend, telt dan niet meer. */
+  let s = begin, nr = 0, kijkt = false, klonk = false; bord.zetStelling(s, { zwart }); balkHier()(evalVan(o, l, zs.length), zwart);
+  const teken = (x) => (x.weg >= .3 ? "??" : x.weg >= .2 ? "?" : ""), eigen = () => spel.some((x) => x.s.beurt === ik);
+  const regel = () => { $("#zettenlijst").textContent = reeks([...zs.map((z) => z.san), ...spel.map((x) => x.san + teken(x))]); };
+  /* Wat de laatste eigen zet waard was. */
+  const oordeel = () => {
+    const x = spel.filter((y) => y.s.beurt === ik).pop(); if (!x) return ""; if (x.weg === undefined) return blok("", `Jouw zet ${nl(x.san)}`, x.stuk ? "" : "Wordt nagekeken…");
+    const beste = x.beste && Schaak.schrijf(x.s, x.beste), zelfde = beste === x.san, fout = x.weg >= .2;
+    return blok(fout ? "fout" : x.weg >= .1 ? "" : "goed", `Jouw zet ${nl(x.san)}: ${zelfde ? "de beste zet" : x.weg >= .3 ? "een blunder" : fout ? "een fout" : x.weg >= .1 ? "niet de beste" : "goed"}`, !zelfde && x.weg >= .1 && beste ? `Beter was <b>${nl(beste)}</b>. Stand ${waardeTekst(x.w, zwart)} in plaats van ${waardeTekst(x.top, zwart)}.` : "");
+  };
+  const uitslag = () => {
+    const st = s.bord.filter((x) => x && !"kK".includes(x)), k = Schaak.sleutel(s);
+    if (!Schaak.zetten(s).length) return Schaak.schaak(s) ? (s.beurt === ik ? "Stockfish zet je mat" : "Schaakmat, jij wint!") : "Pat, gelijkspel";
+    if ([...spel.map((x) => x.s), s].filter((t) => Schaak.sleutel(t) === k).length >= 3) return "Drie keer dezelfde stelling, gelijkspel";
+    return !st.length || (st.length === 1 && /[nb]/i.test(st[0])) ? "Te weinig stukken om mat te zetten, gelijkspel" : "";
+  };
+  function toonBeurt() {
+    const uit = uitslag(), x = spel[spel.length - 1], vorige = x && x.s.beurt !== ik ? `Stockfish speelde ${nl(x.san)}.` : "", aanZet = s.beurt === ik;
+    $("#verhaal").innerHTML = (uit ? blok("klaar", uit, vorige) : aanZet ? blok("jij", Schaak.schaak(s) ? "Je staat schaak" : "Jij bent aan zet", vorige || "Kies je eigen plan.") : blok("", "Stockfish denkt na…", "")) + oordeel(); regel();
+    $("#terugzet").disabled = !eigen(); $("#beste").disabled = !!uit || !aanZet; $("#bekijk").disabled = !spel.length; if (uit && !klonk) Geluid("klaar"); klonk = !!uit; return uit;
   }
-  beurt();
+  async function beurt() {
+    const n = ++nr, weg = () => r !== ronde || n !== nr, laatst = spel[spel.length - 1]; bord.pijl(); bord.vrij(false); const uit = toonBeurt(); toonStand(s, zwart);
+    if (!uit && s.beurt === ik) { bord.vrij(true); return; }
+    if (laatst?.s.beurt === ik && laatst.weg === undefined) {
+      const [a, b] = await Promise.all([meetStand(laatst.s), meetStand(s)]); if (a && b) { laatst.beste = a.zet; laatst.weg = a.zet && Schaak.schrijf(laatst.s, a.zet) === laatst.san ? 0 : a.kans + b.kans; laatst.w = waarde(b, true); laatst.top = waarde(a); } else laatst.stuk = true;
+      if (weg()) return; toonBeurt();
+    }
+    if (uit) return;
+    try { const [, sterk, go] = NIVEAUS[niveau], [a] = await Promise.all([Motor.vraag(s, go, sterk), new Promise((ok) => setTimeout(ok, 400))]); if (!weg()) doe(a.zet); }
+    catch { if (!weg()) $("#verhaal").innerHTML = blok("fout", "Stockfish kon niet laden", "Controleer je internet en druk op Opnieuw."); }
+  }
+  function doe(z) { spel.push({ s, z, san: Schaak.schrijf(s, z) }); bord.speel(z); Geluid("zet"); s = Schaak.doe(s, z); beurt(); }
+  /* Terug tot en met de laatste eigen zet, ook als Stockfish nog denkt of de partij uit is. */
+  function terug() { if (!eigen()) return; let x; do { x = spel.pop(); } while (x.s.beurt !== ik); s = x.s; stand(); beurt(); }
+  const stand = () => { const x = spel[spel.length - 1] || zs.length && { z: Schaak.vind(naarStand(zs, zs.length - 1), zs[zs.length - 1].san) }; bord.zetStelling(s, { zwart, laatste: x ? [x.z.van, x.z.naar] : [] }); };
+  async function beste() { const n = nr, a = await meetStand(s); if (r !== ronde || n !== nr || !a?.zet || kijkt) return; bord.pijl(a.zet.van, a.zet.naar); $("#verhaal").innerHTML = blok("jij", `De beste zet is ${nl(Schaak.schrijf(s, a.zet))}`, `Stand ${waardeTekst(waarde(a), zwart)}. ${a.lijn.length > 1 ? `Verwacht vervolg: ${a.lijn.slice(0, 5).reduce((u, z) => ({ s: Schaak.doe(u.s, z), t: [...u.t, nl(Schaak.schrijf(u.s, z))] }), { s, t: [] }).t.join(" ")}.` : ""}`) + oordeel(); }
+  /* De hele partij doorlopen en daarna verder spelen waar je was. */
+  async function bekijk() {
+    kijkt = true; nr++; bord.vrij(false); bord.pijl(); $("#verhaal").innerHTML = blok("", "Partij bekijken", "Loop met de knoppen of de pijltjestoetsen door de zetten. De pijl wijst de beste zet aan.");
+    const alle = [...zetRij(Schaak.begin(), zs.map((_, i) => Schaak.vind(naarStand(zs, i), zs[i].san))), ...spel], ga = naspelen(bord, alle, zwart, meetStand), n = nr;
+    $("#acties").innerHTML = '<button class="knop hoofd" id="verder">Verder spelen</button>'; $("#verder").onclick = () => { kijkt = false; stopNaspelen(); knoppen(); stand(); beurt(); };
+    for (let i = zs.length; i < alle.length; i++) { const x = alle[i]; if (x.weg === undefined) { const a = await meetStand(x.s), b = await meetStand(Schaak.doe(x.s, x.z)); if (r !== ronde || n !== nr) return; if (a && b) { x.beste = a.zet; x.weg = a.zet && Schaak.schrijf(x.s, a.zet) === x.san ? 0 : a.kans + b.kans; x.w = waarde(b, true); x.top = waarde(a); } } if (x.weg >= .1) ga.merk(i); }
+  }
+  function knoppen() {
+    $("#acties").innerHTML = `<button class="knop hoofd" id="terugzet">Zet terug</button><button class="knop" id="beste">Beste zet</button><button class="knop" id="bekijk">Bekijk partij</button><button class="knop" id="weer">Opnieuw</button><label>Niveau <select id="niveau">${NIVEAUS.map((n, i) => `<option value="${i}" ${i === niveau ? "selected" : ""}>${n[0]}</option>`).join("")}</select></label>`;
+    $("#terugzet").onclick = terug; $("#beste").onclick = beste; $("#bekijk").onclick = bekijk; $("#weer").onclick = toon; $("#niveau").onchange = (e) => { niveau = +e.target.value; };
+  }
+  knoppen(); beurt();
 }

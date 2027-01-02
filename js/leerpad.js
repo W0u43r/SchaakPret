@@ -406,6 +406,8 @@ function klaarScherm(kopje, tekst, n, extra, knoppen) {
 /* Het vakje dat op de kaart na dit vakje komt: volgende level, dan de baas, dan de volgende wereld. */
 const naLevel = (w, i) => { const v = i === "baas" ? [w + 1, 0] : i + 1 < WERELDEN[w].levels.length ? [w, i + 1] : [w, "baas"]; return WERELDEN[v[0]] && wereldOpen(v[0]) ? v : null; };
 const verderKnop = (w, i) => { const v = naLevel(w, i); return v ? `<a class="knop hoofd" href="#/pad/${v.join("/")}">Volgende</a>` : ""; };
+/* De knoppen na een level. Zonder drie sterren staat overdoen voorop. */
+const eindKnoppen = (w, i, n) => { const v = verderKnop(w, i); return n < 3 ? `<button class="knop hoofd" id="weer">Opnieuw voor 3 sterren</button>${v.replace(" hoofd", "")}<a class="knop" href="#/pad">Kaart</a>` : `${v}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`; };
 /* De uitleg van een level staat onder de titel; de oefening begint meteen. Is er een voorbeeld, dan staat daar een knop voor. */
 function uitlegRegel(l) { $("#titel").insertAdjacentHTML("afterend", `<div id="uitleg"><p>${l.tekst}</p>${VOORBEELD[l.sleutel] ? '<button class="link" id="voorbeeld" disabled>Bekijk het voorbeeld</button>' : ""}</div>`); }
 /* Belofte die klaar is als de speler het voorbeeld wil zien. De knop werkt alleen tijdens een opgave. */
@@ -429,7 +431,7 @@ async function speelLevel(w, i) {
     vertel("goed", f ? "Gelukt" : "Goed zo", speelStelling.reden); if (n + 1 < l.opgaven.length) { if (speelStelling.reden || speelStelling.kijk) { terugkijken(bord); await klik("Volgende"); stopNaspelen(); } else { $("#acties").innerHTML = ""; await wacht(900); } }
   }
   await wacht(500); const n = fouten === 0 ? 3 : fouten <= Math.ceil(l.opgaven.length / 3) ? 2 : 1; Opslag.pad.st[sterPlek(w, i)] = Math.max(n, levelSter(w, i)); const extra = beloon(voor);
-  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, `${verderKnop(w, i)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); terugkijken(bord);
+  klaarScherm("Level gehaald", [speelStelling.reden, n < 3 ? "Zonder fouten krijg je drie sterren." : ""].filter(Boolean).join(" "), n, extra, eindKnoppen(w, i, n)); terugkijken(bord);
 }
 
 /* Opgaven die niet in een keer goed gingen, komen terug bij Fouten oefenen. Een verwijzing is wereld-id/level/opgave. */
@@ -481,7 +483,7 @@ async function speelPartij(b, gewonnen, voor, baas) {
   } else uitlegRegel(b);
   const gezien = {}, hij = ik === "w" ? "b" : "w", mijn = ik === "w" ? 0 : 1;
   const klaar = (kopje, tekst, wint) => { eind(kopje, tekst, wint); if (terugkijk && rij.length) partijTerug(bord, rij, ik === "b"); };
-  const eind = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, `${verderKnop(...b.hier)}<button class="knop" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>`); };
+  const eind = (kopje, tekst, wint) => { if (!wint) return klaarScherm(kopje, tekst, 0, "", '<button class="knop hoofd" id="weer">Nog een keer</button><a class="knop" href="#/pad">Kaart</a>'); const n = baas || beurten <= b.par ? 3 : 2; if (Schaak.schaak(s) && !Schaak.zetten(s).length) telMat(); gewonnen(n); const extra = beloon(voor); klaarScherm(kopje, tekst || (n < 3 ? `Lukt het ook in ${b.par} zetten?` : ""), n, extra, eindKnoppen(...b.hier, n)); };
   /* Punten die jij en de baas hebben geslagen. */
   const buit = () => { const som = (t, k) => t.bord.reduce((a, p) => a + (p && Schaak.kleur(p) === k ? Regels.W[p.toLowerCase()] : 0), 0), b0 = Schaak.lees(fen); return [hij, ik].map((k) => Math.max(0, som(b0, k) - som(s, k))); };
   /* Telt per kleur hoe vaak er schaak is gegeven. */

@@ -328,8 +328,8 @@ async function speelVariant(o, l, modus) {
   /* Na de laatste variant houdt het op; hij begint niet weer vooraan. */
   const rest = lijnen(o), volgende = rest[rest.indexOf(l) + 1], open = rest.filter((x) => lijnSter(o, x) < 2).length, einde = !leer && !opPad && !volgende, naarMix = einde && !open && rest.length > 1 && mixSter(o) < 3;
   if (einde) $("#verhaal").insertAdjacentHTML("beforeend", blok("", open ? "Dit was de laatste variant" : "Je hebt alle varianten gehad", open ? `Je hebt er nog ${open} over. Die vind je in de lijst.` : naarMix ? "Doe ze nu door elkaar, dan krijg je deze opening onder de knie." : ""));
-  $("#acties").innerHTML = leer ? `<a class="knop hoofd" href="#/${o.id}/${l.id}/oefen">Nu uit het hoofd</a>${opPad ? verderKnop(...opPad).replace(" hoofd", "") : ""}`
-    : `${opPad ? verderKnop(...opPad) : !schoon ? "" : volgende ? `<a class="knop hoofd" href="#/${o.id}/${volgende.id}/leer">Volgende variant</a>` : `<a class="knop hoofd" href="#/${o.id}${naarMix ? "/mix" : ""}">${naarMix ? "Door elkaar oefenen" : "Klaar"}</a>`}<button class="knop ${schoon || opPad ? "" : "hoofd"}" id="weer">Nog een keer</button><a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder tegen Stockfish</a>`;
+  $("#acties").innerHTML = leer ? `<a class="knop hoofd" href="#/${o.id}/${l.id}/oefen">Nu uit het hoofd${opPad ? ", voor 3 sterren" : ""}</a>${opPad ? verderKnop(...opPad).replace(" hoofd", "") : ""}<a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder met analyse</a>`
+    : `${opPad ? (schoon ? verderKnop(...opPad) : "") : !schoon ? "" : volgende ? `<a class="knop hoofd" href="#/${o.id}/${volgende.id}/leer">Volgende variant</a>` : `<a class="knop hoofd" href="#/${o.id}${naarMix ? "/mix" : ""}">${naarMix ? "Door elkaar oefenen" : "Klaar"}</a>`}<button class="knop ${schoon ? "" : "hoofd"}" id="weer">${schoon ? "Nog een keer" : "Opnieuw voor 3 sterren"}</button>${opPad && !schoon ? verderKnop(...opPad).replace(" hoofd", "") : ""}<a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder met analyse</a>`;
   if (Opslag.speler.start === "pad") $("#acties").innerHTML += '<a class="knop" href="#/pad">Leerpad</a>';
   if ($("#weer")) $("#weer").onclick = toon;
 }
@@ -392,6 +392,7 @@ function mixKlaar(o, l, schoon) {
     if (!schoon) $("#verhaal").insertAdjacentHTML("beforeend", blok("", "Deze variant komt nog terug", "Alleen een foutloze beurt telt mee."));
     $("#acties").innerHTML = '<button class="knop hoofd" id="weer">Volgende</button>';
   }
+  $("#acties").insertAdjacentHTML("beforeend", `<a class="knop" href="#/${o.id}/${l.id}/speel">Speel verder met analyse</a>`);
   if ($("#weer")) $("#weer").onclick = toon;
 }
 
